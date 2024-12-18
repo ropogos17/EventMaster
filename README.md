@@ -4,6 +4,24 @@
 
 Ez a projekt egy rendezvényszervező alkalmazás, amely több különböző technológiai rétegből áll. A projekt célja, hogy segítsen a felhasználóknak rendezvényeket szervezni, kezelni a számlákat, kezelni a felhasználói fiókokat, valamint egy mobilapplikációt biztosítson a kommunikációhoz. A projektet két csapattag valósítja meg különböző technológiai platformokon, beleértve a React frontendet, az ASP.NET backendet, a WPF felhasználókezelést, és a Flutter mobilalkalmazást.
 
+## Tartalomjegyzék
+1. [Projekt Felépítése](#projekt-felépítése)
+2. [Feladatok](#csapattagok)
+   - [Géczi Kornél: Frontend (React)](#géczi-kornél-frontend-react)
+   - [Pálóczi Imre: Backend (ASP.NET), WPF, Flutter](#pálóczi-imre-backend-aspnet-wpf-flutter)
+3. [Funkcionalitás](#funkcionalitás)
+   - [Webes Frontend](#webes-frontend)
+   - [Backend](#backend)
+   - [WPF (Felhasználókezelés)](#wpf-felhasználókezelés)
+   - [Flutter (Mobilapplikáció)](#flutter-mobilapplikáció)
+4. [Telepítés](#telepítés)
+   - [Frontend (React)](#frontend-react)
+   - [Backend (ASP.NET Core)](#backend-aspnet-core)
+   - [WPF](#wpf)
+   - [Flutter Mobilalkalmazás](#flutter-mobilalkalmazás)
+5. [Fejlesztési környezet](#fejlesztési-környezet)
+6. [License](#license)
+
 ## Projekt Felépítése
 
 A projekt több összetevőből áll, amelyeket különböző technológiákkal készítünk el. Az alábbiakban találhatók a technológiai választások és azok szerepe:
@@ -25,13 +43,13 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
   
 ## Csapattagok
 
-### Csapattag 1: Frontend (React)
+### Géczi Kornél: Frontend (React)
 - **Feladatok:**
   - A frontend alkalmazás megtervezése és fejlesztése React-ban.
   - Felhasználói felületek, események kezelése, számlák és rendezvények megjelenítése.
   - Kommunikáció a backend API-kkal.
   
-### Csapattag 2: Backend (ASP.NET), WPF, Flutter
+### Pálóczi Imre: Backend (ASP.NET), WPF, Flutter
 - **Feladatok:**
   - Az API-k fejlesztése ASP.NET Core-ban, biztosítva a backend logikát és az adatkezelést.
   - Felhasználói autentikáció és jogosultságkezelés, beleértve a JWT tokenek és session alapú autentikációt.
