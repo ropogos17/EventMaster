@@ -1,4 +1,4 @@
-# Vizsgaremek - Rendezvényszervező Projekt
+# Vizsgaremek - EventMaster - Rendezvényszervező Projekt
 ### **Csapattagok**: [Géczi Kornél(T)](https://github.com/Konlll), [Pálóczi Imre(T)](https://github.com/palocziimi) 13.C
 ### *Mentor:* [Rácz Csaba János](https://github.com/csracz)
 
