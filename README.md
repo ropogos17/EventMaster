@@ -63,7 +63,7 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
 ### 1. Frontend (React)
 1. Klónozd a repót:
     ```bash
-    git clone <repository-url>
+    git clone https://github.com/Konlll/EventOrganizer
     ```
 2. Telepítsd a függőségeket:
     ```bash
@@ -78,7 +78,7 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
 ### 2. Backend (ASP.NET Core)
 1. Klónozd a repót:
     ```bash
-    git clone <repository-url>
+    git clone https://github.com/Konlll/EventOrganizer
     ```
 2. Nyisd meg a projektet Visual Studio-ban.
 3. Állítsd be az adatbázis kapcsolatot és futtasd az alkalmazást.
@@ -86,7 +86,7 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
 ### 3. WPF
 1. Klónozd a repót:
     ```bash
-    git clone <repository-url>
+    git clone https://github.com/Konlll/EventOrganizer
     ```
 2. Nyisd meg a WPF projektet Visual Studio-ban.
 3. Állítsd be a projektet és futtasd.
@@ -94,7 +94,7 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
 ### 4. Flutter Mobilalkalmazás
 1. Klónozd a repót:
     ```bash
-    git clone <repository-url>
+    git clone https://github.com/Konlll/EventOrganizer
     ```
 2. Telepítsd a szükséges Flutter csomagokat:
     ```bash
@@ -114,4 +114,4 @@ A projekt több összetevőből áll, amelyeket különböző technológiákkal 
 
 ## License
 
-Ez a projekt az MIT Licenc alatt van, bármilyen kérdés esetén keress minket bátran!
+Ez a projekt NEM az MIT Licenc alatt van, bármilyen kérdés esetén NE keressen fel minket!
