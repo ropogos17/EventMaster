@@ -1,0 +1,117 @@
+# Vizsgaremek - Rendezvényszervező Projekt
+### **Csapattagok**: [Géczi Kornél(T)](https://github.com/Konlll), [Pálóczi Imre(T)](https://github.com/palocziimi) 13.C
+### *Mentor:* [Rácz Csaba János](https://github.com/csracz)
+
+Ez a projekt egy rendezvényszervező alkalmazás, amely több különböző technológiai rétegből áll. A projekt célja, hogy segítsen a felhasználóknak rendezvényeket szervezni, kezelni a számlákat, kezelni a felhasználói fiókokat, valamint egy mobilapplikációt biztosítson a kommunikációhoz. A projektet két csapattag valósítja meg különböző technológiai platformokon, beleértve a React frontendet, az ASP.NET backendet, a WPF felhasználókezelést, és a Flutter mobilalkalmazást.
+
+## Projekt Felépítése
+
+A projekt több összetevőből áll, amelyeket különböző technológiákkal készítünk el. Az alábbiakban találhatók a technológiai választások és azok szerepe:
+
+- **Frontend (React)**
+  - A frontend alkalmazás a React könyvtárat használja, amely a felhasználói felületért felelős.
+  - Itt történik a rendezvények megjelenítése, számlák kezelése és a felhasználói interakciók kezelése.
+  
+- **Backend (ASP.NET Core)**
+  - Az ASP.NET Core szolgáltatja a backend funkcionalitást, amely REST API-kat biztosít a frontend és a mobilapp számára.
+  - Itt történik az adatok kezelése, adatbázis kapcsolatok, és az autentikációs rendszerek működtetése.
+
+- **Felhasználókezelés (WPF)**
+  - A WPF alapú alkalmazás felelős a felhasználók kezeléséért, például regisztráció, bejelentkezés, jogosultságok kezelése.
+  - A WPF a Windows alkalmazás platformot használja.
+
+- **Mobilalkalmazás (Flutter)**
+  - A Flutter segítségével egy mobilalkalmazást fejlesztünk, amely lehetővé teszi a felhasználók közötti chatelést és egyéb mobil funkciók használatát.
+  
+## Csapattagok
+
+### Csapattag 1: Frontend (React)
+- **Feladatok:**
+  - A frontend alkalmazás megtervezése és fejlesztése React-ban.
+  - Felhasználói felületek, események kezelése, számlák és rendezvények megjelenítése.
+  - Kommunikáció a backend API-kkal.
+  
+### Csapattag 2: Backend (ASP.NET), WPF, Flutter
+- **Feladatok:**
+  - Az API-k fejlesztése ASP.NET Core-ban, biztosítva a backend logikát és az adatkezelést.
+  - Felhasználói autentikáció és jogosultságkezelés, beleértve a JWT tokenek és session alapú autentikációt.
+  - A WPF alkalmazás fejlesztése a felhasználók kezelésére, mint például regisztráció és bejelentkezés.
+  - A Flutter mobilalkalmazás fejlesztése, amely a felhasználók számára chatelési lehetőséget biztosít.
+
+## Funkcionalitás
+
+### 1. Webes Frontend
+- **Rendezvényszervezés:** A felhasználók létrehozhatnak, módosíthatnak és törölhetnek rendezvényeket.
+- **Számlakezelés:** A rendezvényekhez tartozó számlák kezelése, megtekintése, és fizetési lehetőségek biztosítása.
+- **Autentikáció:** Bejelentkezés és regisztráció az alkalmazásba. Jogosultságok kezelése.
+
+### 2. Backend
+- **API:** A backend biztosítja az adatokat, valamint kommunikál a frontenddel és a mobilalkalmazással.
+- **Felhasználói adatkezelés:** A felhasználók adatai, jogosultságai, valamint a rendezvényekhez tartozó információk tárolása.
+- **Autentikáció:** Felhasználói bejelentkezés és regisztráció, valamint JWT tokenek használata.
+
+### 3. WPF (Felhasználókezelés)
+- **Felhasználói felület:** Az adminisztrátorok és a felhasználók kezelése, jogosultságok kezelése, jelszó módosítás.
+- **Autentikációs rendszer:** Regisztráció és bejelentkezés kezelése a WPF alkalmazásban.
+
+### 4. Flutter (Mobilapplikáció)
+- **Chat funkció:** A felhasználók közötti kommunikáció, üzenetküldés és chatablakok.
+- **Push értesítések:** Mobil értesítések a rendezvényekről és új üzenetekről.
+
+## Telepítés
+
+### 1. Frontend (React)
+1. Klónozd a repót:
+    ```bash
+    git clone <repository-url>
+    ```
+2. Telepítsd a függőségeket:
+    ```bash
+    cd frontend
+    npm install
+    ```
+3. Indítsd el a fejlesztői szervert:
+    ```bash
+    npm start
+    ```
+
+### 2. Backend (ASP.NET Core)
+1. Klónozd a repót:
+    ```bash
+    git clone <repository-url>
+    ```
+2. Nyisd meg a projektet Visual Studio-ban.
+3. Állítsd be az adatbázis kapcsolatot és futtasd az alkalmazást.
+
+### 3. WPF
+1. Klónozd a repót:
+    ```bash
+    git clone <repository-url>
+    ```
+2. Nyisd meg a WPF projektet Visual Studio-ban.
+3. Állítsd be a projektet és futtasd.
+
+### 4. Flutter Mobilalkalmazás
+1. Klónozd a repót:
+    ```bash
+    git clone <repository-url>
+    ```
+2. Telepítsd a szükséges Flutter csomagokat:
+    ```bash
+    flutter pub get
+    ```
+3. Futtasd az alkalmazást:
+    ```bash
+    flutter run
+    ```
+
+## Fejlesztési környezet
+
+- **Frontend:** Node.js, React
+- **Backend:** ASP.NET Core, SQL Server
+- **Felhasználókezelés:** WPF, .NET Framework
+- **Mobilalkalmazás:** Flutter, Dart
+
+## License
+
+Ez a projekt az MIT Licenc alatt van, bármilyen kérdés esetén keress minket bátran!
