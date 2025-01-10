@@ -8,7 +8,7 @@ Ez a projekt egy rendezvényszervező alkalmazás, amely több különböző tec
 \*kép\*
 ### **Felhasználói felület terv:** [Figma](https://www.figma.com/design/nN2ggudMfqWdP9EiRYJvqk/Event-Organizer)
 
-### **Színek:** [Coolors](https://coolors.co/1a5276-2980b9-e74c3c-f1c40f-2ecc71) [Coolors kék színek](https://coolors.co/2b638b-cce5ff-d9ecff-e6f2ff-ffffff-d4e4f6-98ccf9-f7f9ff-ebeef3)
+### **Színek:** [Coolors](https://coolors.co/1a5276-2980b9-e74c3c-f1c40f-2ecc71) [Coolors kék színek](https://coolors.co/2b638b-cce5ff-d9ecff-e6f2ff-ffffff-d4e4f6-98ccf9-f7f9ff-ebeef3) [Új színek](https://coolors.co/133c55-386fa4-59a5d8-84d2f6-91e5f6)
 
 ## Tartalomjegyzék
 1. [Projekt Felépítése](#projekt-felépítése)
