@@ -4,6 +4,7 @@
 
 Ez a projekt egy rendezvényszervező alkalmazás, amely több különböző technológiai rétegből áll. A projekt célja, hogy segítsen a felhasználóknak rendezvényeket szervezni, kezelni a számlákat, kezelni a felhasználói fiókokat, valamint egy mobilapplikációt biztosítson a kommunikációhoz. A projektet két csapattag valósítja meg különböző technológiai platformokon, beleértve a React frontendet, az ASP.NET backendet, a WPF felhasználókezelést, és a Flutter mobilalkalmazást.
 
+### **Csoportmunka menedzsment:** [Jira](https://mechwart-team.atlassian.net/jira/software/projects/EM/boards/4)
 ### **Adatbázis terv:** [dbdiagram.io](https://dbdiagram.io/d/Event-Organizer-67628e9384c74107270f8163)
 \*kép\*
 ### **Felhasználói felület terv:** [Figma](https://www.figma.com/design/nN2ggudMfqWdP9EiRYJvqk/Event-Organizer)
