@@ -1,8 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
-import usersReducer from "./user/slice";
+import userReducer from "./user/slice";
 
 const store = configureStore({
   reducer: {
-    user: usersReducer,
+    user: userReducer, // minden adata a bejelentkezett felhasználónak
+    organizers: organizersReducer, // értékelésekkel együtt
+    events: eventsReducer, // csak saját
   },
 });

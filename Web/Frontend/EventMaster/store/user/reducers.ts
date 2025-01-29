@@ -3,7 +3,7 @@ type UserReducerType = {
 }
 
 type User = {
-    
+    id: number
 }
 
 const initialState: UserReducerType = {
