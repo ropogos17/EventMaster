@@ -7,7 +7,7 @@
     --yellow: #F1C40F;
     --dark-green: #316A42;
     --blue: #386FA4;
-    --cyan: #04B8BB;
+    --cyan: #04BB8B;
     --grey: #999999;
     --bright-green: #2ECC71;
     --dark-grey: #51606F;
@@ -23,7 +23,6 @@
     --orange: #DAA000;
     --teal: #125E69;
   }
-  
 
 * {
     margin: 0;

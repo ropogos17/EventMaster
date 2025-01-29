@@ -1,0 +1,61 @@
+body {
+    background: var(--dark-blue);
+}
+
+.upperTriangle{
+    background-color: var(--sky-blue);
+    border-top: 20vh solid var(--sky-blue);
+    border-right: 56vh solid var(--dark-blue);
+}
+
+.menuIcon {
+    width: 40px;
+    position: absolute;
+    right: 16px;
+    top: 32px;
+}
+
+.loginTitle {
+    text-align: center;
+    color: white;
+    font-size: 28px;
+    margin-top: 8px;
+}
+
+.loginForm {
+    margin: 0 32px;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    margin: 20px 0;
+}
+
+.formLabel {
+    color: white;
+    font-size: 14px;
+}
+
+.formInput {
+    background-color: var(--white);
+    outline: none;
+    border-radius: 5px;
+    margin-top: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.loginButton {
+    margin: 20px 0;
+    width: 100%;
+    background-color: var(--cyan);
+    border-radius: 5px;
+    color: white;
+    padding: 8px 0;
+    font-size: 16px;
+}
+
+.flexContainer {
+    display: flex;
+}
