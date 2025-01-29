@@ -3,23 +3,27 @@ body {
 }
 
 .upperTriangle{
+    position: absolute;
+    top: -11.5%;
+    left: -15%;
     background-color: var(--sky-blue);
-    border-top: 20vh solid var(--sky-blue);
-    border-right: 56vh solid var(--dark-blue);
+    height: 20vh;
+    width: 120%;
+    rotate: -15deg;
 }
 
 .menuIcon {
     width: 40px;
     position: absolute;
     right: 16px;
-    top: 32px;
+    top: 20px;
 }
 
 .loginTitle {
     text-align: center;
     color: white;
     font-size: 28px;
-    margin-top: 8px;
+    margin-top: 20vh;
 }
 
 .loginForm {
