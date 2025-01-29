@@ -1,4 +1,11 @@
+body {
+    background: linear-gradient(0deg, rgba(4, 187, 139, 1) 0%, rgba(19, 60, 85, 1) 83%) center;
+
+}
+
 .homePage_logo {
-    width: 47px;
-    margin: 25px 20px;
+    position: absolute;
+    width: 40px;
+    right: 16px;
+    top: 32px;
 }

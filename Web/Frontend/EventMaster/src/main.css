@@ -31,7 +31,6 @@
 }
 
 body {
-    background-color: var(--dark-blue);
     font-family: "Nunito Sans", serif;
     min-height: 100vh;
 }
