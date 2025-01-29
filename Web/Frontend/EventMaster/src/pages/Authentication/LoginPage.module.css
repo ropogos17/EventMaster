@@ -1,0 +1,8 @@
+body {
+    background: var(--dark-blue);
+}
+
+.upperTriangle{
+    border-top: 20vh solid var(--sky-blue);
+    border-right: 56vh solid var(--dark-blue);
+}
