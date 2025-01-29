@@ -1,7 +1,9 @@
+import './main.css'
+
 const App = () => {
   return (
-    <div>
-      
+    <div className="ml-10">
+      Csá
     </div>
   )
 }

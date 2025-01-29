@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
+@import "tailwindcss";
+
+:root {
+    --white: #FFFFFF;
+    --black: #000000;
+    --dark-blue: #133C55;
+    --yellow: #F1C40F;
+    --dark-green: #316A42;
+    --blue: #386FA4;
+    --cyan: #04B8BB;
+    --grey: #999999;
+    --bright-green: #2ECC71;
+    --dark-grey: #51606F;
+    --light-purple: #F7F9FF;
+    --dark-grey-alt: #333333;
+    --red: #E74C4C;
+    --light-blue: #D9ECFF;
+    --light-grey: #BBBBBB;
+    --sky-blue: #59A5D8;
+    --light-green: #E7FFD9;
+    --cream: #F5F5DC;
+    --pale-green: #CDF3DC;
+    --orange: #DAA000;
+    --teal: #125E69;
+  }
+  
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #F7F9FF;
+    font-family: "Nunito Sans", serif;
+}
