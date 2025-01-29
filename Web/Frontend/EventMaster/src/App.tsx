@@ -1,15 +1,12 @@
 import './main.css'
 import {BrowserRouter, Route, Routes} from "react-router-dom";
+import HomePage from "./pages/HomePage.tsx";
 
 const App = () => {
   return (
       <BrowserRouter>
           <Routes>
-              <Route index element={<></>} />
-              <Route path="dashboard" element={<></>}>
-                  <Route index element={<></>} />
-                  <Route path="project/:id" element={<></>} />
-              </Route>
+              <Route index element={<HomePage/>} />
           </Routes>
       </BrowserRouter>
   )

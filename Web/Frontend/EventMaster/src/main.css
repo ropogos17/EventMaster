@@ -1,5 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap');
-@import "tailwindcss";
 
 :root {
     --white: #FFFFFF;
@@ -33,6 +32,7 @@
 }
 
 body {
-    background-color: #F7F9FF;
+    background-color: var(--dark-blue);
     font-family: "Nunito Sans", serif;
+    min-height: 100vh;
 }
