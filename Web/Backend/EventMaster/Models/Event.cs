@@ -1,0 +1,37 @@
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace EventMaster.Models
+{
+    public class Event
+    {
+        [Key]
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Description { get; set; }
+        public DateTime Date { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime PayDate { get; set; }
+        public string PreferedCity { get; set; }
+        public int PreferedCapacity { get; set; }
+        public bool IsPaid { get; set; }
+        public bool IsContractSigned { get; set; }
+        public int LocationId { get; set; }
+        public int ClientId { get; set; }
+        public int OrganizerId { get; set; }
+        public int EventTypeId { get; set; }
+
+        [ForeignKey("LocationId")]
+        public virtual Location Location { get; set; }
+
+        [ForeignKey("ClientId")]
+        public virtual User Client { get; set; }
+
+        [ForeignKey("OrganizerId")]
+        public virtual Organizer Organizer { get; set; }
+
+        [ForeignKey("EventTypeId")]
+        public virtual EventType EventType { get; set; }
+    }
+
+}
