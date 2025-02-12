@@ -9,7 +9,7 @@ namespace EventMaster.Models
         public int Id { get; set; }
         public string Name { get; set; }
         public int Value { get; set; }
-        public int ClientId { get; set; }
+        public required string ClientId { get; set; }
 
         [ForeignKey("ClientId")]
         public virtual User Client { get; set; }

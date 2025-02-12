@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
@@ -6,13 +7,13 @@ namespace EventMaster.Models
     public class User : IdentityUser
     {
         string Name { get; set; }
-        public string Salt { get; set; } = BCrypt.Net.BCrypt.GenerateSalt(12);
+        public string Salt { get; set; } //= BCrypt.Net.BCrypt.GenerateSalt(12);
         DateTime LastPasswordChange { get; set; }
         DateTime? BirthDate { get; set; }
         int? Gender { get; set; }
         bool HasAvatar { get; set; }
         bool IsAuthenticated { get; set; }
-        bool isDeleted { get; set; }
+        bool IsDeleted { get; set; }
         DateTime CreatedAt { get; set; }
         public int TwoFAId { get; set; }
 

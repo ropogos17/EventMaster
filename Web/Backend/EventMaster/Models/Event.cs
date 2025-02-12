@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
@@ -17,8 +18,8 @@ namespace EventMaster.Models
         public bool IsPaid { get; set; }
         public bool IsContractSigned { get; set; }
         public int LocationId { get; set; }
-        public int ClientId { get; set; }
-        public int OrganizerId { get; set; }
+        public required string ClientId { get; set; }
+        public int? OrganizerId { get; set; }
         public int EventTypeId { get; set; }
 
         [ForeignKey("LocationId")]
@@ -28,10 +29,13 @@ namespace EventMaster.Models
         public virtual User Client { get; set; }
 
         [ForeignKey("OrganizerId")]
-        public virtual Organizer Organizer { get; set; }
+        public virtual Organizer? Organizer { get; set; }
 
         [ForeignKey("EventTypeId")]
         public virtual EventType EventType { get; set; }
+
+        public virtual ICollection<EventService> EventServices { get; set; }
+        public virtual ICollection<Offer> Offers { get; set; }
     }
 
 }

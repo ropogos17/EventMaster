@@ -11,7 +11,7 @@ namespace EventMaster.Models
         public string MessageText { get; set; }
         public int HasSeen { get; set; }
 
-        public int SenderId { get; set; }
+        public required string SenderId { get; set; }
         [ForeignKey("SenderId")]
         public virtual User Sender { get; set; }
 

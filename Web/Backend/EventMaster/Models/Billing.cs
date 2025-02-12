@@ -12,7 +12,7 @@ namespace EventMaster.Models
         public int Zip { get; set; }
         public string City { get; set; }
         public string Address { get; set; }
-        public int UserId { get; set; }
+        public required string UserId { get; set; }
 
         [ForeignKey("UserId")]
         public virtual User User { get; set; }

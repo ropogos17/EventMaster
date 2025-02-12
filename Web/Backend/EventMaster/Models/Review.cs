@@ -7,11 +7,11 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public string Text { get; set; }
-        public int Value { get; set; }
+        public required string Text { get; set; }
+        public required int Value { get; set; }
         public int EventId { get; set; }
-        public int ClientId { get; set; }
-        public int OrganizerId { get; set; }
+        public required string ClientId { get; set; }
+        public required int OrganizerId { get; set; }
 
         [ForeignKey("EventId")]
         public virtual Event Event { get; set; }

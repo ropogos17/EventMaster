@@ -10,6 +10,5 @@ namespace EventMaster.Data
         public EventMasterDbContext(DbContextOptions options) : base(options)
         {
         }
-
     }
 }
