@@ -7,14 +7,14 @@ namespace EventMaster.Models
     public class User : IdentityUser
     {
         string Name { get; set; }
-        public string Salt { get; set; } //= BCrypt.Net.BCrypt.GenerateSalt(12);
-        DateTime LastPasswordChange { get; set; }
+        public string Salt { get; set; } = BCrypt.Net.BCrypt.GenerateSalt(12);
+        DateTime LastPasswordChange { get; set; } = DateTime.Now;
         DateTime? BirthDate { get; set; }
-        int? Gender { get; set; }
-        bool HasAvatar { get; set; }
+        int? Gender { get; set; } = null;
+        bool HasAvatar { get; set; } = false;
         bool IsAuthenticated { get; set; }
-        bool IsDeleted { get; set; }
-        DateTime CreatedAt { get; set; }
+        bool IsDeleted { get; set; } = false;
+        DateTime CreatedAt { get; set; } = DateTime.Now;
         public int TwoFAId { get; set; }
 
         [ForeignKey("TwoFAId")]
