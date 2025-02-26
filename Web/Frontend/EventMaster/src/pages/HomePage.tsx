@@ -1,10 +1,11 @@
 import styles from "./HomePage.module.css";
+import ServiceCard from "../components/ServiceCard/ServiceCard.tsx";
 
 const HomePage = () => (
-    <>
-        <img src={"/menu.png"} alt="menu" className={styles.homePage_logo}/>
-        <div></div>
-    </>
+  <>
+    <ServiceCard paidEvent={() => {}} status={"Success"} />
+    <div className={styles.ads}></div>
+  </>
 );
 
 export default HomePage;
