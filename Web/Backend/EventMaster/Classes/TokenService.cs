@@ -1,4 +1,5 @@
 ﻿using EventMaster.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -9,7 +10,7 @@ namespace EventMaster.Classes
     public class TokenService : ITokenService
     {
         private readonly IConfiguration _configuration;
-
+        private readonly UserManager<User> _userManager;
         public TokenService(IConfiguration configuration)
         {
             _configuration = configuration;
@@ -17,12 +18,13 @@ namespace EventMaster.Classes
 
         public string GenerateToken(User user)
         {
+            var Role = _userManager.GetRolesAsync(user).Result.FirstOrDefault();
             var claims = new[]
             {
             new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(ClaimTypes.Name, user.UserName),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Roles.FirstOrDefault())
+            new Claim(ClaimTypes.Role, Role)
         };
 
             var key = new SymmetricSecurityKey(
