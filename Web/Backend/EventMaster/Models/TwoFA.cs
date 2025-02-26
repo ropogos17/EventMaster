@@ -11,7 +11,7 @@ namespace EventMaster.Models
         public bool SmsAuth { get; set; } = false;
         public bool Authenticator { get; set; } = false;
 
-        public int UserId { get; set; }
+        public string UserId { get; set; }
         [ForeignKey("UserId")]
         public virtual User User { get; set; }
     }
