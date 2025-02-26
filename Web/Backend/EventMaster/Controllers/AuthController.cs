@@ -1,8 +1,10 @@
 ﻿using EventMaster.Classes;
+using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -13,13 +15,16 @@ namespace EventMaster.Controllers
     {
         private readonly UserManager<User> _userManager;
         private readonly ITokenService _tokenService;
+        private readonly EventMasterDbContext _context;
 
         public AuthController(
             UserManager<User> userManager,
-            ITokenService tokenService)
+            ITokenService tokenService,
+            EventMasterDbContext context)
         {
             _userManager = userManager;
             _tokenService = tokenService;
+            _context = context;
         }
 
         [HttpPost("login")]
@@ -49,6 +54,13 @@ namespace EventMaster.Controllers
 
             if (result.Succeeded)
             {
+                var userProfile = new TwoFA
+                {
+                    UserId = user.Id
+                };
+
+                _context.TwoFAs.Add(userProfile);
+                await _context.SaveChangesAsync();
                 return Ok(new { Message = "Sikeres regisztráció" });
             }
 

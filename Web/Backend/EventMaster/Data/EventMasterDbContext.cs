@@ -11,6 +11,8 @@ namespace EventMaster.Data
         {
         }
 
+        public DbSet<TwoFA> TwoFAs { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
