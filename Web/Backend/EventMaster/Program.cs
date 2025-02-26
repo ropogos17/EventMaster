@@ -3,6 +3,7 @@ using EventMaster.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Configuration;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,13 @@ builder.Services.AddDbContext<EventMasterDbContext>(options => options.UseSqlSer
 
 builder.Services.AddIdentity<User, IdentityRole>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddEntityFrameworkStores<EventMasterDbContext>();
+
+builder.Services.AddAuthorization(builder =>
+{
+    builder.AddPolicy("Admin", policy => policy.RequireClaim(ClaimTypes.Role, "Admin"));
+    builder.AddPolicy("Organizer", policy => policy.RequireClaim(ClaimTypes.Role, "Organizer"));
+    builder.AddPolicy("Client", policy => policy.RequireClaim(ClaimTypes.Role, "Client"));
+});
 
 
 builder.Services.AddControllers();
