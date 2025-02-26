@@ -17,16 +17,16 @@ namespace EventMaster.Classes
             _userManager = userManager;
         }
 
-        public string GenerateToken(User user)
+        public async Task<string> GenerateToken(User user)
         {
-            var Role = _userManager.GetRolesAsync(user).Result.FirstOrDefault();
-            var claims = new[]
-            {
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var claims = new List<Claim>
+        {
             new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Name, user.UserName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, Role ?? "Client")
+            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+            claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
@@ -48,7 +48,7 @@ namespace EventMaster.Classes
 
     public interface ITokenService
     {
-        string GenerateToken(User user);
+        Task<string> GenerateToken(User user);
     }
 
 }

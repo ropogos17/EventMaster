@@ -14,25 +14,32 @@ namespace EventMaster.Controllers
     public class AuthController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
         private readonly ITokenService _tokenService;
         private readonly EventMasterDbContext _context;
 
         public AuthController(
             UserManager<User> userManager,
             ITokenService tokenService,
-            EventMasterDbContext context)
+            EventMasterDbContext context,
+            SignInManager<User> signInManager)
         {
             _userManager = userManager;
             _tokenService = tokenService;
             _context = context;
+            _signInManager = signInManager;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
+            if (user == null)
+                return Unauthorized("Hibás email.");
 
-            if (user != null && await _userManager.CheckPasswordAsync(user, loginDto.Password))
+            var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+
+            if (result.Succeeded)
             {
                 var token = _tokenService.GenerateToken(user);
                 return Ok(new { Token = token });
@@ -66,6 +73,8 @@ namespace EventMaster.Controllers
 
             return BadRequest(result.Errors);
         }
+
+
     }
 
     // DTOs (Data Transfer Objects)
