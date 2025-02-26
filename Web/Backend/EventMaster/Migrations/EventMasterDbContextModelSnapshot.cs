@@ -17,7 +17,7 @@ namespace EventMaster.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.1")
+                .HasAnnotation("ProductVersion", "9.0.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -444,9 +444,16 @@ namespace EventMaster.Migrations
                     b.Property<bool>("SmsAuth")
                         .HasColumnType("bit");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("TwoFA");
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("TwoFAs");
                 });
 
             modelBuilder.Entity("EventMaster.Models.User", b =>
@@ -517,8 +524,6 @@ namespace EventMaster.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
-
-                    b.HasIndex("TwoFAId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -879,15 +884,15 @@ namespace EventMaster.Migrations
                     b.Navigation("Organizer");
                 });
 
-            modelBuilder.Entity("EventMaster.Models.User", b =>
+            modelBuilder.Entity("EventMaster.Models.TwoFA", b =>
                 {
-                    b.HasOne("EventMaster.Models.TwoFA", "TwoFA")
-                        .WithMany()
-                        .HasForeignKey("TwoFAId")
+                    b.HasOne("EventMaster.Models.User", "User")
+                        .WithOne("TwoFA")
+                        .HasForeignKey("EventMaster.Models.TwoFA", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("TwoFA");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("EventTypeOrganizer", b =>
@@ -1016,6 +1021,9 @@ namespace EventMaster.Migrations
                     b.Navigation("Chats");
 
                     b.Navigation("Coupons");
+
+                    b.Navigation("TwoFA")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

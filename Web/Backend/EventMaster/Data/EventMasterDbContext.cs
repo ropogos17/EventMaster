@@ -10,5 +10,18 @@ namespace EventMaster.Data
         public EventMasterDbContext(DbContextOptions options) : base(options)
         {
         }
+
+        public DbSet<TwoFA> TwoFAs { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<TwoFA>()
+                .HasOne(u => u.User)
+                .WithOne(t => t.TwoFA)
+                .HasForeignKey<TwoFA>(u => u.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
     }
 }
