@@ -1,0 +1,24 @@
+.card{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 7px;
+    margin: 1.4rem 1rem;
+
+    h3{
+        font-size: 15px;
+    }
+
+    .value{
+        font-weight: bold;
+        font-size: 13px;
+        margin-left: 10px;
+    }
+
+    .right-value{
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+    }
+}

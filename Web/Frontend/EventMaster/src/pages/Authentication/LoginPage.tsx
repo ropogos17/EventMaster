@@ -1,9 +1,11 @@
 import styles from './LoginPage.module.css';
+import Button from "../../components/Button/Button.tsx";
+import HamburgerIcon from "../../components/HamburgerIcon/HamburgerIcon.tsx";
 
 const LoginPage = () => (
     <>
         <div className={styles.upperTriangle}></div>
-        <img src="/menu.png" className={styles.menuIcon} />
+        <HamburgerIcon event={() => {}} />
         <h1 className={styles.loginTitle}>Bejelentkezés</h1>
 
         <form className={styles.loginForm}>
@@ -15,7 +17,7 @@ const LoginPage = () => (
                 <label htmlFor="password" className={styles.formLabel}>Jelszó</label>
                 <input type="password" id="password" className={styles.formInput} />
             </div>
-            <button className={styles.loginButton}>Bejelentkezés</button>
+            <Button color={"#fff"} buttonEvent={() => {}} fontSize={"16px"} backgroundColor={"#04BB8B"} margin={"40px 0"} width={"100%"}>Bejelentkezés</Button>
         </form>
 
         <div className={styles.flexContainer}></div>
