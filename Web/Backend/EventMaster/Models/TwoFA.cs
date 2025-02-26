@@ -7,9 +7,9 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public bool MobileApp { get; set; }
-        public bool SmsAuth { get; set; }
-        public bool Authenticator { get; set; }
+        public bool MobileApp { get; set; } = false;
+        public bool SmsAuth { get; set; } = false;
+        public bool Authenticator { get; set; } = false;
 
         public int UserId { get; set; }
         [ForeignKey("UserId")]
