@@ -11,9 +11,10 @@ namespace EventMaster.Classes
     {
         private readonly IConfiguration _configuration;
         private readonly UserManager<User> _userManager;
-        public TokenService(IConfiguration configuration)
+        public TokenService(IConfiguration configuration, UserManager<User> userManager)
         {
             _configuration = configuration;
+            _userManager = userManager;
         }
 
         public string GenerateToken(User user)
@@ -24,7 +25,7 @@ namespace EventMaster.Classes
             new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(ClaimTypes.Name, user.UserName),
             new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, Role)
+            new Claim(ClaimTypes.Role, Role ?? "Client")
         };
 
             var key = new SymmetricSecurityKey(

@@ -1,3 +1,4 @@
+using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +23,7 @@ builder.Services.AddAuthorization(builder =>
     builder.AddPolicy("Organizer", policy => policy.RequireClaim(ClaimTypes.Role, "Organizer"));
     builder.AddPolicy("Client", policy => policy.RequireClaim(ClaimTypes.Role, "Client"));
 });
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 
 builder.Services.AddControllers();
