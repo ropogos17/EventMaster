@@ -10,7 +10,7 @@ namespace EventMaster.Models
         string Name { get; set; }
         public string Salt { get; set; } = GenerateSalt(32).ToString();
         DateTime LastPasswordChange { get; set; } = DateTime.Now;
-        DateTime? BirthDate { get; set; }
+        DateTime? BirthDate { get; set; } = null;
         int? Gender { get; set; } = null;
         bool HasAvatar { get; set; } = false;
         bool IsAuthenticated { get; set; }
