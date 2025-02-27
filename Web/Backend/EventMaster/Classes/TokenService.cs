@@ -17,28 +17,26 @@ namespace EventMaster.Classes
             _userManager = userManager;
         }
 
-        public async Task<string> GenerateToken(User user)
+        public string GenerateToken(User user)
         {
-            var userRoles = await _userManager.GetRolesAsync(user);
+            var key = Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"]);
+            var securityKey = new SymmetricSecurityKey(key);
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var userRoles = _userManager.GetRolesAsync(user).Result;
             var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
             claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
 
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
-
-            var credentials = new SigningCredentials(
-                key, SecurityAlgorithms.HmacSha256);
-
             var token = new JwtSecurityToken(
-                issuer: _configuration["Jwt:Issuer"],
-                audience: _configuration["Jwt:Audience"],
+                issuer: _configuration["JwtConfig:Issuer"],
+                audience: _configuration["JwtConfig:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(30), // 30 perces lejárat
+                expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"])),
                 signingCredentials: credentials
             );
 
@@ -48,7 +46,7 @@ namespace EventMaster.Classes
 
     public interface ITokenService
     {
-        Task<string> GenerateToken(User user);
+        string GenerateToken(User user);
     }
 
 }

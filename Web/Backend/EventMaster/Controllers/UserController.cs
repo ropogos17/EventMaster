@@ -4,6 +4,7 @@ using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -30,11 +31,11 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized("A fiók ki van jelentkeztetve.");
 
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
+            if (userData == null)
                 return NotFound("Felhasználó nem található.");
 
-            return Ok(user);
+            return Ok(userData.First());
         }
     }
 }
