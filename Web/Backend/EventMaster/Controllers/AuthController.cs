@@ -1,10 +1,18 @@
 ﻿using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
+using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
+using NuGet.Common;
+using NuGet.Protocol.Plugins;
+using System.ComponentModel.DataAnnotations;
+using System.Drawing;
+using System.IdentityModel.Tokens.Jwt;
+using System.Reflection.Metadata;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -17,17 +25,20 @@ namespace EventMaster.Controllers
         private readonly SignInManager<User> _signInManager;
         private readonly ITokenService _tokenService;
         private readonly EventMasterDbContext _context;
+        private readonly IConfiguration _configuration;
 
         public AuthController(
             UserManager<User> userManager,
             ITokenService tokenService,
             EventMasterDbContext context,
-            SignInManager<User> signInManager)
+            SignInManager<User> signInManager,
+            IConfiguration configuration)
         {
             _userManager = userManager;
             _tokenService = tokenService;
             _context = context;
             _signInManager = signInManager;
+            _configuration = configuration;
         }
 
         [HttpPost("login")]
@@ -42,10 +53,11 @@ namespace EventMaster.Controllers
             if (result.Succeeded)
             {
                 var token = _tokenService.GenerateToken(user);
-                return Ok(new { Token = token });
+                SetJwtCookie(token);
+                return Ok("Sikeres bejelentkezés!");
             }
 
-            return Unauthorized();
+            return Unauthorized("Hibás adatok.");
         }
 
         [HttpPost("register")]
@@ -68,10 +80,66 @@ namespace EventMaster.Controllers
 
                 _context.TwoFAs.Add(userProfile);
                 await _context.SaveChangesAsync();
+
+                var token = _tokenService.GenerateToken(user);
+                SetJwtCookie(token);
                 return Ok(new { Message = "Sikeres regisztráció" });
             }
 
             return BadRequest(result.Errors);
+        }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public IActionResult Logout()
+        {
+            Response.Cookies.Delete("jwt");
+            return Ok(new { message = "Logged out successfully" });
+        }
+
+        [HttpPost("refresh-token")]
+        public async Task<IActionResult> RefreshToken()
+        {
+            var token = Request.Cookies["jwt"];
+            if (string.IsNullOrEmpty(token))
+            {
+                return Unauthorized("No token provided");
+            }
+
+            var handler = new JwtSecurityTokenHandler();
+            var jwtToken = handler.ReadJwtToken(token);
+
+            var userId = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized("Invalid token");
+            }
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+            {
+                return Unauthorized("User not found");
+            }
+
+            var newToken = _tokenService.GenerateToken(user);
+
+            SetJwtCookie(newToken);
+
+            return Ok(new { message = "Token refreshed" });
+        }
+
+        private void SetJwtCookie(string token)
+        {
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true, // For HTTPS
+                SameSite = SameSiteMode.Strict, // Protect against CSRF
+                Expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"]))
+            };
+
+            Response.Cookies.Append("jwt", token, cookieOptions);
         }
 
 
@@ -87,8 +155,14 @@ namespace EventMaster.Controllers
     public class RegisterDto
     {
         public string Username { get; set; }
+        [Required]
+        [EmailAddress]
         public string Email { get; set; }
-        
+        [Required]
+        public string Role { get; set; }
+
+        [Required]
+        [StringLength(20, MinimumLength = 6)]
         public string Password { get; set; }
     }
 }

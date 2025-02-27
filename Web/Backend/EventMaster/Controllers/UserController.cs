@@ -37,5 +37,7 @@ namespace EventMaster.Controllers
 
             return Ok(userData.First());
         }
+
+        
     }
 }
