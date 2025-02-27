@@ -489,6 +489,9 @@ namespace EventMaster.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<int?>("OrganizerId")
+                        .HasColumnType("int");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
@@ -524,6 +527,8 @@ namespace EventMaster.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
+
+                    b.HasIndex("OrganizerId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -893,6 +898,15 @@ namespace EventMaster.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("EventMaster.Models.User", b =>
+                {
+                    b.HasOne("EventMaster.Models.Organizer", "Organizer")
+                        .WithMany()
+                        .HasForeignKey("OrganizerId");
+
+                    b.Navigation("Organizer");
                 });
 
             modelBuilder.Entity("EventTypeOrganizer", b =>

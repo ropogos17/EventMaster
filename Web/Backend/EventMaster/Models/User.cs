@@ -16,6 +16,11 @@ namespace EventMaster.Models
         bool IsAuthenticated { get; set; }
         bool IsDeleted { get; set; } = false;
         DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public int? OrganizerId { get; set; }
+        [ForeignKey("OrganizerId")]
+        public virtual Organizer? Organizer { get; set; }
+
         public int TwoFAId { get; set; }
 
         [ForeignKey("TwoFAId")]
