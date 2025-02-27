@@ -8,7 +8,7 @@ namespace EventMaster.Models
     public class User : IdentityUser
     {
         string Name { get; set; }
-        public string Salt { get; set; } = GenerateSalt(32).ToString();
+        public string Salt { get; set; } = string.Join("", GenerateSalt(32));
         DateTime LastPasswordChange { get; set; } = DateTime.Now;
         DateTime? BirthDate { get; set; } = null;
         int? Gender { get; set; } = null;
