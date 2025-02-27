@@ -17,7 +17,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<EventMasterDbContext>(options => options.UseSqlServer(connectionString));
 
-builder.Services.AddIdentity<User, IdentityRole>()
+builder.Services.AddIdentity<User, IdentityRole>(
+    //options => options.SignIn.RequireConfirmedAccount = true
+)
                 .AddEntityFrameworkStores<EventMasterDbContext>()
                 .AddDefaultTokenProviders();
 

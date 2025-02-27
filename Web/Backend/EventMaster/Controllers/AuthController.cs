@@ -46,7 +46,7 @@ namespace EventMaster.Controllers
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
             if (user == null)
-                return Unauthorized("Hibás email.");
+                return BadRequest("Invalid email");
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
 
@@ -54,10 +54,10 @@ namespace EventMaster.Controllers
             {
                 var token = _tokenService.GenerateToken(user);
                 SetJwtCookie(token);
-                return Ok("Sikeres bejelentkezés!");
+                return Ok("Successful login!");
             }
 
-            return Unauthorized("Hibás adatok.");
+            return Unauthorized("Invalid credentials.");
         }
 
         [HttpPost("register")]
@@ -77,13 +77,13 @@ namespace EventMaster.Controllers
                 {
                     UserId = user.Id
                 };
-
+                _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
                 _context.TwoFAs.Add(userProfile);
                 await _context.SaveChangesAsync();
 
                 var token = _tokenService.GenerateToken(user);
                 SetJwtCookie(token);
-                return Ok(new { Message = "Sikeres regisztráció" });
+                return Ok("Successful registration!");
             }
 
             return BadRequest(result.Errors);
@@ -94,7 +94,7 @@ namespace EventMaster.Controllers
         public IActionResult Logout()
         {
             Response.Cookies.Delete("jwt");
-            return Ok(new { message = "Logged out successfully" });
+            return Ok("Logged out successfully");
         }
 
         [HttpPost("refresh-token")]
@@ -126,7 +126,7 @@ namespace EventMaster.Controllers
 
             SetJwtCookie(newToken);
 
-            return Ok(new { message = "Token refreshed" });
+            return Ok("Token refreshed");
         }
 
         private void SetJwtCookie(string token)

@@ -31,11 +31,12 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized("A fiók ki van jelentkeztetve.");
 
-            var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
+            //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
+            var userData = await _userManager.FindByIdAsync(userId);
             if (userData == null)
                 return NotFound("Felhasználó nem található.");
 
-            return Ok(userData.First());
+            return Ok(userData);
         }
 
         
