@@ -12,11 +12,11 @@ import { faSquare } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const cardStatus: Record<string, string> = {
-  Default: "#316A42",
-  Success: "#2ECC71",
-  Pending: "#F1C40F",
-  Failed: "#E74C4C",
-  New: "#04BB8B",
+  Default: "var(--dark-green)",
+  Success: "var(--bright-green)",
+  Pending: "var(--yellow)",
+  Failed: "var(--red)C4C",
+  New: "var(--cyan)",
 };
 
 type ServiceCardProps = {
@@ -49,7 +49,10 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
   } = props;
   const styles = {
     backgroundColor: cardStatus[status],
-    color: status === "New" || status === "Default" ? "#fff" : "#000",
+    color:
+      status === "New" || status === "Default"
+        ? "var(--white)"
+        : "var(--black)",
   };
   return (
     <div className={serviceCardStyles.card} style={styles}>
@@ -99,9 +102,9 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
           <Button
             buttonEvent={addCard || removeCard || (() => {})}
             styles={{
-              backgroundColor: addCard ? "#04BB8B" : "#E74C4C",
+              backgroundColor: addCard ? "var(--cyan)" : "var(--red)C4C",
               borderRadius: "50%",
-              color: "#fff",
+              color: "var(--white)",
               width: "22px",
               height: "22px",
             }}

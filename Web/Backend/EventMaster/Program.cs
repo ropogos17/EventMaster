@@ -65,8 +65,8 @@ builder.Services.AddCors(options =>
                 .AllowAnyMethod();
         });
 });
-//builder.Services.AddHttpContextAccessor();
 
+//builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

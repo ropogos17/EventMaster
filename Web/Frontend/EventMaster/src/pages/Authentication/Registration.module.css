@@ -1,0 +1,9 @@
+.license-container{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    input {
+        margin-left: 1px;
+    }
+}

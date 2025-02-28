@@ -1,0 +1,64 @@
+.hamburger-container {
+    position: absolute;
+    right: 0;
+    top: 1.5rem;
+}
+
+.upper-triangle-container{
+    position: relative;
+    overflow: hidden;
+    height: 20vh;
+}
+
+.upper-triangle {
+    position: absolute;
+    top: -60%;
+    left: -15%;
+    background-color: var(--sky-blue);
+    height: 20vh;
+    width: 110%;
+    rotate: -15deg;
+}
+
+.lower-triangle-container{
+    position: relative;
+    overflow: hidden;
+    height: 15vh;
+}
+
+.lower-triangle {
+    position: absolute;
+    z-index: 0;
+    bottom: -95%;
+    right: -15%;
+    background-color: var(--sky-blue);
+    height: 20vh;
+    width: 110%;
+    rotate: -15deg;
+}
+
+.login-form {
+    margin: 0 auto;
+    width: 90%;
+    max-width: 1100px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin: 20px 0;
+}
+
+.form-label {
+    color: white;
+    font-size: 14px;
+}
+
+
+.login-logo{
+    width: 25px;
+}
+
+.danger-text{
+    color: var(--red);
+}

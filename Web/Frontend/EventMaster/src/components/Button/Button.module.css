@@ -6,4 +6,8 @@ button {
     padding: 8px 0;
     font-size: 16px;
     border: none;
+
+    &:hover {
+        filter: brightness(1.1);
+    }
 }
