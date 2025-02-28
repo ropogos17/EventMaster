@@ -26,19 +26,22 @@ namespace EventMaster.Controllers
         private readonly ITokenService _tokenService;
         private readonly EventMasterDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
         public AuthController(
             UserManager<User> userManager,
             ITokenService tokenService,
             EventMasterDbContext context,
             SignInManager<User> signInManager,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _tokenService = tokenService;
             _context = context;
             _signInManager = signInManager;
             _configuration = configuration;
+            _roleManager = roleManager;
         }
 
         [HttpPost("login")]
@@ -63,6 +66,11 @@ namespace EventMaster.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
+            return BadRequest(string.Join(";", _roleManager.Roles.Select(x => x.ToString()).ToList()));
+            if (!await _roleManager.RoleExistsAsync(registerDto.Role))
+            {
+                return BadRequest("Invalid role");
+            }
             var user = new User
             {
                 UserName = registerDto.Username,
