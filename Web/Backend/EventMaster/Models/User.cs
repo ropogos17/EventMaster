@@ -8,7 +8,7 @@ namespace EventMaster.Models
     public class User : IdentityUser
     {
         string Name { get; set; }
-        public string Salt { get; set; } = string.Join("", GenerateSalt(32));
+        public string Salt { get; set; } = GenerateRandomSalt();
         DateTime LastPasswordChange { get; set; } = DateTime.Now;
         DateTime? BirthDate { get; set; } = null;
         int? Gender { get; set; } = null;
@@ -29,11 +29,14 @@ namespace EventMaster.Models
         public virtual ICollection<Coupon> Coupons { get; set; }
         public virtual ICollection<Chat> Chats { get; set; }
 
-        private static byte[] GenerateSalt(int length)
+        private static string GenerateRandomSalt()
         {
-            byte[] salt = new byte[length];
-            RandomNumberGenerator.Fill(salt);  // Use RandomNumberGenerator static method
-            return salt;
+            byte[] saltBytes = new byte[16];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(saltBytes);
+            }
+            return Convert.ToBase64String(saltBytes);
         }
     }
 }

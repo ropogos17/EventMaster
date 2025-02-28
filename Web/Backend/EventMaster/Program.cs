@@ -23,6 +23,8 @@ builder.Services.AddIdentity<User, IdentityRole>(
                 .AddEntityFrameworkStores<EventMasterDbContext>()
                 .AddDefaultTokenProviders();
 
+builder.Services.AddScoped<IPasswordHasher<User>, PwdHasher>();
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
