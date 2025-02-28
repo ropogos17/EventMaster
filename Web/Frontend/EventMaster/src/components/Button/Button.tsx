@@ -4,6 +4,7 @@ import { faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import buttonStyles from "./Button.module.css";
 
 type ButtonProps = {
+  type?: "button" | "submit";
   styles?: {
     backgroundColor?: string;
     borderRadius?: string;
@@ -11,6 +12,7 @@ type ButtonProps = {
     height?: string;
     border?: string;
     margin?: string;
+    padding?: string;
     fontSize?: string;
     color?: string;
   } | null;
@@ -20,6 +22,7 @@ type ButtonProps = {
 };
 
 const Button: React.FC<ButtonProps> = ({
+  type = "button",
   styles,
   hasRightArrow = false,
   buttonEvent,
@@ -31,9 +34,14 @@ const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      type={type}
       className={buttonStyles.button}
       style={propStyles}
-      onClick={buttonEvent}
+      onClick={(event) => {
+        if (type === "button" && buttonEvent) {
+          buttonEvent(event);
+        }
+      }}
     >
       {children}
       {hasRightArrow && (

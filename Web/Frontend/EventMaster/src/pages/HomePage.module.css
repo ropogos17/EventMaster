@@ -1,8 +1,8 @@
-body {
-  background: linear-gradient(
-      0deg,
-      rgba(4, 187, 139, 1) 0%,
-      rgba(19, 60, 85, 1) 83%
+:root{
+    --body-bg: linear-gradient(
+            0deg,
+            rgba(4, 187, 139, 1) 0%,
+            rgba(19, 60, 85, 1) 83%
     )
     center;
 }

@@ -24,6 +24,16 @@ builder.Services.AddAuthorization(builder =>
     builder.AddPolicy("Client", policy => policy.RequireClaim(ClaimTypes.Role, "Client"));
 });
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(
+        builder =>
+        {
+            builder.WithOrigins("http://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
 
 
 builder.Services.AddControllers();
@@ -43,5 +53,6 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.UseCors();
 
 app.Run();

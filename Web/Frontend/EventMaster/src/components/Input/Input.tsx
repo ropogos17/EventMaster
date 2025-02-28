@@ -1,36 +1,49 @@
 import React from "react";
-import inputStyles from "./Input.module.css"
+import inputStyles from "./Input.module.css";
 
 type InputProps = {
-    type: string;
-    name: string;
-    styles?: {
-        width?: string;
-        borderWidth?: string;
-        margin?: string;
-        padding?: string;
-        fontSize?: string;
-        border?: string;
-    } | null;
-    placeholder?: string;
-    onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
+  type: string;
+  name: string;
+  id?: string;
+  styles?: {
+    width?: string;
+    height?: string;
+    borderWidth?: string;
+    margin?: string;
+    padding?: string;
+    fontSize?: string;
+    border?: string;
+  } | null;
+  placeholder?: string;
+  required?: boolean;
+  onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
-const Input: React.FC<InputProps> = ({ type, name, styles, placeholder, onChange }) => {
-    const propStyles = styles
-        ? Object.fromEntries(Object.entries(styles).filter(([_, value]) => !!value))
-        : {};
+const Input: React.FC<InputProps> = ({
+  type,
+  id,
+  name,
+  styles,
+  placeholder,
+  required = false,
+  onChange,
+}) => {
+  const propStyles = styles
+    ? Object.fromEntries(Object.entries(styles).filter(([_, value]) => !!value))
+    : {};
 
-    return (
-        <input
-            type={type}
-            name={name}
-            placeholder={placeholder}
-            onChange={onChange}
-            style={propStyles}
-            className={inputStyles.input}
-        />
-    );
+  return (
+    <input
+      id={id || ""}
+      type={type}
+      name={name}
+      placeholder={placeholder}
+      onChange={onChange}
+      style={propStyles}
+      className={inputStyles.input}
+      required={required}
+    />
+  );
 };
 
 export default Input;

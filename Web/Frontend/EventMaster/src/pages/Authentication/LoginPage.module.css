@@ -1,59 +1,12 @@
-body {
-  background: var(--dark-blue);
-  overflow-x: hidden;
-}
-
-.upperTriangle {
-  position: absolute;
-  top: -11.5%;
-  left: -15%;
-  background-color: var(--sky-blue);
-  height: 20vh;
-  width: 120%;
-  rotate: -15deg;
-}
-
-.loginTitle {
-  text-align: center;
-  color: white;
-  font-size: 28px;
-  margin-top: 20vh;
-}
-
-.loginForm {
-  margin: 0 32px;
-}
-
-.formGroup {
+.flex-container {
   display: flex;
-  flex-direction: column;
-  margin: 20px 0;
+  justify-content: center;
+  gap: 1rem
 }
 
-.formLabel {
-  color: white;
-  font-size: 14px;
-}
-
-.formInput {
-  background-color: var(--white);
-  outline: none;
-  border-radius: 5px;
-  margin-top: 4px;
-  padding: 4px 8px;
-  font-size: 12px;
-}
-
-.loginButton {
-  margin: 20px 0;
+.horizontal-line{
+  height: 2px;
   width: 100%;
-  background-color: var(--cyan);
-  border-radius: 5px;
-  color: white;
-  padding: 8px 0;
-  font-size: 16px;
-}
-
-.flexContainer {
-  display: flex;
+  background-color: var(--white);
+  margin: 1.5rem 0;
 }
