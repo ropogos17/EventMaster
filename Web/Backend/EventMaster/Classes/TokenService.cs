@@ -19,19 +19,19 @@ namespace EventMaster.Classes
 
         public string GenerateToken(User user)
         {
-            var key = Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"]);
-            var securityKey = new SymmetricSecurityKey(key);
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+            //TODO: Check if JwtRegisteredClaimNames.Sub is the right claim to use
             var claims = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()
-                )
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
+
+            // Add claims for user roles
             var userRoles = _userManager.GetRolesAsync(user).Result;
-            Console.WriteLine(string.Join(";", userRoles));
             claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var token = new JwtSecurityToken(

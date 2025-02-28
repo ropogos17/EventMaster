@@ -14,14 +14,12 @@ namespace EventMaster.Controllers
     public class UserController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
-        private readonly ITokenService _tokenService;
-        private readonly EventMasterDbContext _context;
+        private readonly ILogger<UserController> _logger;
 
-        public UserController(UserManager<User> userManager, ITokenService tokenService, EventMasterDbContext context)
+        public UserController(UserManager<User> userManager, ILogger<UserController> logger)
         {
             _userManager = userManager;
-            _tokenService = tokenService;
-            _context = context;
+            _logger = logger;
         }
         [Authorize]
         [HttpGet("profile")]
@@ -36,6 +34,7 @@ namespace EventMaster.Controllers
             if (userData == null)
                 return NotFound("Felhasználó nem található.");
 
+            _logger.LogInformation("User profile requested for user: {0}", userData.UserName);
             return Ok(userData);
         }
 

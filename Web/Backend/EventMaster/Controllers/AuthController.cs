@@ -66,10 +66,10 @@ namespace EventMaster.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
-            return BadRequest(string.Join(";", _roleManager.Roles.Select(x => x.ToString()).ToList()));
+            //return BadRequest(string.Join(";", _roleManager.Roles.Select(x => x.ToString()).ToList()));
             if (!await _roleManager.RoleExistsAsync(registerDto.Role))
             {
-                return BadRequest("Invalid role");
+                return BadRequest($"Invalid role: {registerDto.Role}");
             }
             var user = new User
             {
