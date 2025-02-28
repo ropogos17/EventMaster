@@ -19,10 +19,10 @@ const Modal: React.FC<ModalProps> = ({ title, type, modalRef, children }) => {
       style={{
         backgroundColor:
           type === "bookedEvent"
-            ? "#D9ECFF"
+            ? "var(--light-blue)ECFF"
             : type === "pendingEvent"
-              ? "#E7FFD9"
-              : "#CDF3DC",
+              ? "var(--light-green)D9"
+              : "var(--pale-green)3DC",
       }}
     >
       <header>
@@ -30,7 +30,10 @@ const Modal: React.FC<ModalProps> = ({ title, type, modalRef, children }) => {
           icon={faChevronLeft}
           className={styles["back-icon"]}
           style={{
-            color: type === "pendingEvent" ? "#316A42" : "#133C55",
+            color:
+              type === "pendingEvent"
+                ? "var(--dark-green)"
+                : "var(--dark-blue)",
           }}
           onClick={() => modalRef.current?.close()}
         />
