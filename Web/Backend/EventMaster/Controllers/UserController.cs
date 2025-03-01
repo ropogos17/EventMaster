@@ -119,8 +119,37 @@ namespace EventMaster.Controllers
 
 
             user.HasAvatar = true;
+            await _userManager.UpdateAsync(user);
+
             _logger.LogInformation("User avatar updated for user: {0}", user.UserName);
             return PhysicalFile(filePath!, $"image/{fileExtension}");
+        }
+
+        [HttpGet("avatar")]
+        public async Task<IActionResult> GetAvatar()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return NotFound("The user was not found.");
+
+            if (!user.HasAvatar)
+                return NotFound("The user has no avatar.");
+
+            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+            var extension = AVATAR_EXTENSIONS.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, userId + ext)));
+            if (extension == null)
+            {
+                user.HasAvatar = false;
+                await _userManager.UpdateAsync(user);
+                return NotFound("The user has no avatar.");
+            }
+            var filename = userId + extension;
+            var filepath = Path.Combine(uploadsFolder, filename);
+            return PhysicalFile(filepath, $"image/{extension}");
         }
 
     }
