@@ -7,15 +7,15 @@ namespace EventMaster.Models
 {
     public class User : IdentityUser
     {
-        string Name { get; set; }
+        public string Name { get; set; }
         public string Salt { get; set; } = GenerateRandomSalt();
-        DateTime LastPasswordChange { get; set; } = DateTime.Now;
-        DateTime? BirthDate { get; set; } = null;
-        int? Gender { get; set; } = null;
-        bool HasAvatar { get; set; } = false;
-        bool IsAuthenticated { get; set; }
-        bool IsDeleted { get; set; } = false;
-        DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime LastPasswordChange { get; set; } = DateTime.Now;
+        public DateTime? BirthDate { get; set; } = null;
+        public int? Gender { get; set; } = null;
+        public bool HasAvatar { get; set; } = false;
+        public bool IsAuthenticated { get; set; }
+        public bool IsDeleted { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int? OrganizerId { get; set; }
         [ForeignKey("OrganizerId")]
