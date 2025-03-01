@@ -7,7 +7,6 @@ namespace EventMaster.Models
 {
     public class User : IdentityUser
     {
-        public string Name { get; set; }
         public string Salt { get; set; } = GenerateRandomSalt();
         public DateTime LastPasswordChange { get; set; } = DateTime.Now;
         public DateTime? BirthDate { get; set; } = null;
