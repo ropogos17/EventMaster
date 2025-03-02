@@ -55,7 +55,7 @@ namespace EventMaster.Controllers
                 return Unauthorized("The account is logged out.");
 
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
             if (avatar == null || avatar.Length == 0)
@@ -133,7 +133,7 @@ namespace EventMaster.Controllers
                 return Unauthorized("The account is logged out.");
 
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
             if (!user.HasAvatar)

@@ -19,9 +19,18 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<EventMasterDbContext>(options => options.UseSqlServer(connectionString));
 
-builder.Services.AddIdentity<User, IdentityRole>(
-    //options => options.SignIn.RequireConfirmedAccount = true
-)
+builder.Services.AddIdentity<User, IdentityRole>(options =>
+{
+    //options.SignIn.RequireConfirmedAccount = true;
+    options.User.RequireUniqueEmail = true;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+    options.Password.RequiredUniqueChars = 1;
+    options.User.AllowedUserNameCharacters =
+        "aábcdeéfghiíjklmnoóöõpqrstuúüûvwxyzAÁBCDEÉFGHIÍJKLMNOÓÖÕPQRSTUÚÜÛVWXYZ0123456789-._@+#&ß'\" ";
+})
                 .AddEntityFrameworkStores<EventMasterDbContext>()
                 .AddDefaultTokenProviders();
 

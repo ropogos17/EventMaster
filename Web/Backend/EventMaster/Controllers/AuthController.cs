@@ -48,7 +48,7 @@ namespace EventMaster.Controllers
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
-            if (user == null)
+            if (user == null || user.IsDeleted)
                 return BadRequest("Invalid email");
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
@@ -67,6 +67,11 @@ namespace EventMaster.Controllers
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
             //return BadRequest(string.Join(";", _roleManager.Roles.Select(x => x.ToString()).ToList()));
+            registerDto.Role = registerDto.Role.Trim();
+            registerDto.Username = registerDto.Username.Trim();
+            registerDto.Email = registerDto.Email.Trim();
+            registerDto.Password = registerDto.Password.Trim();
+
             if (!await _roleManager.RoleExistsAsync(registerDto.Role))
             {
                 return BadRequest($"Invalid role: {registerDto.Role}");
@@ -77,10 +82,15 @@ namespace EventMaster.Controllers
                 return BadRequest("Email is already in use");
             }
 
+            if (registerDto.Username.Contains("  "))
+            {
+                return BadRequest("Username cannot contain consecutive spaces.");
+            }
+
             var user = new User
             {
-                UserName = registerDto.Username,
-                Email = registerDto.Email
+                UserName = registerDto.Username.Trim(),
+                Email = registerDto.Email.Trim()
             };
 
             var result = await _userManager.CreateAsync(user, registerDto.Password);
@@ -139,7 +149,7 @@ namespace EventMaster.Controllers
             }
 
             var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
+            if (user == null || user.IsDeleted)
             {
                 return Unauthorized("User not found");
             }
