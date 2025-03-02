@@ -279,8 +279,8 @@ namespace EventMaster.Controllers
             public string PreferedCity { get; set; }
             public int PreferedCapacity { get; set; }
             [Required]
-            public List<string> services { get; set; }
-            public List<int> couponIds { get; set; } = [];
+            public List<string> Services { get; set; }
+            public List<int> CouponIds { get; set; } = [];
         }
 
         [HttpPost("add-event")]
@@ -298,7 +298,7 @@ namespace EventMaster.Controllers
             newEventData.Description = newEventData.Description?.Trim();
             newEventData.PreferedCity = newEventData.PreferedCity.Trim();
 
-            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || newEventData.EventTypeId < 0 || newEventData.services.Count == 0 || newEventData.Date == null)
+            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || newEventData.EventTypeId < 0 || newEventData.Services.Count == 0 || newEventData.Date == null)
                 return BadRequest("Invalid data. Please provide all required fields.");
 
             Event newEvent = new Event
@@ -314,7 +314,7 @@ namespace EventMaster.Controllers
                 EventServices = [],
             };
 
-            foreach (var service in newEventData.services)
+            foreach (var service in newEventData.Services)
             {
                 Service? newService = _context.Services.FirstOrDefault(s => s.Name == service);
                 if (newService == null)
@@ -337,7 +337,7 @@ namespace EventMaster.Controllers
                 });
             }
 
-            foreach (var couponId in newEventData.couponIds)
+            foreach (var couponId in newEventData.CouponIds)
             {
                 Coupon? coupon = user.Coupons.FirstOrDefault(s => s.Id == couponId);
                 if (coupon == null)
@@ -371,31 +371,31 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event added for user: {0}", user.UserName);
             Event? addedEvent = await _context.Events
                 .Include(e => e.EventType)
-                .Include(e => e.EventServices)
-                    .ThenInclude(es => es.Service)
                 .FirstOrDefaultAsync(e => e.Name == newEventData.Name && e.ClientId == user.Id);
 
             return Ok(new
             {
                 Message = "Client event added successfully",
-                Event = addedEvent == null ? null : new
+                Event = new
                 {
                     addedEvent.Id,
                     addedEvent.Name,
                     addedEvent.Description,
-                    EventType = addedEvent.EventType?.Name ?? newEventData.EventTypeId.ToString(),
+                    addedEvent.EventType,
                     addedEvent.Date,
                     addedEvent.PreferedCity,
                     addedEvent.PreferedCapacity,
-                    addedEvent.EventServices,
-                    Servcies = addedEvent.EventServices?
-                    .Where(s => s != null && s.Service != null)
-                    .Select(s => s.Service.Name)
-                    .ToList() ?? new List<string>(),
+                    EventServices = addedEvent.EventServices.Select(x => new
+                    {
+                        x.Id,
+                        x.Service.Name,
+                        x.IsCoupon,
+                        x.IsGift
+                    }),
                     Coupons = addedEvent.EventServices?
                     .Where(s => s != null && s.Service != null && s.IsCoupon)
                     .Select(s => s.Service.Name)
-                    .ToList() ?? new List<string>()
+                    .ToList() ?? []
                 }
 
             });
