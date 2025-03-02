@@ -1,4 +1,4 @@
-﻿using EventMaster.Classes;
+using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;

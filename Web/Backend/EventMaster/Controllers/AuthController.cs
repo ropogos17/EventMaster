@@ -71,6 +71,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest($"Invalid role: {registerDto.Role}");
             }
+
             if (await _userManager.FindByEmailAsync(registerDto.Email) != null)
             {
                 return BadRequest("Email is already in use");
