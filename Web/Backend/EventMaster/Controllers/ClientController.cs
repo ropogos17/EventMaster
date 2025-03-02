@@ -4,6 +4,8 @@ using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -180,9 +182,9 @@ namespace EventMaster.Controllers
             updateBillingDto.Country = updateBillingDto.Country?.Trim();
             updateBillingDto.Zip = updateBillingDto.Zip?.Trim();
 
-            if ((string.IsNullOrEmpty(updateBillingDto.Address) && user.Billing.Address == null) || 
-                (string.IsNullOrEmpty(updateBillingDto.City) && user.Billing.City == null) || 
-                (string.IsNullOrEmpty(updateBillingDto.Country) && user.Billing.Country == null) || 
+            if ((string.IsNullOrEmpty(updateBillingDto.Address) && user.Billing.Address == null) ||
+                (string.IsNullOrEmpty(updateBillingDto.City) && user.Billing.City == null) ||
+                (string.IsNullOrEmpty(updateBillingDto.Country) && user.Billing.Country == null) ||
                 (string.IsNullOrEmpty(updateBillingDto.Zip) && user.Billing.Zip == null))
                 return BadRequest("All fields must contain a valid value.");
 
@@ -192,6 +194,8 @@ namespace EventMaster.Controllers
             user.Billing.City = updateBillingDto.City ?? user.Billing.City;
             user.Billing.Country = updateBillingDto.Country ?? user.Billing.Country;
             user.Billing.Zip = updateBillingDto.Zip ?? user.Billing.Zip;
+
+            _context.Entry(user.Billing).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
             return Ok(new
@@ -224,7 +228,168 @@ namespace EventMaster.Controllers
             return Ok(events);
         }
 
+        [HttpGet("event/{eventId}")]
+        public async Task<IActionResult> GetClientEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var @event = user.Events.FirstOrDefault(e => e.Id == eventId);
+            if (@event == null)
+                return NotFound("The event was not found.");
+            _logger.LogInformation("Client event requested for user: {0}", user.UserName);
+            return Ok(@event);
+        }
+
+        [HttpGet("coupons")]
+        public async Task<IActionResult> GetClientCoupons()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var coupons = user.Coupons.Select(c => new
+            {
+                c.Id,
+                c.Name,
+                c.Value
+            });
+            _logger.LogInformation("Client coupons requested for user: {0}", user.UserName);
+            return Ok(coupons);
+        }
+
+        public class NewEventData
+        {
+            [Required]
+            public int EventTypeId { get; set; }
+            [Required]
+            public string Name { get; set; }
+            public string? Description { get; set; }
+            [Required]
+            public DateTime Date { get; set; }
+            public string PreferedCity { get; set; }
+            public int PreferedCapacity { get; set; }
+            [Required]
+            public List<string> services { get; set; }
+            public List<int> couponIds { get; set; } = [];
+        }
+
+        [HttpPost("add-event")]
+        public async Task<IActionResult> AddClientEvent([FromBody] NewEventData newEventData)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            newEventData.Name = newEventData.Name.Trim();
+            newEventData.Description = newEventData.Description?.Trim();
+            newEventData.PreferedCity = newEventData.PreferedCity.Trim();
+
+            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || newEventData.EventTypeId < 0 || newEventData.services.Count == 0 || newEventData.Date == null)
+                return BadRequest("Invalid data. Please provide all required fields.");
+
+            Event newEvent = new Event
+            {
+                EventTypeId = newEventData.EventTypeId,
+                Name = newEventData.Name,
+                Description = newEventData.Description,
+                Date = newEventData.Date,
+                PreferedCity = newEventData.PreferedCity,
+                PreferedCapacity = newEventData.PreferedCapacity,
+                ClientId = user.Id,
+                CreatedAt = DateTime.Now,
+                EventServices = [],
+            };
+
+            foreach (var service in newEventData.services)
+            {
+                Service? newService = _context.Services.FirstOrDefault(s => s.Name == service);
+                if (newService == null)
+                {
+                    _context.Services.Add(new Service
+                    {
+                        Name = service
+                    });
+                    //_context.Entry(user.Billing).State = EntityState.Added;
+                    await _context.SaveChangesAsync();
+                    newService = _context.Services.FirstOrDefault(s => s.Name == service);
+                }
+
+                if (newService == null)
+                    return BadRequest("Error adding service.");
+
+                newEvent.EventServices.Add(new EventService
+                {
+                    Service = newService
+                });
+            }
+
+            foreach (var couponId in newEventData.couponIds)
+            {
+                Coupon? coupon = user.Coupons.FirstOrDefault(s => s.Id == couponId);
+                if (coupon == null)
+                    return BadRequest("Invalid coupon id.");
+
+                Service? couponService = _context.Services.FirstOrDefault(s => s.Name == coupon.Name);
+                if (couponService == null)
+                {
+                    _context.Services.Add(new Service
+                    {
+                        Name = coupon.Name
+                    });
+                    //_context.Entry(user.Billing).State = EntityState.Added;
+                    await _context.SaveChangesAsync();
+                    couponService = _context.Services.FirstOrDefault(s => s.Name == coupon.Name);
+                }
+
+                if (couponService == null)
+                    return BadRequest("Error adding coupon.");
+
+                newEvent.EventServices.Add(new EventService
+                {
+                    Service = couponService,
+                    Price = 0,
+                    IsCoupon = true
+                });
+            }
+
+            _context.Events.Add(newEvent);
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Client event added for user: {0}", user.UserName);
+            Event addedEvent = user.Events.FirstOrDefault(e => e.Name == newEventData.Name);
+            return Ok(new
+            {
+                Message = "Client event added successfully",
+                Event = new
+                {
+                    addedEvent.Id,
+                    addedEvent.Name,
+                    addedEvent.Description,
+                    EventType = addedEvent.EventType.Name,
+                    addedEvent.Date,
+                    addedEvent.PreferedCity,
+                    addedEvent.PreferedCapacity,
+                    addedEvent.EventServices,
+                    Servcies = addedEvent.EventServices.Select(s => s.Service.Name),
+                    Coupons = addedEvent.EventServices.Where(s => s.IsCoupon).Select(s => s.Service.Name)
+                }
+            });
+        }
+
 
     }
-    
+
 }
