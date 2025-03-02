@@ -2,11 +2,7 @@
 
 namespace EventMaster.Controllers
 {
-    public class AdminController : Controller
+    public class AdminController : ControllerBase
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
     }
 }

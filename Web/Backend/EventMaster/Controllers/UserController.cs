@@ -122,7 +122,7 @@ namespace EventMaster.Controllers
             await _userManager.UpdateAsync(user);
 
             _logger.LogInformation("User avatar updated for user: {0}", user.UserName);
-            return PhysicalFile(filePath!, $"image/{fileExtension}");
+            return PhysicalFile(filePath, $"image/{fileExtension[1..]}", userId.ToString());
         }
 
         [HttpGet("avatar")]
@@ -149,7 +149,7 @@ namespace EventMaster.Controllers
             }
             var filename = userId + extension;
             var filepath = Path.Combine(uploadsFolder, filename);
-            return PhysicalFile(filepath, $"image/{extension}");
+            return PhysicalFile(filepath, $"image/{extension[1..]}", userId.ToString());
         }
 
     }
