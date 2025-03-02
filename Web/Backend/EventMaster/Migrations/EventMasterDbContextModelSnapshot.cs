@@ -22,6 +22,42 @@ namespace EventMaster.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("EventMaster.Models.Billing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Country")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("Zip")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("Billings");
+                });
+
             modelBuilder.Entity("EventMaster.Models.Chat", b =>
                 {
                     b.Property<int>("Id")
@@ -464,6 +500,9 @@ namespace EventMaster.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<int>("BillingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("BirthDate")
                         .HasColumnType("datetime2");
 
@@ -702,6 +741,17 @@ namespace EventMaster.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EventMaster.Models.Billing", b =>
+                {
+                    b.HasOne("EventMaster.Models.User", "User")
+                        .WithOne("Billing")
+                        .HasForeignKey("EventMaster.Models.Billing", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EventMaster.Models.Chat", b =>
                 {
                     b.HasOne("EventMaster.Models.User", "Client")
@@ -731,7 +781,7 @@ namespace EventMaster.Migrations
             modelBuilder.Entity("EventMaster.Models.Event", b =>
                 {
                     b.HasOne("EventMaster.Models.User", "Client")
-                        .WithMany()
+                        .WithMany("Events")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -886,7 +936,7 @@ namespace EventMaster.Migrations
             modelBuilder.Entity("EventMaster.Models.Review", b =>
                 {
                     b.HasOne("EventMaster.Models.User", "Client")
-                        .WithMany()
+                        .WithMany("Reviews")
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1053,9 +1103,16 @@ namespace EventMaster.Migrations
 
             modelBuilder.Entity("EventMaster.Models.User", b =>
                 {
+                    b.Navigation("Billing")
+                        .IsRequired();
+
                     b.Navigation("Chats");
 
                     b.Navigation("Coupons");
+
+                    b.Navigation("Events");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("TwoFA")
                         .IsRequired();
