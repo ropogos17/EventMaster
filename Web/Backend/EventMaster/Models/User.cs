@@ -7,15 +7,19 @@ namespace EventMaster.Models
 {
     public class User : IdentityUser
     {
-        string Name { get; set; }
-        public string Salt { get; set; } = GenerateSalt(32).ToString();
-        DateTime LastPasswordChange { get; set; } = DateTime.Now;
-        DateTime? BirthDate { get; set; }
-        int? Gender { get; set; } = null;
-        bool HasAvatar { get; set; } = false;
-        bool IsAuthenticated { get; set; }
-        bool IsDeleted { get; set; } = false;
-        DateTime CreatedAt { get; set; } = DateTime.Now;
+        public string Salt { get; set; } = GenerateRandomSalt();
+        public DateTime LastPasswordChange { get; set; } = DateTime.Now;
+        public DateTime? BirthDate { get; set; } = null;
+        public int? Gender { get; set; } = null;
+        public bool HasAvatar { get; set; } = false;
+        public bool IsAuthenticated { get; set; }
+        public bool IsDeleted { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        public int? OrganizerId { get; set; }
+        [ForeignKey("OrganizerId")]
+        public virtual Organizer? Organizer { get; set; }
+
         public int TwoFAId { get; set; }
 
         [ForeignKey("TwoFAId")]
@@ -24,11 +28,14 @@ namespace EventMaster.Models
         public virtual ICollection<Coupon> Coupons { get; set; }
         public virtual ICollection<Chat> Chats { get; set; }
 
-        private static byte[] GenerateSalt(int length)
+        private static string GenerateRandomSalt()
         {
-            byte[] salt = new byte[length];
-            RandomNumberGenerator.Fill(salt);  // Use RandomNumberGenerator static method
-            return salt;
+            byte[] saltBytes = new byte[16];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(saltBytes);
+            }
+            return Convert.ToBase64String(saltBytes);
         }
     }
 }

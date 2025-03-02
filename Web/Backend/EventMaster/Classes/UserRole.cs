@@ -6,142 +6,110 @@ using System.Security.Claims;
 
 namespace EventMaster.Classes
 {
-    public class UserRole : IdentityRole
+    public class UserRole
     {
-        public UserRole() : base() { }
 
-        public UserRole(string roleName) : base(roleName) { }
-    }
-
-    public class InstallService
-    {
-        private readonly RoleManager<IdentityRole> _roleManager;
-        private readonly UserManager<User> _userManager;
-        private readonly EventMasterDbContext _context;
-        private readonly ILogger<InstallService> _logger;
-
-        public InstallService(
-            RoleManager<IdentityRole> roleManager,
-            UserManager<User> userManager,
-            EventMasterDbContext context,
-            ILogger<InstallService> logger)
+        public static async Task CreateRolesAsync(IServiceProvider serviceProvider)
         {
-            _roleManager = roleManager;
-            _userManager = userManager;
-            _context = context;
-            _logger = logger;
-        }
+            
+            RoleManager<IdentityRole> _roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            UserManager<User> _userManager = serviceProvider.GetRequiredService<UserManager<User>>();
+            ILogger<UserRole> _logger = serviceProvider.GetRequiredService<ILogger<UserRole>>();
 
-        public async Task InitializeDatabaseAsync()
-        {
-            // Adatbázis migrációk alkalmazása
-            await _context.Database.MigrateAsync();
+            string[] roleNames = 
+                [
+                    "SuperAdmin",     // Full access
+                    "Admin",          // Administrative access
+                    "Organizer",      // Only for organizing events
+                    "Client"          // Only for creating events
+                ];
 
-            // Alapvető szerepkörök létrehozása
-            await CreateRolesAsync();
-
-            // Alapértelmezett felhasználók létrehozása
-            await CreateDefaultUsersAsync();
-
-            // Jogosultságok inicializálása
-            await InitializeClaimsAsync();
-        }
-
-        private async Task CreateRolesAsync()
-        {
-            var rolesToCreate = new[]
-            {
-            "SuperAdmin",     // Teljes hozzáférés
-            "Admin",          // Adminisztrátori jogok
-            "Organizer",      // Szervező
-            "Client" // Megrendelő
-        };
-
-            foreach (var roleName in rolesToCreate)
+            foreach (var roleName in roleNames)
             {
                 if (!await _roleManager.RoleExistsAsync(roleName))
                 {
-                    var role = new IdentityRole(roleName);
-                    var result = await _roleManager.CreateAsync(role);
+                    var result = await _roleManager.CreateAsync(new IdentityRole(roleName));
 
                     if (result.Succeeded)
-                    {
-                        _logger.LogInformation($"Szerepkör létrehozva: {roleName}");
-                    }
+                        _logger.LogInformation($"Role created: {roleName}");
                     else
-                    {
                         _logger.LogError($"Hiba a szerepkör létrehozásakor: {roleName}");
-                    }
                 }
             }
+
+            // Create default users
+            await CreateDefaultUsersAsync(serviceProvider);
         }
 
-        private async Task CreateDefaultUsersAsync()
+        private static async Task CreateDefaultUsersAsync(IServiceProvider serviceProvider)
         {
-            // Alapértelmezett admin felhasználó létrehozása
-            var adminEmail = "admin@eventmaster.de";
-            var adminUser = await _userManager.FindByEmailAsync(adminEmail);
+            UserManager<User> _userManager = serviceProvider.GetRequiredService<UserManager<User>>();
+            ILogger<UserRole> _logger = serviceProvider.GetRequiredService<ILogger<UserRole>>();
 
-            if (adminUser == null)
+            string adminEmail = "admin@eventmaster.de";
+            User? adminUser = await _userManager.FindByEmailAsync(adminEmail);
+
+            if (adminUser != null)
             {
-                adminUser = new User
-                {
-                    UserName = "admin",
-                    Email = adminEmail,
-                    EmailConfirmed = true
-                };
-
-                var createResult = await _userManager.CreateAsync(
-                    adminUser,
-                    "Adminjelszo123!"  // Éles rendszerben biztonságos jelszót használjon!
-                );
-
-                if (createResult.Succeeded)
-                {
-                    // Admin szerepkör hozzárendelése
-                    await _userManager.AddToRoleAsync(adminUser, "SuperAdmin");
-                    _logger.LogInformation("Admin felhasználó létrehozva");
-                }
+                return;
             }
-        }
 
-        private async Task InitializeClaimsAsync()
-        {
-            // Egyedi jogosultságok létrehozása
-            var claims = new Dictionary<string, string[]>
+            adminUser = new User
             {
-                ["User"] = ["Read", "Update", "Delete"],
-                ["Role"] = ["Create", "Read", "Update", "Delete"],
-                ["Thread"] = ["Create", "Read", "Update", "Delete"],
-                ["Post"] = ["Create", "Read", "Update", "Delete"],
+                UserName = "Super Admin",
+                Email = adminEmail
             };
 
-            foreach (var claimGroup in claims)
-            {
-                foreach (var claimAction in claimGroup.Value)
-                {
-                    var claim = new Claim(
-                        $"{claimGroup.Key}Permission",
-                        claimAction
-                    );
+            var createResult = await _userManager.CreateAsync(
+                adminUser,
+                "SuperAdminjelszo123!"
+            );
 
-                    // Szerepkörökhöz jogosultságok hozzárendelése
-                    var adminRole = await _roleManager.FindByNameAsync("SuperAdmin");
-                    if (adminRole != null)
-                    {
-                        await _roleManager.AddClaimAsync(adminRole, claim);
-                    }
-                }
+            if (createResult.Succeeded)
+            {
+                // Assign role to admin user
+                await _userManager.AddToRoleAsync(adminUser, "SuperAdmin");
+                _logger.LogInformation("SuperAdmin user created.");
             }
         }
 
-        // Opcionális: Adatbázis alaphelyzetbe állítása
-        public async Task ResetDatabaseAsync()
-        {
-            // Figyelmeztetés: Éles rendszerben óvatosan használja!
-            await _context.Database.EnsureDeletedAsync();
-            await _context.Database.MigrateAsync();
-            await InitializeDatabaseAsync();
-        }
+        //private async Task InitializeClaimsAsync()
+        //{
+        //    // Egyedi jogosultságok létrehozása
+        //    var claims = new Dictionary<string, string[]>
+        //    {
+        //        ["User"] = ["Read", "Update", "Delete"],
+        //        ["Role"] = ["Create", "Read", "Update", "Delete"],
+        //        ["Thread"] = ["Create", "Read", "Update", "Delete"],
+        //        ["Post"] = ["Create", "Read", "Update", "Delete"],
+        //    };
+
+        //    foreach (var claimGroup in claims)
+        //    {
+        //        foreach (var claimAction in claimGroup.Value)
+        //        {
+        //            var claim = new Claim(
+        //                $"{claimGroup.Key}Permission",
+        //                claimAction
+        //            );
+
+        //            // Szerepkörökhöz jogosultságok hozzárendelése
+        //            var adminRole = await _roleManager.FindByNameAsync("SuperAdmin");
+        //            if (adminRole != null)
+        //            {
+        //                await _roleManager.AddClaimAsync(adminRole, claim);
+        //            }
+        //        }
+        //    }
+        //}
+
+        //// Opcionális: Adatbázis alaphelyzetbe állítása
+        //public async Task ResetDatabaseAsync()
+        //{
+        //    // Figyelmeztetés: Éles rendszerben óvatosan használja!
+        //    await _context.Database.EnsureDeletedAsync();
+        //    await _context.Database.MigrateAsync();
+        //    await InitializeDatabaseAsync();
+        //}
     }
 }

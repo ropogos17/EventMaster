@@ -19,26 +19,26 @@ namespace EventMaster.Classes
 
         public string GenerateToken(User user)
         {
-            var Role = _userManager.GetRolesAsync(user).Result.FirstOrDefault();
-            var claims = new[]
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"]));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            //TODO: Check if JwtRegisteredClaimNames.Sub is the right claim to use
+            var claims = new List<Claim>
             {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Name, user.UserName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, Role ?? "Client")
-        };
+                new Claim(JwtRegisteredClaimNames.Sub, user.Id),
+                new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            };
 
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
-
-            var credentials = new SigningCredentials(
-                key, SecurityAlgorithms.HmacSha256);
+            // Add claims for user roles
+            var userRoles = _userManager.GetRolesAsync(user).Result;
+            claims.AddRange(userRoles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var token = new JwtSecurityToken(
-                issuer: _configuration["Jwt:Issuer"],
-                audience: _configuration["Jwt:Audience"],
+                issuer: _configuration["JwtConfig:Issuer"],
+                audience: _configuration["JwtConfig:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(30), // 30 perces lejárat
+                expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"])),
                 signingCredentials: credentials
             );
 
