@@ -7,9 +7,9 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public int Price { get; set; }
-        public bool IsCoupon { get; set; }
-        public bool IsGift { get; set; }
+        public int? Price { get; set; } = null;
+        public bool IsCoupon { get; set; } = false;
+        public bool IsGift { get; set; } = false;
         public int EventStateId { get; set; }
         public int ServiceId { get; set; }
         public int EventId { get; set; }

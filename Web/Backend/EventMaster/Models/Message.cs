@@ -7,9 +7,9 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
         public string MessageText { get; set; }
-        public int HasSeen { get; set; }
+        public DateTime? SeenAt { get; set; } = null;
 
         public required string SenderId { get; set; }
         [ForeignKey("SenderId")]

@@ -7,8 +7,8 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public int IsSupport { get; set; }
-      
+        public bool IsSupport { get; set; } = false;
+
         public string? ClientId { get; set; }
         [ForeignKey("ClientId")]
         public virtual User? Client { get; set; }

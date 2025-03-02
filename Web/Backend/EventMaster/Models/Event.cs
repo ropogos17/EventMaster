@@ -9,21 +9,21 @@ namespace EventMaster.Models
         [Key]
         public int Id { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }
+        public string Description { get; set; } = "";
         public DateTime Date { get; set; }
-        public DateTime CreatedAt { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime PayDate { get; set; }
         public string PreferedCity { get; set; }
         public int PreferedCapacity { get; set; }
-        public bool IsPaid { get; set; }
-        public bool IsContractSigned { get; set; }
-        public int LocationId { get; set; }
+        public bool IsPaid { get; set; } = false;
+        public bool IsContractSigned { get; set; } = false;
+        public int? LocationId { get; set; } = null;
         public required string ClientId { get; set; }
-        public int? OrganizerId { get; set; }
+        public int? OrganizerId { get; set; } = null;
         public int EventTypeId { get; set; }
 
         [ForeignKey("LocationId")]
-        public virtual Location Location { get; set; }
+        public virtual Location? Location { get; set; }
 
         [ForeignKey("ClientId")]
         public virtual User Client { get; set; }

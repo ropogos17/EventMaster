@@ -7,8 +7,8 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public string Description { get; set; }
-        public string Location { get; set; }
+        public string Description { get; set; } = "";
+        public string Location { get; set; } = "";
         public string UserId { get; set; }
 
         [ForeignKey("UserId")]
@@ -18,5 +18,6 @@ namespace EventMaster.Models
         public virtual ICollection<EventType> EventTypes { get; set; }
         public virtual ICollection<Chat> Chats { get; set; }
         public virtual ICollection<Review> Reviews { get; set; }
+        public virtual ICollection<Offer> Offers { get; set; }
     }
 }
