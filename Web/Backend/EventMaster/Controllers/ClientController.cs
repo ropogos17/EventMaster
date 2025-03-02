@@ -369,23 +369,35 @@ namespace EventMaster.Controllers
             _context.Events.Add(newEvent);
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client event added for user: {0}", user.UserName);
-            Event addedEvent = user.Events.FirstOrDefault(e => e.Name == newEventData.Name);
+            Event? addedEvent = await _context.Events
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                    .ThenInclude(es => es.Service)
+                .FirstOrDefaultAsync(e => e.Name == newEventData.Name && e.ClientId == user.Id);
+
             return Ok(new
             {
                 Message = "Client event added successfully",
-                Event = new
+                Event = addedEvent == null ? null : new
                 {
                     addedEvent.Id,
                     addedEvent.Name,
                     addedEvent.Description,
-                    EventType = addedEvent.EventType.Name,
+                    EventType = addedEvent.EventType?.Name ?? newEventData.EventTypeId.ToString(),
                     addedEvent.Date,
                     addedEvent.PreferedCity,
                     addedEvent.PreferedCapacity,
                     addedEvent.EventServices,
-                    Servcies = addedEvent.EventServices.Select(s => s.Service.Name),
-                    Coupons = addedEvent.EventServices.Where(s => s.IsCoupon).Select(s => s.Service.Name)
+                    Servcies = addedEvent.EventServices?
+                    .Where(s => s != null && s.Service != null)
+                    .Select(s => s.Service.Name)
+                    .ToList() ?? new List<string>(),
+                    Coupons = addedEvent.EventServices?
+                    .Where(s => s != null && s.Service != null && s.IsCoupon)
+                    .Select(s => s.Service.Name)
+                    .ToList() ?? new List<string>()
                 }
+
             });
         }
 

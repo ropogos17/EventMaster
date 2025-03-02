@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -10,6 +11,7 @@ namespace EventMaster.Models
         public string Address { get; set; }
         public int Capacity { get; set; }
 
+        [JsonIgnore]
         public virtual ICollection<Event> Events { get; set; }
     }
 

@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -21,6 +22,7 @@ namespace EventMaster.Models
         [ForeignKey("EventId")]
         public virtual Event Event { get; set; }
 
+        [JsonIgnore]
         public virtual ICollection<OfferEventService> OfferEventServices { get; set; }
 
     }
