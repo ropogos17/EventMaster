@@ -25,6 +25,10 @@ namespace EventMaster.Models
         [ForeignKey("TwoFAId")]
         public virtual TwoFA TwoFA { get; set; }
 
+        public int BillingId { get; set; }
+        [ForeignKey("BillingId")]
+        public virtual Billing Billing { get; set; }
+
         public virtual ICollection<Coupon> Coupons { get; set; }
         public virtual ICollection<Chat> Chats { get; set; }
 

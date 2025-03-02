@@ -87,6 +87,14 @@ namespace EventMaster.Controllers
                 };
                 _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
                 _context.TwoFAs.Add(userProfile);
+
+                var billing = new Billing
+                {
+                    UserId = user.Id,
+                    Name = user.UserName
+                };
+                _context.Billings.Add(billing);
+
                 await _context.SaveChangesAsync();
 
                 var token = _tokenService.GenerateToken(user);
