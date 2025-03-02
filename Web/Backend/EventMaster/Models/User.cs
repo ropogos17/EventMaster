@@ -30,6 +30,8 @@ namespace EventMaster.Models
         public virtual Billing Billing { get; set; }
 
         public virtual ICollection<Coupon> Coupons { get; set; }
+        public virtual ICollection<Event> Events { get; set; }
+        public virtual ICollection<Review> Reviews { get; set; }
         public virtual ICollection<Chat> Chats { get; set; }
 
         private static string GenerateRandomSalt()
