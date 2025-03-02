@@ -12,6 +12,7 @@ namespace EventMaster.Data
         }
 
         public DbSet<TwoFA> TwoFAs { get; set; }
+        public DbSet<Billing> Billings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -21,6 +22,12 @@ namespace EventMaster.Data
                 .HasOne(u => u.User)
                 .WithOne(t => t.TwoFA)
                 .HasForeignKey<TwoFA>(u => u.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Billing>()
+                .HasOne(u => u.User)
+                .WithOne(b => b.Billing)
+                .HasForeignKey<Billing>(u => u.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

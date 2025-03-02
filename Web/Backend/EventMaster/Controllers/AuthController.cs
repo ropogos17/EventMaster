@@ -71,6 +71,12 @@ namespace EventMaster.Controllers
             {
                 return BadRequest($"Invalid role: {registerDto.Role}");
             }
+
+            if (await _userManager.FindByEmailAsync(registerDto.Email) != null)
+            {
+                return BadRequest("Email is already in use");
+            }
+
             var user = new User
             {
                 UserName = registerDto.Username,
@@ -87,6 +93,14 @@ namespace EventMaster.Controllers
                 };
                 _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
                 _context.TwoFAs.Add(userProfile);
+
+                var billing = new Billing
+                {
+                    UserId = user.Id,
+                    Name = user.UserName
+                };
+                _context.Billings.Add(billing);
+
                 await _context.SaveChangesAsync();
 
                 var token = _tokenService.GenerateToken(user);
