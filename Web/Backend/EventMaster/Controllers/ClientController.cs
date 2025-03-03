@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Packaging;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
@@ -451,6 +452,48 @@ namespace EventMaster.Controllers
                     })
                 })
             });
+        }
+
+        [HttpPost("{eventId}/acceptoffer/{offerId}")]
+        public async Task<IActionResult> AcceptClientEventOffer(int eventId, int offerId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var @event = await _context.Events
+                .Include(e => e.Offers)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id);
+            if (@event == null)
+                return NotFound("The event was not found.");
+
+            var offer = @event.Offers.FirstOrDefault(o => o.Id == offerId);
+            if (offer == null)
+                return NotFound("The offer was not found.");
+
+            @event.IsContractSigned = true;
+            @event.OrganizerId = offer.OrganizerId;
+            @event.LocationId = offer.LocationId;
+            @event.Date = offer.EventDate;
+
+            //TODO: Test this
+            var eventServices = @event.EventServices;
+            foreach (var offerService in offer.OfferEventServices)
+            {
+                var eventService = eventServices.FirstOrDefault(s => s.Id == offerService.EventServiceId);
+                if (eventService == null)
+                    return UnprocessableEntity("Invalid offer service.");
+                eventServices.First(s => s.Id == eventService.Id).Price = offerService.Price;
+            }
+            eventServices.AddRange();
+
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
+            return Ok("Offer accepted successfully");
         }
     }
 
