@@ -171,7 +171,7 @@ namespace EventMaster.Controllers
             var token = Request.Cookies["jwt"];
             if (string.IsNullOrEmpty(token))
             {
-                return Unauthorized(new
+                return BadRequest(new
                 {
                     Type = "TokenError",
                     Message = "No token provided"

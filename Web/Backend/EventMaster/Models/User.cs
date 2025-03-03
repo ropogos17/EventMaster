@@ -18,6 +18,7 @@ namespace EventMaster.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int? OrganizerId { get; set; }
+        [JsonIgnore]
         [ForeignKey("OrganizerId")]
         public virtual Organizer? Organizer { get; set; }
 
