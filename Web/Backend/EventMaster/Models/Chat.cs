@@ -11,6 +11,7 @@ namespace EventMaster.Models
         public bool IsSupport { get; set; } = false;
 
         public string? ClientId { get; set; }
+        [JsonIgnore]
         [ForeignKey("ClientId")]
         public virtual User? Client { get; set; }
 

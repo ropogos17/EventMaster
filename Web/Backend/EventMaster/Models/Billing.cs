@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -13,6 +14,7 @@ namespace EventMaster.Models
         public string? City { get; set; } = null;
         public string? Address { get; set; } = null;
         public required string UserId { get; set; }
+        [JsonIgnore]
         [ForeignKey("UserId")]
         public virtual User User { get; set; }
 
