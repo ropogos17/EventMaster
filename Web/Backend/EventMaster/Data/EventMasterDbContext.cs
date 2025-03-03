@@ -13,6 +13,9 @@ namespace EventMaster.Data
 
         public DbSet<TwoFA> TwoFAs { get; set; }
         public DbSet<Billing> Billings { get; set; }
+        public DbSet<Event> Events { get; set; }
+        public DbSet<EventType> EventTypes { get; set; }
+        public DbSet<Service> Services { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

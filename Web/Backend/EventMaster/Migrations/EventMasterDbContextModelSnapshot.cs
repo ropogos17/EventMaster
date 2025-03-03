@@ -69,8 +69,8 @@ namespace EventMaster.Migrations
                     b.Property<string>("ClientId")
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("IsSupport")
-                        .HasColumnType("int");
+                    b.Property<bool>("IsSupport")
+                        .HasColumnType("bit");
 
                     b.Property<int?>("OrganizerId")
                         .HasColumnType("int");
@@ -141,7 +141,7 @@ namespace EventMaster.Migrations
                     b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
-                    b.Property<int>("LocationId")
+                    b.Property<int?>("LocationId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -171,7 +171,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Event");
+                    b.ToTable("Events");
                 });
 
             modelBuilder.Entity("EventMaster.Models.EventService", b =>
@@ -185,7 +185,7 @@ namespace EventMaster.Migrations
                     b.Property<int>("EventId")
                         .HasColumnType("int");
 
-                    b.Property<int>("EventStateId")
+                    b.Property<int?>("EventStateId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsCoupon")
@@ -194,7 +194,7 @@ namespace EventMaster.Migrations
                     b.Property<bool>("IsGift")
                         .HasColumnType("bit");
 
-                    b.Property<int>("Price")
+                    b.Property<int?>("Price")
                         .HasColumnType("int");
 
                     b.Property<int>("ServiceId")
@@ -242,7 +242,7 @@ namespace EventMaster.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("EventType");
+                    b.ToTable("EventTypes");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Location", b =>
@@ -283,12 +283,12 @@ namespace EventMaster.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("HasSeen")
-                        .HasColumnType("int");
-
                     b.Property<string>("MessageText")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("SeenAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("SenderId")
                         .IsRequired()
@@ -460,7 +460,7 @@ namespace EventMaster.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Service");
+                    b.ToTable("Services");
                 });
 
             modelBuilder.Entity("EventMaster.Models.TwoFA", b =>
@@ -794,9 +794,7 @@ namespace EventMaster.Migrations
 
                     b.HasOne("EventMaster.Models.Location", "Location")
                         .WithMany("Events")
-                        .HasForeignKey("LocationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("LocationId");
 
                     b.HasOne("EventMaster.Models.Organizer", "Organizer")
                         .WithMany("Events")
@@ -821,9 +819,7 @@ namespace EventMaster.Migrations
 
                     b.HasOne("EventMaster.Models.EventState", "EventState")
                         .WithMany("EventServices")
-                        .HasForeignKey("EventStateId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EventStateId");
 
                     b.HasOne("EventMaster.Models.Service", "Service")
                         .WithMany("EventServices")
@@ -872,7 +868,7 @@ namespace EventMaster.Migrations
                         .IsRequired();
 
                     b.HasOne("EventMaster.Models.Organizer", "Organizer")
-                        .WithMany()
+                        .WithMany("Offers")
                         .HasForeignKey("OrganizerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1090,6 +1086,8 @@ namespace EventMaster.Migrations
                     b.Navigation("Chats");
 
                     b.Navigation("Events");
+
+                    b.Navigation("Offers");
 
                     b.Navigation("Reviews");
                 });

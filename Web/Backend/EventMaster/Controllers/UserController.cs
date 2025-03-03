@@ -39,12 +39,18 @@ namespace EventMaster.Controllers
                 return Unauthorized("The account is logged out.");
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
-            var userData = await _userManager.FindByIdAsync(userId);
-            if (userData == null)
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
                 return NotFound("The user was not found.");
 
-            _logger.LogInformation("User profile requested for user: {0}", userData.UserName);
-            return Ok(userData);
+            _logger.LogInformation("User profile requested for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "User profile data",
+                User = user,
+                Role = _userManager.GetRolesAsync(user).Result
+            });
         }
 
         [HttpPut("avatar")]

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -6,8 +7,9 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = "Pending";
 
+        [JsonIgnore]
         public virtual ICollection<EventService> EventServices { get; set; }
     }
 }

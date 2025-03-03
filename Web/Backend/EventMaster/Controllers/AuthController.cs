@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
 using NuGet.Common;
 using NuGet.Protocol.Plugins;
@@ -14,6 +15,7 @@ using System.Drawing;
 using System.IdentityModel.Tokens.Jwt;
 using System.Reflection.Metadata;
 using System.Security.Claims;
+using System.Text;
 
 namespace EventMaster.Controllers
 {
@@ -49,7 +51,11 @@ namespace EventMaster.Controllers
         {
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
             if (user == null || user.IsDeleted)
-                return BadRequest("Invalid email");
+                return BadRequest(new
+                {
+                    Type = "InvalidEmail",
+                    Message = "User not found"
+                });
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
 
@@ -57,10 +63,20 @@ namespace EventMaster.Controllers
             {
                 var token = _tokenService.GenerateToken(user);
                 SetJwtCookie(token);
-                return Ok("Successful login!");
+                return Ok(new
+                {
+                    Type = "Success",
+                    Message = "Logged in successfully",
+                    User = user,
+                    Role = _userManager.GetRolesAsync(user).Result
+                });
             }
 
-            return Unauthorized("Invalid credentials.");
+            return Unauthorized(new
+            {
+                Type = "InvalidPassword",
+                Message = "Invalid password"
+            });
         }
 
         [HttpPost("register")]
@@ -74,17 +90,29 @@ namespace EventMaster.Controllers
 
             if (!await _roleManager.RoleExistsAsync(registerDto.Role))
             {
-                return BadRequest($"Invalid role: {registerDto.Role}");
+                return BadRequest(new
+                {
+                    Type = "InvalidRole",
+                    Message = "Role does not exist"
+                });
             }
 
             if (await _userManager.FindByEmailAsync(registerDto.Email) != null)
             {
-                return BadRequest("Email is already in use");
+                return BadRequest(new
+                {
+                    Type = "EmailError",
+                    Message = $"Email is already in use"
+                });
             }
 
             if (registerDto.Username.Contains("  "))
             {
-                return BadRequest("Username cannot contain consecutive spaces.");
+                return BadRequest(new
+                {
+                    Type = "InvalidUsername",
+                    Message = "Username cannot contain consecutive spaces."
+                });
             }
 
             var user = new User
@@ -115,7 +143,13 @@ namespace EventMaster.Controllers
 
                 var token = _tokenService.GenerateToken(user);
                 SetJwtCookie(token);
-                return Ok("Successful registration!");
+                return Ok(new
+                {
+                    Type = "Success",
+                    Message = "User registered successfully",
+                    User = user,
+                    Role = _userManager.GetRolesAsync(user).Result
+                });
             }
 
             return BadRequest(result.Errors);
@@ -126,7 +160,11 @@ namespace EventMaster.Controllers
         public IActionResult Logout()
         {
             Response.Cookies.Delete("jwt");
-            return Ok("Logged out successfully");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Logged out successfully"
+            });
         }
 
         [HttpPost("refresh-token")]
@@ -135,30 +173,67 @@ namespace EventMaster.Controllers
             var token = Request.Cookies["jwt"];
             if (string.IsNullOrEmpty(token))
             {
-                return Unauthorized("No token provided");
+                return BadRequest(new
+                {
+                    Type = "TokenError",
+                    Message = "No token provided"
+                });
             }
 
             var handler = new JwtSecurityTokenHandler();
-            var jwtToken = handler.ReadJwtToken(token);
-
-            var userId = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-
-            if (string.IsNullOrEmpty(userId))
+            var tokenValidationParameters = new TokenValidationParameters
             {
-                return Unauthorized("Invalid token");
-            }
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"])),
+                ValidateIssuer = true,
+                ValidIssuer = _configuration["JwtConfig:Issuer"],
+                ValidateAudience = true,
+                ValidAudience = _configuration["JwtConfig:Audience"],
+                ValidateLifetime = false
+            };
 
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
+            try
             {
-                return Unauthorized("User not found");
+                var principal = handler.ValidateToken(token, tokenValidationParameters, out var validatedToken);
+
+                var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrEmpty(userId))
+                {
+                    return Unauthorized(new
+                    {
+                        Type = "TokenError",
+                        Message = "Missing user ID - Invalid token"
+                    });
+                }
+
+                // Continue with your user lookup and token refresh
+                var user = await _userManager.FindByIdAsync(userId);
+                if (user == null || user.IsDeleted)
+                {
+                    return Unauthorized(new
+                    {
+                        Type = "TokenError",
+                        Message = "User not found"
+                    });
+                }
+
+                var newToken = _tokenService.GenerateToken(user);
+                SetJwtCookie(newToken);
+                return Ok(new
+                {
+                    Type = "Success",
+                    Message = "Token refreshed successfully"
+                });
             }
-
-            var newToken = _tokenService.GenerateToken(user);
-
-            SetJwtCookie(newToken);
-
-            return Ok("Token refreshed");
+            catch (SecurityTokenException ex)
+            {
+                return Unauthorized(new
+                {
+                    Type = "TokenError",
+                    Message = $"Invalid token: {ex.Message}"
+                });
+            }
         }
 
         private void SetJwtCookie(string token)
@@ -173,8 +248,6 @@ namespace EventMaster.Controllers
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
-
-
     }
 
     // DTOs (Data Transfer Objects)

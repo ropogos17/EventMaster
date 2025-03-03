@@ -7,10 +7,15 @@ import HamburgerIcon from "../../components/HamburgerIcon/HamburgerIcon.tsx";
 import { FormEvent, useState } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import Select from "../../components/Select/Select.tsx";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch } from "../../../store/hooks.ts";
+import { login as userLogin } from "../../../store/user/slice.ts";
 
 type ValidationErrorType = {
   name?: string;
   email?: string;
+  accountType?: string;
   password?: string;
   passwordRepeat?: string;
   license?: string;
@@ -18,6 +23,9 @@ type ValidationErrorType = {
 
 const RegistrationPage = () => {
   const [errors, setErrors] = useState<ValidationErrorType | null>(null);
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const register = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -42,14 +50,6 @@ const RegistrationPage = () => {
           ),
         }));
         return;
-      }
-
-      // Checking if name has at least two parts
-      if (name.split(" ").length < 2) {
-        setErrors((prevErrors) => ({
-          ...prevErrors,
-          name: "Kérem a teljes nevét adja meg!",
-        }));
       }
 
       // Checking email
@@ -86,20 +86,45 @@ const RegistrationPage = () => {
         }));
       }
 
-      // TODO: Setting errors coming from backend controller
-
       if (!!errors === false) {
-        console.log("Sikeres regisztráció!");
-        // TODO: Implementing registration controller
-      } else {
-        return;
+        const res = await axiosInstance.post("/api/auth/register", {
+          Username: name,
+          Email: email,
+          Role: accountType,
+          Password: password,
+        });
+        if (res.status === 200) {
+          dispatch(userLogin({ ...res?.data?.user, role: res.data.role }));
+          navigate("/");
+        }
       }
     } catch (e) {
-      console.error(e);
+      if (axios.isAxiosError(e) && e?.status === 400) {
+        switch (e?.response?.data?.type) {
+          case "EmailError":
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              email: "Az alábbi e-mail címmel már regisztráltak!",
+            }));
+            break;
+          case "InvalidError":
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              accountType: "Ilyen szerepkör nem létezik!",
+            }));
+            break;
+          case "UserSpaceError":
+            setErrors((prevErrors) => ({
+              ...prevErrors,
+              name: "A név nem tartalmazhat két szóközt!",
+            }));
+            break;
+        }
+      } else {
+        alert("Egyéb hiba történt!");
+      }
     }
   };
-
-  console.log(errors);
 
   return (
     <>

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Security.Cryptography;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -17,6 +18,7 @@ namespace EventMaster.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public int? OrganizerId { get; set; }
+        [JsonIgnore]
         [ForeignKey("OrganizerId")]
         public virtual Organizer? Organizer { get; set; }
 
@@ -28,10 +30,13 @@ namespace EventMaster.Models
         public int BillingId { get; set; }
         [ForeignKey("BillingId")]
         public virtual Billing Billing { get; set; }
-
+        [JsonIgnore]
         public virtual ICollection<Coupon> Coupons { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Event> Events { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Review> Reviews { get; set; }
+        [JsonIgnore]
         public virtual ICollection<Chat> Chats { get; set; }
 
         private static string GenerateRandomSalt()

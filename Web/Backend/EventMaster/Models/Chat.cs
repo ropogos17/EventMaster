@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
@@ -7,9 +8,10 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public int IsSupport { get; set; }
-      
+        public bool IsSupport { get; set; } = false;
+
         public string? ClientId { get; set; }
+        [JsonIgnore]
         [ForeignKey("ClientId")]
         public virtual User? Client { get; set; }
 
@@ -17,6 +19,7 @@ namespace EventMaster.Models
         [ForeignKey("OrganizerId")]
         public virtual Organizer? Organizer { get; set; }
 
+        [JsonIgnore]
         public virtual ICollection<Message> Messages { get; set; }
     }
 
