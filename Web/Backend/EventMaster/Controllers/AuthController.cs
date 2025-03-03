@@ -67,7 +67,8 @@ namespace EventMaster.Controllers
                 {
                     Type = "Success",
                     Message = "Logged in successfully",
-                    User = user
+                    User = user,
+                    Role = _userManager.GetRolesAsync(user).Result
                 });
             }
 
@@ -146,7 +147,8 @@ namespace EventMaster.Controllers
                 {
                     Type = "Success",
                     Message = "User registered successfully",
-                    User = user
+                    User = user,
+                    Role = _userManager.GetRolesAsync(user).Result
                 });
             }
 
@@ -246,8 +248,6 @@ namespace EventMaster.Controllers
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
-
-
     }
 
     // DTOs (Data Transfer Objects)

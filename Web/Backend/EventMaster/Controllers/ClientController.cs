@@ -401,7 +401,57 @@ namespace EventMaster.Controllers
             });
         }
 
+        [HttpGet("{eventId}/offers")]
+        public async Task<IActionResult> GetClientEventOffers(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
 
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var @event = await _context.Events
+                .Include(e => e.Offers)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id);
+
+            if (@event == null)
+                return NotFound("The event was not found.");
+            if (@event.Offers.Count == 0)
+                return NotFound("No offers found for the event.");
+
+            _logger.LogInformation("Client event offers requested for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Offers found",
+                Offers = @event.Offers.Select(o => new
+                {
+                    o.Id,
+                    o.EventDate,
+                    o.Location,
+                    Organizer = new
+                    {
+                        o.Organizer.Id,
+                        o.Organizer.User.UserName,
+                    },
+                    AllCost = o.OfferEventServices.Sum(s => s.Price),
+                    Services = o.OfferEventServices.Select(s => new
+                    {
+                        s.Id,
+                        s.Price,
+                        EventService = new
+                        {
+                            s.EventService.Id,
+                            s.EventService.Service.Name,
+                            s.EventService.IsCoupon,
+                            s.EventService.IsGift
+                        }
+                    })
+                })
+            });
+        }
     }
 
 }
