@@ -101,8 +101,8 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "EmailExists",
-                    Message = "Email already exists"
+                    Type = "EmailError",
+                    Message = $"Email is already in use"
                 });
             }
 

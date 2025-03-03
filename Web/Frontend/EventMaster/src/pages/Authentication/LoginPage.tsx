@@ -12,12 +12,19 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import { FormEvent, useState } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { login as userLogin } from "../../../store/user/slice";
+import { useAppDispatch } from "../../../store/hooks.ts";
 
 const LoginPage = () => {
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+
   const login = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setError(null);
     try {
       const formData = new FormData(e.currentTarget);
       const { email, password } = Object.fromEntries(
@@ -25,16 +32,23 @@ const LoginPage = () => {
       ) as Record<string, string>;
 
       const res = await axiosInstance.post("/api/auth/login", {
-        email,
-        password,
+        Email: email,
+        Password: password,
       });
-      if (res.status !== 200) {
-        setError(res.data.message);
-      } else {
-        // TODO: Redirect to dashboard
+      if (res.status === 200) {
+        dispatch(userLogin({ ...res?.data?.user, role: res.data.role }));
+        navigate("/");
       }
     } catch (e) {
-      console.error(e);
+      if (axios.isAxiosError(e)) {
+        setError(
+          e?.status === 400
+            ? "Az alábbi e-mail címmel nincs fiók regisztrálva!"
+            : "Hibás  jelszó!",
+        );
+      } else {
+        alert("Egyéb hiba történt!");
+      }
     }
   };
 
@@ -46,14 +60,17 @@ const LoginPage = () => {
       <div className={styles["hamburger-container"]}>
         <HamburgerIcon event={() => {}} />
       </div>
-      <Title
-        styles={{
-          color: "var(--white)",
-          fontSize: "1.7rem",
-        }}
-      >
-        Bejelentkezés
-      </Title>
+      <div className={loginStyles["title-container"]}>
+        <Title
+          styles={{
+            color: "var(--white)",
+            fontSize: "1.7rem",
+          }}
+        >
+          Bejelentkezés
+        </Title>
+        {error && <span className={styles["danger-text"]}>{error}</span>}
+      </div>
 
       <div className={styles["login-form"]}>
         <form onSubmit={login} method="POST">
@@ -61,7 +78,16 @@ const LoginPage = () => {
             <label htmlFor="email" className={styles["form-label"]}>
               E-mail cím
             </label>
-            <Input type="email" name={"email"} id="email" onChange={() => {}} />
+            <Input
+              type="email"
+              name={"email"}
+              id="email"
+              styles={{
+                border: error ? "3px solid var(--red)" : "none",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="password" className={styles["form-label"]}>
@@ -71,6 +97,10 @@ const LoginPage = () => {
               type="password"
               id="password"
               name={"password"}
+              styles={{
+                border: error ? "3px solid var(--red)" : "none",
+              }}
+              required={true}
               onChange={() => {}}
             />
           </div>
