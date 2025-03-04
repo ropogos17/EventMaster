@@ -17,6 +17,7 @@ namespace EventMaster.Models
         [ForeignKey("OrganizerId")]
         public virtual Organizer Organizer { get; set; }
         [ForeignKey("EventId")]
+        [JsonIgnore]
         public virtual Event Event { get; set; }
 
         [JsonIgnore]

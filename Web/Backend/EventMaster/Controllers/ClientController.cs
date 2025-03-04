@@ -419,8 +419,8 @@ namespace EventMaster.Controllers
 
             if (@event == null)
                 return NotFound("The event was not found.");
-            if (@event.Offers.Count == 0)
-                return NotFound("No offers found for the event.");
+            if (@event.IsContractSigned || @event.OrganizerId != null)
+                return UnprocessableEntity("The contract is already signed.");
 
             _logger.LogInformation("Client event offers requested for user: {0}", user.UserName);
             return Ok(new
@@ -454,7 +454,7 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpPost("{eventId}/acceptoffer/{offerId}")]
+        [HttpPost("event/{eventId}/acceptoffer/{offerId}")]
         public async Task<IActionResult> AcceptClientEventOffer(int eventId, int offerId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -470,6 +470,8 @@ namespace EventMaster.Controllers
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id);
             if (@event == null)
                 return NotFound("The event was not found.");
+            if (@event.IsContractSigned || @event.OrganizerId != null)
+                return UnprocessableEntity("The contract is already signed.");
 
             var offer = @event.Offers.FirstOrDefault(o => o.Id == offerId);
             if (offer == null)
@@ -481,16 +483,23 @@ namespace EventMaster.Controllers
             @event.Date = offer.EventDate;
 
             //TODO: Test this
-            var eventServices = @event.EventServices;
+            List<EventService> eventServices = @event.EventServices.ToList();
             foreach (var offerService in offer.OfferEventServices)
             {
                 var eventService = eventServices.FirstOrDefault(s => s.Id == offerService.EventServiceId);
                 if (eventService == null)
                     return UnprocessableEntity("Invalid offer service.");
-                eventServices.First(s => s.Id == eventService.Id).Price = offerService.Price;
+                eventServices[eventServices.IndexOf(eventService)].Price = offerService.Price;
             }
-            eventServices.AddRange();
+            eventServices.AddRange(offer.OfferGifts.Select(g => new EventService
+            {
+                ServiceId = g.ServiceId,
+                Price = 0,
+                IsGift = true
+            }));
 
+            @event.EventServices = eventServices;
+            _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
             return Ok("Offer accepted successfully");
