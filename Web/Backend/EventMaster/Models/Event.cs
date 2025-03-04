@@ -18,6 +18,7 @@ namespace EventMaster.Models
         public int PreferedCapacity { get; set; }
         public bool IsPaid { get; set; } = false;
         public bool IsContractSigned { get; set; } = false;
+        public bool IsDeleted { get; set; } = false;
         public int? LocationId { get; set; } = null;
         public required string ClientId { get; set; }
         public int? OrganizerId { get; set; } = null;

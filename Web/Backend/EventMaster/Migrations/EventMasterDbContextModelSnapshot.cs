@@ -138,6 +138,9 @@ namespace EventMaster.Migrations
                     b.Property<bool>("IsContractSigned")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
@@ -407,7 +410,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Organizer");
+                    b.ToTable("Organizers");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Review", b =>

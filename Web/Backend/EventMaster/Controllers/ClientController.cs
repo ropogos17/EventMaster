@@ -158,6 +158,13 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
+            foreach (var @event in user.Events)
+            {
+                @event.IsDeleted = true;
+                _context.Entry(@event).State = EntityState.Modified;
+            }
+            await _context.SaveChangesAsync();
+
             user.IsDeleted = true;
             await _userManager.UpdateAsync(user);
             Response.Cookies.Delete("jwt");
@@ -224,7 +231,72 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
-            var events = user.Events;
+            if (user.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
+                return UnprocessableEntity("Invalid event data. Check database.");
+
+            var events = new
+            {
+                PendingEvents = user.Events
+                .Where(e => !e.IsContractSigned && e.OrganizerId == null && !e.IsDeleted)
+                .Select(@event => new
+                {
+                    @event.Id,
+                    @event.Name,
+                    TopData = new
+                    {
+                        @event.EventType.Name
+                    },
+                    @event.Description,
+                    PlaceAndDate = new
+                    {
+                        @event.Date,
+                        @event.PreferedCity,
+                        @event.PreferedCapacity
+                    },
+                    EventServices = @event.EventServices.Select(x => new
+                    {
+                        x.Id,
+                        x.Service.Name,
+                        x.IsCoupon
+                    })
+                }),
+                SignedEvents = user.Events
+                .Where(e => e.IsContractSigned && e.OrganizerId != null && !e.IsDeleted)
+                .Select(@event => new
+                {
+                    @event.Id,
+                    @event.Name,
+                    TopData = new
+                    {
+                        @event.EventType.Name,
+                        @event.Date,
+                        Organizer = new
+                        {
+                            @event.Organizer.Id,
+                            @event.Organizer.User.UserName
+                        },
+                        AllPrice = @event.EventServices.Sum(s => s.Price),
+                        @event.IsPaid
+                    },
+                    @event.Description,
+                    @event.Location,
+                    EventServices = @event.EventServices.Select(x => new
+                    {
+                        x.Id,
+                        x.Service.Name,
+                        x.Price,
+                        x.IsCoupon,
+                        x.IsGift,
+                        x.EventState
+                    }),
+                    OtherInformation = new
+                    {
+                        @event.CreatedAt,
+                        @event.PayDate,
+                        OrganizerPhoneNumber = @event.Organizer.User.PhoneNumber
+                    }
+                })
+            };
             _logger.LogInformation("Client events requested for user: {0}", user.UserName);
             return Ok(events);
         }
@@ -240,7 +312,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
-            var @event = user.Events.FirstOrDefault(e => e.Id == eventId);
+            var @event = user.Events.FirstOrDefault(e => e.Id == eventId && !e.IsDeleted);
             if (@event == null)
                 return NotFound("The event was not found.");
             _logger.LogInformation("Client event requested for user: {0}", user.UserName);
@@ -449,7 +521,7 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
-                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id);
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
 
             if (@event == null)
                 return NotFound("The event was not found.");
@@ -502,7 +574,7 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
-                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id);
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound("The event was not found.");
             if (@event.IsContractSigned || @event.OrganizerId != null)
@@ -525,12 +597,14 @@ namespace EventMaster.Controllers
                 if (eventService == null)
                     return UnprocessableEntity("Invalid offer service.");
                 eventServices[eventServices.IndexOf(eventService)].Price = offerService.Price;
+                eventServices[eventServices.IndexOf(eventService)].EventState = new();
             }
             eventServices.AddRange(offer.OfferGifts.Select(g => new EventService
             {
                 ServiceId = g.ServiceId,
                 Price = 0,
-                IsGift = true
+                IsGift = true,
+                EventState = new()
             }));
 
             @event.EventServices = eventServices;
