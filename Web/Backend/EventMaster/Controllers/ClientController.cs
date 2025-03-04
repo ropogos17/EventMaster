@@ -44,6 +44,9 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
+            bool eventsIsNullOrZero = user.Events == null || user.Events.Count == 0;
+            bool chatsIsNullOrZero = user.Chats == null || user.Chats.Count == 0;
+
             var clientProfile = new
             {
                 id = user.Id,
@@ -72,14 +75,19 @@ namespace EventMaster.Controllers
                 otherInfos = new
                 {
                     registrated = user.CreatedAt,
-                    allSpends = user.Events.SelectMany(e => e.EventServices).Sum(t => t.Price),
-                    allEvents = user.Events.Count,
-                    eventTypes = user.Events.Select(e => e.EventType).Distinct(),
-                    reviewsCount = user.Reviews.Count,
-                    messagesCount = user.Chats.SelectMany(c => c.Messages).Count(),
-                    chatsCount = user.Chats.Count,
-                    favouriteService = user.Events.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
-                    mostExpensiveEvent = user.Events.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
+                    allSpends = eventsIsNullOrZero ? null : 
+                            user.Events.SelectMany(e => e.EventServices).Sum(t => t.Price),
+                    allEvents = user.Events?.Count ?? 0,
+                    eventTypes = eventsIsNullOrZero ? null : 
+                            user.Events.Select(e => e.EventType).Distinct(),
+                    reviewsCount = user.Reviews?.Count ?? 0,
+                    messagesCount = chatsIsNullOrZero ? (int?)null : 
+                            user.Chats!.SelectMany(c => c.Messages).Count(),
+                    chatsCount = user.Chats?.Count ?? 0,
+                    favouriteService = eventsIsNullOrZero ? null : 
+                            user.Events.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
+                    mostExpensiveEvent = eventsIsNullOrZero ? null : 
+                            user.Events.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
                 },
 
             };
