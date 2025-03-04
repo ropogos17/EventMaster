@@ -157,10 +157,10 @@ namespace EventMaster.Migrations
                     b.Property<DateTime>("PayDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PreferedCapacity")
+                    b.Property<int>("PreferredCapacity")
                         .HasColumnType("int");
 
-                    b.Property<string>("PreferedCity")
+                    b.Property<string>("PreferredCity")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -425,17 +425,17 @@ namespace EventMaster.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("EventId")
                         .HasColumnType("int");
 
                     b.Property<int>("OrganizerId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Value")
+                    b.Property<int>("Rating")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -446,7 +446,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Review");
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Service", b =>

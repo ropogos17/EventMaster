@@ -250,8 +250,8 @@ namespace EventMaster.Controllers
                     PlaceAndDate = new
                     {
                         @event.Date,
-                        @event.PreferedCity,
-                        @event.PreferedCapacity
+                        @event.PreferredCity,
+                        @event.PreferredCapacity
                     },
                     EventServices = @event.EventServices.Select(x => new
                     {
@@ -356,7 +356,7 @@ namespace EventMaster.Controllers
             public List<int> CouponIds { get; set; } = [];
         }
 
-        [HttpPost("add-event")]
+        [HttpPost("event/add")]
         public async Task<IActionResult> AddClientEvent([FromBody] NewEventData newEventData)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -380,8 +380,8 @@ namespace EventMaster.Controllers
                 Name = newEventData.Name,
                 Description = newEventData.Description,
                 Date = newEventData.Date,
-                PreferedCity = newEventData.PreferedCity,
-                PreferedCapacity = newEventData.PreferedCapacity,
+                PreferredCity = newEventData.PreferedCity,
+                PreferredCapacity = newEventData.PreferedCapacity,
                 ClientId = user.Id,
                 CreatedAt = DateTime.Now,
                 EventServices = [],
@@ -456,8 +456,8 @@ namespace EventMaster.Controllers
                     addedEvent.Description,
                     addedEvent.EventType,
                     addedEvent.Date,
-                    addedEvent.PreferedCity,
-                    addedEvent.PreferedCapacity,
+                    addedEvent.PreferredCity,
+                    addedEvent.PreferredCapacity,
                     EventServices = addedEvent.EventServices.Select(x => new
                     {
                         x.Id,
@@ -474,6 +474,7 @@ namespace EventMaster.Controllers
             });
         }
 
+        //TODO: Place this in the organizer controller
         [HttpGet("organizer-avatar/{organizerId}")]
         public async Task<IActionResult> GetOrganzierAvatar(int organizerId)
         {
@@ -508,7 +509,7 @@ namespace EventMaster.Controllers
         }
 
         //TODO: Test this out
-        [HttpGet("{eventId}/offers")]
+        [HttpGet("event/{eventId}/offers")]
         public async Task<IActionResult> GetClientEventOffers(int eventId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -613,6 +614,84 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
             return Ok("Offer accepted successfully");
         }
+
+        [HttpDelete("event/{eventId}")]
+        public async Task<IActionResult> DeleteClientEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var @event = await _context.Events
+                .Include(e => e.EventServices)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
+            if (@event == null)
+                return NotFound("The event was not found.");
+
+            //TODO: Find a correct way to cancel the event that is already signed
+            if (@event.IsContractSigned || @event.OrganizerId != null)
+                return UnprocessableEntity("The contract is already signed.");
+
+            @event.IsDeleted = true;
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Client event deleted for user: {0}", user.UserName);
+            return Ok("Event deleted successfully");
+        }
+
+        [HttpPost("event/{eventId}/review")]
+        public async Task<IActionResult> AddClientEventReview(int eventId, [FromBody] (int Rating, string Comment) reviewData)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var @event = await _context.Events
+                .Include(e => e.Organizer)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
+            if (@event == null)
+                return NotFound("The event was not found.");
+
+            // This comes first because the OrganizerId is required for the review
+            if (!@event.IsContractSigned || @event.OrganizerId == null)
+                return UnprocessableEntity("The contract is not signed yet.");
+
+            if (_context.Reviews.Any(r => r.ClientId == user.Id && (r.EventId == eventId || r.OrganizerId == @event.OrganizerId)))
+                return UnprocessableEntity("The review is already added.");
+
+            if (reviewData.Rating < 1 || reviewData.Rating > 5)
+                return BadRequest("Rating must be between 1 and 5.");
+
+            if (string.IsNullOrEmpty(reviewData.Comment))
+                return BadRequest("Comment is required.");
+
+            if (reviewData.Comment.Length > 500)
+                return BadRequest("Comment must be less or equal to 500 characters.");
+
+            Review newReview = new()
+            {
+                Rating = reviewData.Rating,
+                Comment = reviewData.Comment,
+                EventId = eventId,
+                ClientId = user.Id,
+                OrganizerId = @event.OrganizerId!.Value
+            };
+            _context.Reviews.Add(newReview);
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Client event review added for user: {0}", user.UserName);
+            return Ok("Review added successfully");
+        }
+
     }
 
 }
