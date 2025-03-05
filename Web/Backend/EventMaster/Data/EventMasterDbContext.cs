@@ -36,6 +36,13 @@ namespace EventMaster.Data
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<UserSession>();
+
+            modelBuilder.Entity<EventType>()
+                .HasData(
+                    new EventType { Id = 1, Name = "Canceled" },
+                    new EventType { Id = 2, Name = "Pending" },
+                    new EventType { Id = 3, Name = "Organized" }
+                );
         }
     }
 }

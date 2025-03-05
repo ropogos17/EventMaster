@@ -374,5 +374,19 @@ namespace EventMaster.Controllers
             return Ok("Client profile deleted successfully");
         }
 
+        [HttpGet("event-types")]
+        public async Task<IActionResult> GetEventTypes()
+        {
+            var eventTypes = await _context.EventTypes.ToListAsync();
+            if (eventTypes == null || eventTypes.Count == 0)
+                return NotFound("No event types found.");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event types successfully retrieved",
+                EventTypes = eventTypes
+            });
+        }
+
     }
 }

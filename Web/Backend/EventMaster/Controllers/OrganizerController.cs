@@ -23,11 +23,11 @@ namespace EventMaster.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
 
         public OrganizerController(
-            UserManager<User> userManager, 
-            ILogger<UserController> logger, 
-            IWebHostEnvironment webHostEnvironment, 
-            EventMasterDbContext context, 
-            ITokenService tokenService, 
+            UserManager<User> userManager,
+            ILogger<UserController> logger,
+            IWebHostEnvironment webHostEnvironment,
+            EventMasterDbContext context,
+            ITokenService tokenService,
             RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
@@ -130,7 +130,7 @@ namespace EventMaster.Controllers
         }
 
         [HttpPut("profile")]
-        public async Task<IActionResult> UpdateClientProfile([FromBody] (string? UserName, string? Email, string? PhoneNumber, 
+        public async Task<IActionResult> UpdateClientProfile([FromBody] (string? UserName, string? Email, string? PhoneNumber,
             string? Description, string? Location, string[]? EventTypes) updateOrganizerDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -283,7 +283,7 @@ namespace EventMaster.Controllers
                     {
                         s.Id,
                         s.Service.Name,
-                        EventState = s.EventState?.Name ?? "Pending",
+                        s.EventState,
                         s.Price,
                         s.IsCoupon,
                         s.IsGift
@@ -297,6 +297,223 @@ namespace EventMaster.Controllers
                 Type = "Success",
                 Message = "Organizer events data",
                 Events = events
+            });
+        }
+
+        [HttpGet("events/{eventId}")]
+        public async Task<IActionResult> GetOrganizerEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers.FindAsync(organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+            var @event = await _context.Events.FindAsync(eventId);
+            if (@event == null || !(@event.OrganizerId == organizerId || organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)) || @event.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            _logger.LogInformation("Organizer event requested for organizer: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Organizer event data",
+                Event = new
+                {
+                    @event.Id,
+                    @event.Name,
+                    EventType = @event.EventType?.Name,
+                    @event.Date,
+                    ClientName = @event.Client.UserName,
+                    @event.Description,
+                    @event.CreatedAt,
+                    @event.IsPaid,
+                    @event.PayDate,
+                    Services = @event.EventServices?.Select(s => new
+                    {
+                        s.Id,
+                        s.Service.Name,
+                        s.EventState,
+                        s.Price,
+                        s.IsCoupon,
+                        s.IsGift
+                    }),
+                    @event.Location,
+                }
+            });
+        }
+
+        [HttpPut("events/{eventId}/pay")]
+        public async Task<IActionResult> PayForEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers.FindAsync(organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+            var @event = await _context.Events.FindAsync(eventId);
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            @event.IsPaid = !@event.IsPaid;
+            @event.PayDate = @event.IsPaid ? DateTime.Now : default;
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Event paid for organizer: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event paid successfully",
+                Event = new
+                {
+                    @event.Id,
+                    @event.Name,
+                    EventType = @event.EventType?.Name,
+                    @event.Date,
+                    ClientName = @event.Client.UserName,
+                    @event.Description,
+                    @event.CreatedAt,
+                    @event.IsPaid,
+                    @event.PayDate,
+                    Services = @event.EventServices?.Select(s => new
+                    {
+                        s.Id,
+                        s.Service.Name,
+                        s.EventState,
+                        s.Price,
+                        s.IsCoupon,
+                        s.IsGift
+                    }),
+                    @event.Location,
+                }
+            });
+        }
+
+        [HttpPut("events/{eventId}/change-event-type/{eventTypeId}")]
+        public async Task<IActionResult> ChangeEventType(int eventId, string eventTypeId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers.FindAsync(organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+            var @event = await _context.Events.FindAsync(eventId);
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            var eventType = await _context.EventTypes.FindAsync(eventTypeId);
+            if (eventType == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event type was not found."
+                });
+            @event.EventType = eventType;
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Event type changed for organizer: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event type changed successfully",
+                Event = new
+                {
+                    @event.Id,
+                    @event.Name,
+                    EventType = @event.EventType?.Name,
+                    @event.Date,
+                    ClientName = @event.Client.UserName,
+                    @event.Description,
+                    @event.CreatedAt,
+                    @event.IsPaid,
+                    @event.PayDate,
+                    Services = @event.EventServices?.Select(s => new
+                    {
+                        s.Id,
+                        s.Service.Name,
+                        s.EventState,
+                        s.Price,
+                        s.IsCoupon,
+                        s.IsGift
+                    }),
+                }
             });
         }
     }
