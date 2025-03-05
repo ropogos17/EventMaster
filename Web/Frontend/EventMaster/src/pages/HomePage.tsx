@@ -1,9 +1,9 @@
 import styles from "./HomePage.module.css";
-import ServiceCard from "../components/ServiceCard/ServiceCard.tsx";
+import Header from "../components/Header/Header.tsx";
 
 const HomePage = () => (
   <>
-    <ServiceCard paidEvent={() => {}} status={"Success"} />
+    <Header />
     <div className={styles.ads}></div>
   </>
 );

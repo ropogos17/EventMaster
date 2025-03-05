@@ -7,8 +7,8 @@ namespace EventMaster.Models
     {
         [Key]
         public int Id { get; set; }
-        public required string Text { get; set; }
-        public required int Value { get; set; }
+        public required string Comment { get; set; }
+        public required int Rating { get; set; }
         public int EventId { get; set; }
         public required string ClientId { get; set; }
         public required int OrganizerId { get; set; }

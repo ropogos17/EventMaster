@@ -16,6 +16,8 @@ namespace EventMaster.Data
         public DbSet<Event> Events { get; set; }
         public DbSet<EventType> EventTypes { get; set; }
         public DbSet<Service> Services { get; set; }
+        public DbSet<Organizer> Organizers { get; set; }
+        public DbSet<Review> Reviews { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

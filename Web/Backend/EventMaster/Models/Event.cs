@@ -14,10 +14,12 @@ namespace EventMaster.Models
         public DateTime Date { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime PayDate { get; set; }
-        public string PreferedCity { get; set; }
-        public int PreferedCapacity { get; set; }
+        public string PreferredCity { get; set; }
+        public int PreferredCapacity { get; set; }
         public bool IsPaid { get; set; } = false;
         public bool IsContractSigned { get; set; } = false;
+        public bool IsDeleted { get; set; } = false;
+        public bool HasCancelRequest { get; set; } = false;
         public int? LocationId { get; set; } = null;
         public required string ClientId { get; set; }
         public int? OrganizerId { get; set; } = null;

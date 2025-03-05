@@ -1,0 +1,107 @@
+.mobile-menu {
+
+    &.header{
+        position: absolute;
+    }
+    &.not-header{
+        position: fixed;
+    }
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow-y: auto;
+    background-color: var(--dark-blue);
+    z-index: 100;
+
+    header.menu-header{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 65px;
+        padding-right: 1rem;
+        box-shadow: none;
+
+        .logo{
+            width: 200px;
+        }
+
+        .icon{
+            rotate: -45deg;
+            color: #fff;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+    }
+
+    nav {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        height: calc(100% - 65px);
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-top: 2rem;
+
+            a {
+                font-size: 1.2rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+
+                .chat-notification {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    text-align: center;
+                    min-width: 19px;
+                    min-height: 19px;
+                    border-radius: 50%;
+                    background-color: var(--red);
+                    font-size: 1rem;
+                }
+            }
+        }
+
+        .language-choose {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            position: relative;
+
+            .icon {
+                margin-left: 0.5rem;
+                transform: translateY(3px);
+                font-size: 1.5rem;
+            }
+
+            .other-languages {
+                text-align: center;
+                border-radius: 5px;
+                background-color: var(--white);
+                margin: 0.5rem 0;
+                position: absolute;
+                bottom: 1rem;
+                z-index: 10;
+                box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.2);
+
+                div {
+                    color: var(--dark-blue);
+                    border-bottom: 1px solid var(--dark-blue);
+                    padding: 0.1rem 0.5rem;
+                }
+            }
+        }
+
+    }
+}

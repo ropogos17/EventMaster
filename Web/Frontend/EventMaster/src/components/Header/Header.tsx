@@ -5,7 +5,7 @@ const Header = () => {
   return (
     <header>
       <img src="/logo/nextto_logo.png" alt="Logo" className={styles.logo} />
-      <HamburgerIcon event={() => {}} />
+      <HamburgerIcon type={"header"} />
     </header>
   );
 };

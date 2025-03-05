@@ -2,7 +2,8 @@ import React, { useEffect } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { useAppSelector } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import { login } from "../../../store/user/slice.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -13,6 +14,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const location = useLocation();
   const { pathname } = location;
   const { user } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
 
   console.log(user);
 
@@ -23,6 +25,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const refreshToken = async () => {
     try {
       const res = await axiosInstance.post("/api/auth/refresh-token");
+      dispatch(login(res?.data?.user));
       if (
         res.status === 200 &&
         (pathname === "/auth/login" || pathname === "/auth/register")
@@ -30,7 +33,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         navigate("/");
       }
     } catch (e) {
-      if (axios.isAxiosError(e)) {
+      if (axios.isAxiosError(e) && pathname !== "/") {
         navigate("/auth/login");
       }
     }

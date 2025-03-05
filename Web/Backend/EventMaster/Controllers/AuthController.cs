@@ -223,7 +223,9 @@ namespace EventMaster.Controllers
                 return Ok(new
                 {
                     Type = "Success",
-                    Message = "Token refreshed successfully"
+                    Message = "Token refreshed successfully",
+                    User = user,
+                    Role = _userManager.GetRolesAsync(user).Result
                 });
             }
             catch (SecurityTokenException ex)

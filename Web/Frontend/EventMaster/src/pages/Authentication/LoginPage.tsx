@@ -58,7 +58,7 @@ const LoginPage = () => {
         <div className={styles["upper-triangle"]}></div>
       </div>
       <div className={styles["hamburger-container"]}>
-        <HamburgerIcon event={() => {}} />
+        <HamburgerIcon type={"not-header"} />
       </div>
       <div className={loginStyles["title-container"]}>
         <Title
