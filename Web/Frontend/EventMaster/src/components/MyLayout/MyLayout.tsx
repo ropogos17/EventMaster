@@ -2,13 +2,9 @@ import React, { useEffect } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-<<<<<<< Updated upstream
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { login } from "../../../store/user/slice.ts";
-=======
-import { useAppSelector } from "../../../store/hooks.ts";
 import Header from "../Header/Header.tsx";
->>>>>>> Stashed changes
 
 type MyLayoutProps = {
   children?: React.ReactNode;

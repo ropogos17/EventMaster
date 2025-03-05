@@ -4,6 +4,7 @@ import LoginPage from "./pages/Authentication/LoginPage.tsx";
 import HomePage from "./pages/HomePage.tsx";
 import RegistrationPage from "./pages/Authentication/RegistrationPage.tsx";
 import MyLayout from "./components/MyLayout/MyLayout.tsx";
+import MyAccount from "./pages/MyAccount/MyAccount.tsx";
 
 const App = () => {
   return (
@@ -15,6 +16,7 @@ const App = () => {
             <Route path={"login"} element={<LoginPage />} />
             <Route path={"register"} element={<RegistrationPage />} />
           </Route>
+          <Route path={"myaccount"} element={<MyAccount />} />
         </Routes>
       </MyLayout>
     </BrowserRouter>

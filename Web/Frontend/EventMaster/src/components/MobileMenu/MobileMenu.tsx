@@ -57,21 +57,33 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
         <div className={styles["menu"]}>
           {user ? (
             <>
-              <Link to={"/"}>Kezelőfelület</Link>
-              <Link to={"/profile"}>Fiók</Link>
-              <Link to={"/chat"}>
+              <Link to={"/"} onClick={() => setShowMobileMenu(false)}>
+                Kezelőfelület
+              </Link>
+              <Link to={"/myaccount"} onClick={() => setShowMobileMenu(false)}>
+                Fiók
+              </Link>
+              <Link to={"/chat"} onClick={() => setShowMobileMenu(false)}>
                 Chat
                 <span className={styles["chat-notification"]}>0</span>
               </Link>
             </>
           ) : (
             <>
-              <Link to={"/"}>Kezdőlap</Link>
+              <Link to={"/"} onClick={() => setShowMobileMenu(false)}>
+                Kezdőlap
+              </Link>
             </>
           )}
-          <Link to={"/about"}>Rólunk</Link>
-          <Link to={"/about"}>Szervezők</Link>
-          <Link to={"/contact"}>Kapcsolat</Link>
+          <Link to={"/about"} onClick={() => setShowMobileMenu(false)}>
+            Rólunk
+          </Link>
+          <Link to={"/about"} onClick={() => setShowMobileMenu(false)}>
+            Szervezők
+          </Link>
+          <Link to={"/contact"} onClick={() => setShowMobileMenu(false)}>
+            Kapcsolat
+          </Link>
           {user ? (
             <Button
               styles={{ width: "80%", fontSize: "1.2rem" }}

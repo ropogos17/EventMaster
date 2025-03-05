@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import inputStyles from "./Input.module.css";
 
 type InputProps = {
@@ -19,31 +19,32 @@ type InputProps = {
   onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
-const Input: React.FC<InputProps> = ({
-  type,
-  id,
-  name,
-  styles,
-  placeholder,
-  required = false,
-  onChange,
-}) => {
-  const propStyles = styles
-    ? Object.fromEntries(Object.entries(styles).filter(([_, value]) => !!value))
-    : {};
+const Input = forwardRef<HTMLInputElement, InputProps>(
+  (
+    { type, id, name, styles, placeholder, required = false, onChange },
+    ref,
+  ) => {
+    const propStyles = styles
+      ? Object.fromEntries(
+          Object.entries(styles).filter(([_, value]) => !!value),
+        )
+      : {};
 
-  return (
-    <input
-      id={id || ""}
-      type={type}
-      name={name}
-      placeholder={placeholder}
-      onChange={onChange}
-      style={propStyles}
-      className={inputStyles.input}
-      required={required}
-    />
-  );
-};
+    return (
+      <input
+        id={id || ""}
+        type={type}
+        name={name}
+        ref={ref}
+        placeholder={placeholder}
+        onChange={onChange}
+        style={propStyles}
+        className={inputStyles.input}
+        required={required}
+        accept={"image/png, image/jpg, image/jpeg"}
+      />
+    );
+  },
+);
 
 export default Input;
