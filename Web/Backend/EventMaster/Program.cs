@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Configuration;
+using System.IdentityModel.Tokens.Jwt;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
@@ -35,6 +36,7 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
                 .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<IPasswordHasher<User>, PwdHasher>();
+builder.Services.AddSingleton<TokenBlacklistService>();
 
 builder.Services.AddAuthentication(options =>
 {
@@ -57,7 +59,31 @@ builder.Services.AddAuthentication(options =>
     };
     options.Events = new JwtBearerEvents
     {
-        
+        //OnTokenValidated = context =>
+        //{
+        //    var tokenBlacklistService = context.HttpContext.RequestServices
+        //        .GetRequiredService<TokenBlacklistService>();
+        //
+        //    // Correctly extract the token
+        //    var token = context.SecurityToken as JwtSecurityToken;
+        //    var tokenString = context.Request.Cookies["AuthToken"];
+        //
+        //    if (token == null || tokenString == null)
+        //    {
+        //        context.Fail("Invalid token");
+        //        return Task.CompletedTask;
+        //    }
+        //
+        //    // Get the token's unique identifier
+        //    var tokenId = token.Id;
+        //
+        //    if (tokenBlacklistService.IsTokenBlacklisted(tokenId))
+        //    {
+        //        context.Fail("Token has been invalidated");
+        //    }
+        //
+        //    return Task.CompletedTask;
+        //},
         OnAuthenticationFailed = context =>
         {
             // Log the error
