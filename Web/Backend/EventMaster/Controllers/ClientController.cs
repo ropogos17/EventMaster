@@ -485,40 +485,6 @@ namespace EventMaster.Controllers
             });
         }
 
-        //TODO: Place this in the organizer controller
-        [HttpGet("organizer-avatar/{organizerId}")]
-        public async Task<IActionResult> GetOrganzierAvatar(int organizerId)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            var organizer = _context.Organizers
-                .Include(o => o.User)
-                .FirstOrDefaultAsync(o => o.Id == organizerId)?.Result?.User;
-            if (organizer == null || organizer.IsDeleted)
-                return NotFound("The organizer was not found.");
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
-
-            var extension = new string[] { ".jpg", ".jpeg", ".png" }.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, organizer.Id + ext)));
-
-            if (extension == null)
-            {
-                organizer.HasAvatar = false;
-                _context.Entry(organizer).State = EntityState.Modified;
-                await _userManager.UpdateAsync(organizer);
-                return NotFound("The user has no avatar.");
-            }
-            var filename = organizer.Id + extension;
-            var filepath = Path.Combine(uploadsFolder, filename);
-            return PhysicalFile(filepath, $"image/{extension[1..]}", organizer.Id);
-        }
-
         //TODO: Test this out
         [HttpGet("event/{eventId}/offers")]
         public async Task<IActionResult> GetClientEventOffers(int eventId)
