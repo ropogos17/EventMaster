@@ -36,12 +36,20 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             _logger.LogInformation("User profile requested for user: {0}", user.UserName);
             return Ok(new
@@ -58,21 +66,41 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             if (avatar == null || avatar.Length == 0)
-                return BadRequest("No file uploaded.");
+                return BadRequest(new
+                {
+                    Type = "InvalidFile",
+                    Message = "No file was uploaded."
+                });
 
             var fileExtension = Path.GetExtension(avatar.FileName).ToLowerInvariant();
             if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
-                return BadRequest("Invalid file format.");
+                return BadRequest(new
+                {
+                    Type = "InvalidFile",
+                    Message = "Invalid file type. Only JPG, JPEG and PNG files are allowed."
+                });
 
             if (avatar.Length > AVATAR_FILE_SIZE_LIMIT)
-                return BadRequest("File size is too large! Maximum file size is 2MB.");
+                return BadRequest(new
+                {
+                    Type = "InvalidFile",
+                    Message = "File size is too large! Maximum file size is 2MB."
+                });
 
             // Check image dimensions
             // The maximum dimensions are 512x512 pixels
@@ -84,12 +112,20 @@ namespace EventMaster.Controllers
 
                 using var image = Image.Load(stream);
                 if (image.Width > 512 || image.Height > 512)
-                    return BadRequest("Image dimensions are too large! Maximum dimensions are 512x512.");
+                    return BadRequest(new
+                    {
+                        Type = "InvalidImage",
+                        Message = "Image dimensions are too large! Maximum dimensions are 512x512 pixels."
+                    });
             }
             catch (Exception ex)
             {
                 _logger.LogError("Error while processing image: {0}", ex.Message);
-                return StatusCode(500, "Error while processing image.");
+                return StatusCode(500, new
+                {
+                    Type = "InternalServerError",
+                    Message = "Error while processing image."
+                });
             }
 
             string? filePath;
@@ -120,7 +156,11 @@ namespace EventMaster.Controllers
             catch (Exception ex)
             {
                 _logger.LogError("Error while updating user avatar: {0}", ex.Message);
-                return StatusCode(500, "Error while updating user avatar.");
+                return StatusCode(500, new
+                {
+                    Type = "InternalServerError",
+                    Message = "Error while updating user avatar."
+                });
             }
 
 
@@ -136,14 +176,26 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             if (!user.HasAvatar)
-                return NotFound("The user has no avatar.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user has no avatar."
+                });
 
             var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
             var extension = AVATAR_EXTENSIONS.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, userId + ext)));
@@ -151,7 +203,11 @@ namespace EventMaster.Controllers
             {
                 user.HasAvatar = false;
                 await _userManager.UpdateAsync(user);
-                return NotFound("The user has no avatar.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user has no avatar."
+                });
             }
             var filename = userId + extension;
             var filepath = Path.Combine(uploadsFolder, filename);

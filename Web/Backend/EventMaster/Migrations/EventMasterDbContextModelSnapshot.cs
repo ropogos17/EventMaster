@@ -135,6 +135,9 @@ namespace EventMaster.Migrations
                     b.Property<int>("EventTypeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("HasCancelRequest")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsContractSigned")
                         .HasColumnType("bit");
 
@@ -596,6 +599,36 @@ namespace EventMaster.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("EventMaster.Models.UserSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserSession");
+                });
+
             modelBuilder.Entity("EventTypeOrganizer", b =>
                 {
                     b.Property<int>("EventTypesId")
@@ -979,6 +1012,17 @@ namespace EventMaster.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("EventMaster.Models.UserSession", b =>
+                {
+                    b.HasOne("EventMaster.Models.User", "User")
+                        .WithOne("UserSession")
+                        .HasForeignKey("EventMaster.Models.UserSession", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EventTypeOrganizer", b =>
                 {
                     b.HasOne("EventMaster.Models.EventType", null)
@@ -1116,6 +1160,9 @@ namespace EventMaster.Migrations
                     b.Navigation("Reviews");
 
                     b.Navigation("TwoFA")
+                        .IsRequired();
+
+                    b.Navigation("UserSession")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

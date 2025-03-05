@@ -52,7 +52,8 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = builder.Configuration["JwtConfig:Issuer"],
         ValidAudience = builder.Configuration["JwtConfig:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(builder.Configuration["JwtConfig:Secret"]))
+            Encoding.UTF8.GetBytes(builder.Configuration["JwtConfig:Secret"])),
+        ClockSkew = TimeSpan.Zero
     };
     options.Events = new JwtBearerEvents
     {

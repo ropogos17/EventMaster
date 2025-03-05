@@ -1,4 +1,5 @@
-﻿using EventMaster.Classes;
+﻿using Azure.Core;
+using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
 using Humanizer;
@@ -16,6 +17,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace EventMaster.Controllers
 {
@@ -61,14 +63,14 @@ namespace EventMaster.Controllers
 
             if (result.Succeeded)
             {
-                var token = _tokenService.GenerateToken(user);
-                SetJwtCookie(token);
+                var userSession = await _tokenService.CreateUserSessionAsync(user);
+                var token = _tokenService.GenerateAccessToken(user);
+                SetJwtCookie(userSession.RefreshToken, userSession.ExpiresAt);
                 return Ok(new
                 {
                     Type = "Success",
                     Message = "Logged in successfully",
-                    User = user,
-                    Role = _userManager.GetRolesAsync(user).Result
+                    AccessToken = token,
                 });
             }
 
@@ -141,14 +143,14 @@ namespace EventMaster.Controllers
 
                 await _context.SaveChangesAsync();
 
-                var token = _tokenService.GenerateToken(user);
-                SetJwtCookie(token);
+                var newUserSession = await _tokenService.CreateUserSessionAsync(user);
+                var token = _tokenService.GenerateAccessToken(user);
+                SetJwtCookie(newUserSession.RefreshToken, newUserSession.ExpiresAt);
                 return Ok(new
                 {
                     Type = "Success",
                     Message = "User registered successfully",
-                    User = user,
-                    Role = _userManager.GetRolesAsync(user).Result
+                    AccessToken = token
                 });
             }
 
@@ -157,8 +159,13 @@ namespace EventMaster.Controllers
 
         [HttpPost("logout")]
         [Authorize]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
+            var refreshToken = Request.Cookies["jwt"];
+            if (!string.IsNullOrEmpty(refreshToken))
+            {
+                await _tokenService.RevokeUserSession(refreshToken);
+            }
             Response.Cookies.Delete("jwt");
             return Ok(new
             {
@@ -173,59 +180,22 @@ namespace EventMaster.Controllers
             var token = Request.Cookies["jwt"];
             if (string.IsNullOrEmpty(token))
             {
-                return BadRequest(new
+                return Unauthorized(new
                 {
                     Type = "TokenError",
                     Message = "No token provided"
                 });
             }
 
-            var handler = new JwtSecurityTokenHandler();
-            var tokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"])),
-                ValidateIssuer = true,
-                ValidIssuer = _configuration["JwtConfig:Issuer"],
-                ValidateAudience = true,
-                ValidAudience = _configuration["JwtConfig:Audience"],
-                ValidateLifetime = false
-            };
-
             try
             {
-                var principal = handler.ValidateToken(token, tokenValidationParameters, out var validatedToken);
-
-                var userId = principal.FindFirstValue(ClaimTypes.NameIdentifier);
-
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Unauthorized(new
-                    {
-                        Type = "TokenError",
-                        Message = "Missing user ID - Invalid token"
-                    });
-                }
-
-                // Continue with your user lookup and token refresh
-                var user = await _userManager.FindByIdAsync(userId);
-                if (user == null || user.IsDeleted)
-                {
-                    return Unauthorized(new
-                    {
-                        Type = "TokenError",
-                        Message = "User not found"
-                    });
-                }
-
-                var newToken = _tokenService.GenerateToken(user);
-                SetJwtCookie(newToken);
+                var newUserSession = await _tokenService.RefreshUserSessionAsync(token);
+                SetJwtCookie(newUserSession.RefreshToken, newUserSession.ExpiresAt);
                 return Ok(new
                 {
                     Type = "Success",
                     Message = "Token refreshed successfully",
-                    User = user,
-                    Role = _userManager.GetRolesAsync(user).Result
+                    AccessToken = _tokenService.GenerateAccessToken(newUserSession.User)
                 });
             }
             catch (SecurityTokenException ex)
@@ -238,14 +208,14 @@ namespace EventMaster.Controllers
             }
         }
 
-        private void SetJwtCookie(string token)
+        private void SetJwtCookie(string token, DateTime expiration)
         {
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
                 Secure = true, // For HTTPS
                 SameSite = SameSiteMode.Strict, // Protect against CSRF
-                Expires = DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"]))
+                Expires = expiration
             };
 
             Response.Cookies.Append("jwt", token, cookieOptions);
