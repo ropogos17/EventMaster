@@ -34,6 +34,7 @@ namespace EventMaster.Controllers
         [HttpGet("profile")]
         public async Task<IActionResult> GetUserProfile()
         {
+            //return Ok(Request.Headers["Authorization"].ToString());
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
                 return Unauthorized(new

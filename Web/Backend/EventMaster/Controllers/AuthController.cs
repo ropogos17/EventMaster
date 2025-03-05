@@ -61,24 +61,27 @@ namespace EventMaster.Controllers
 
             var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                var userSession = await _tokenService.CreateUserSessionAsync(user);
-                var token = _tokenService.GenerateAccessToken(user);
-                SetJwtCookie(userSession.RefreshToken, userSession.ExpiresAt);
-                return Ok(new
+                return Unauthorized(new
                 {
-                    Type = "Success",
-                    Message = "Logged in successfully",
-                    AccessToken = token,
+                    Type = "InvalidPassword",
+                    Message = "Invalid password"
                 });
             }
 
-            return Unauthorized(new
+            var userSession = await _tokenService.CreateUserSessionAsync(user);
+            var token = _tokenService.GenerateAccessToken(user);
+            SetJwtCookie(userSession.RefreshToken, userSession.ExpiresAt);
+
+            return Ok(new
             {
-                Type = "InvalidPassword",
-                Message = "Invalid password"
+                Type = "Success",
+                Message = "Logged in successfully",
+                AccessToken = token,
             });
+
+
         }
 
         [HttpPost("register")]

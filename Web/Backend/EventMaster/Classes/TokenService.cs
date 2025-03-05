@@ -35,13 +35,13 @@ namespace EventMaster.Classes
 
             // Generate Refresh Token
             var refreshToken = GenerateRefreshToken();
-            var refreshTokenExpiration = DateTime.UtcNow.AddDays(1);
+            var refreshTokenExpiration = DateTime.Now.AddDays(1);
 
             // Create User Session
             var userSession = new UserSession
             {
                 RefreshToken = refreshToken,
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = DateTime.Now,
                 ExpiresAt = refreshTokenExpiration,
                 User = user
             };
@@ -66,7 +66,7 @@ namespace EventMaster.Classes
         public string GenerateAccessToken(User user)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtConfig:Secret"]));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
             //TODO: Check if JwtRegisteredClaimNames.Sub is the right claim to use
             var claims = new List<Claim>
@@ -75,6 +75,9 @@ namespace EventMaster.Classes
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 //new Claim(JwtRegisteredClaimNames.PreferredUsername, user.UserName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                //new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                //new Claim(ClaimTypes.Name, user.UserName),
+                //new Claim(ClaimTypes.Email, user.Email)
             };
 
             // Add claims for user roles
@@ -85,7 +88,7 @@ namespace EventMaster.Classes
                 issuer: _configuration["JwtConfig:Issuer"],
                 audience: _configuration["JwtConfig:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"])),
+                expires: DateTime.Now.AddMinutes(Convert.ToDouble(_configuration["JwtConfig:ExpiryInMinutes"])),
                 signingCredentials: credentials
             );
 
@@ -95,7 +98,7 @@ namespace EventMaster.Classes
         public async Task<UserSession> RefreshUserSessionAsync(string refreshToken)
         {
             var userSession = await _context.Set<UserSession>().Include(us => us.User)
-                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken && x.ExpiresAt > DateTime.UtcNow);
+                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken && x.ExpiresAt > DateTime.Now);
             if (userSession == null)
                 throw new SecurityTokenException("Invalid refresh token");
 
