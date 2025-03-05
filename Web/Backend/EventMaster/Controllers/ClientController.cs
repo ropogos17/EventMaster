@@ -239,6 +239,9 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
+            if (user.Events == null || user.Events.Count == 0)
+                return NotFound("The user has no events.");
+
             if (user.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
                 return UnprocessableEntity("Invalid event data. Check database.");
 
