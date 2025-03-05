@@ -34,6 +34,8 @@ namespace EventMaster.Data
                 .WithOne(b => b.Billing)
                 .HasForeignKey<Billing>(u => u.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UserSession>();
         }
     }
 }

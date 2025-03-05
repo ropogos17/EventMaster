@@ -52,13 +52,16 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = builder.Configuration["JwtConfig:Issuer"],
         ValidAudience = builder.Configuration["JwtConfig:Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(builder.Configuration["JwtConfig:Secret"]))
+            Encoding.UTF8.GetBytes(builder.Configuration["JwtConfig:Secret"])),
+        //ClockSkew = TimeSpan.Zero
     };
     options.Events = new JwtBearerEvents
     {
-        OnMessageReceived = context =>
+        
+        OnAuthenticationFailed = context =>
         {
-            context.Token = context.Request.Cookies["jwt"];
+            // Log the error
+            Console.WriteLine($"Authentication failed: {context.Exception.Message}");
             return Task.CompletedTask;
         }
     };
