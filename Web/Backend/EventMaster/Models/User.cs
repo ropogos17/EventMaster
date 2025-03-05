@@ -30,6 +30,7 @@ namespace EventMaster.Models
         public int BillingId { get; set; }
         [ForeignKey("BillingId")]
         public virtual Billing Billing { get; set; }
+        public virtual UserSession UserSession { get; set; }
         [JsonIgnore]
         public virtual ICollection<Coupon> Coupons { get; set; }
         [JsonIgnore]
