@@ -227,6 +227,7 @@ namespace EventMaster.Controllers
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
+        
     }
 
     // DTOs (Data Transfer Objects)
