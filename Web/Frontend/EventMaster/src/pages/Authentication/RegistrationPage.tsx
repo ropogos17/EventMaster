@@ -132,7 +132,7 @@ const RegistrationPage = () => {
         <div className={styles["upper-triangle"]}></div>
       </div>
       <div className={styles["hamburger-container"]}>
-        <HamburgerIcon event={() => {}} />
+        <HamburgerIcon type={"not-header"} />
       </div>
       <Title
         styles={{
