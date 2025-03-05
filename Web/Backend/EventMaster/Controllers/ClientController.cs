@@ -128,34 +128,6 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpDelete("profile")]
-        public async Task<IActionResult> DeleteClientProfile()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            foreach (var @event in user.Events)
-            {
-                @event.IsDeleted = true;
-                _context.Entry(@event).State = EntityState.Modified;
-            }
-            await _context.SaveChangesAsync();
-
-            user.IsDeleted = true;
-            await _userManager.UpdateAsync(user);
-            Response.Cookies.Delete("jwt");
-
-            _logger.LogInformation("Client profile deleted for user: {0}", user.UserName);
-            return Ok("Client profile deleted successfully");
-        }
-
-        
-
         [HttpGet("events")]
         public async Task<IActionResult> GetClientEvents()
         {

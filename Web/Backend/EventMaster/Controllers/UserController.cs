@@ -346,12 +346,23 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
-            var userRole = await _userManager.GetRolesAsync(user);
-
-            foreach (var @event in user.Events)
+            var userRoles = await _userManager.GetRolesAsync(user);
+            if (userRoles.Contains("Organizer") && user.Organizer != null && user.Organizer.Events != null)
             {
-                @event.IsDeleted = true;
-                _context.Entry(@event).State = EntityState.Modified;
+                foreach (var @event in user.Organizer.Events)
+                {
+                    @event.IsDeleted = true;
+                    _context.Entry(@event).State = EntityState.Modified;
+                }
+            }
+
+            if (user.Events != null)
+            {
+                foreach (var @event in user.Events)
+                {
+                    @event.IsDeleted = true;
+                    _context.Entry(@event).State = EntityState.Modified;
+                }
             }
             await _context.SaveChangesAsync();
 

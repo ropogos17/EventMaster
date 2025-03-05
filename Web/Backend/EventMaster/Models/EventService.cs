@@ -20,6 +20,7 @@ namespace EventMaster.Models
         [ForeignKey("ServiceId")]
         public virtual Service Service { get; set; }
         [ForeignKey("EventId")]
+        [JsonIgnore]
         public virtual Event Event { get; set; }
 
         [JsonIgnore]
