@@ -25,24 +25,30 @@ type User = {
 
 type UserState = {
   user: User | null;
+  accessToken: string | null;
 };
 
 const initialState: UserState = {
   user: null,
+  accessToken: null,
 };
 
 export const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    login: (state, action: PayloadAction<User>) => {
+    login: (state, action: PayloadAction<string>) => {
+      state.accessToken = action.payload;
+    },
+    setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
     },
     logout: (state) => {
       state.user = null;
+      state.accessToken = null;
     },
   },
 });
 
-export const { login, logout } = userSlice.actions;
+export const { login, setUser, logout } = userSlice.actions;
 export default userSlice.reducer;

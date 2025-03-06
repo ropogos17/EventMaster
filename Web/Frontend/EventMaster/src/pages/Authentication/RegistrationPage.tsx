@@ -10,7 +10,7 @@ import Select from "../../components/Select/Select.tsx";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../../../store/hooks.ts";
-import { login as userLogin } from "../../../store/user/slice.ts";
+import { login as userLogin, setUser } from "../../../store/user/slice.ts";
 
 type ValidationErrorType = {
   name?: string;
@@ -93,8 +93,19 @@ const RegistrationPage = () => {
           Role: accountType,
           Password: password,
         });
+        console.log(res);
         if (res.status === 200) {
-          dispatch(userLogin({ ...res?.data?.user, role: res.data.role }));
+          dispatch(userLogin(res?.data?.accessToken));
+
+          const userRes = await axiosInstance.get("/api/user/profile", {
+            headers: {
+              Authorization: `Bearer ${res?.data?.accessToken}`,
+            },
+          });
+          dispatch(
+            setUser({ ...userRes?.data?.user, role: userRes?.data?.role[0] }),
+          );
+
           navigate("/");
         }
       }
@@ -121,6 +132,7 @@ const RegistrationPage = () => {
             break;
         }
       } else {
+        console.log(e);
         alert("Egyéb hiba történt!");
       }
     }

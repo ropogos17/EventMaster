@@ -3,8 +3,7 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
-import { login } from "../../../store/user/slice.ts";
-import Header from "../Header/Header.tsx";
+import { login, setUser } from "../../../store/user/slice.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -26,12 +25,23 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const refreshToken = async () => {
     try {
       const res = await axiosInstance.post("/api/auth/refresh-token");
-      dispatch(login(res?.data?.user));
-      if (
-        res.status === 200 &&
-        (pathname === "/auth/login" || pathname === "/auth/register")
-      ) {
-        navigate("/");
+      dispatch(login(res?.data?.accessToken));
+      if (res.status === 200) {
+        const userRes = await axiosInstance.get("/api/user/profile", {
+          headers: {
+            Authorization: `Bearer ${res?.data?.accessToken}`,
+          },
+        });
+        dispatch(
+          setUser({ ...userRes?.data?.user, role: userRes?.data.role[0] }),
+        );
+
+        if (
+          userRes.status === 200 &&
+          (pathname === "/auth/login" || pathname === "/auth/register")
+        ) {
+          navigate("/");
+        }
       }
     } catch (e) {
       if (axios.isAxiosError(e) && pathname !== "/") {

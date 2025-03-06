@@ -135,9 +135,6 @@ namespace EventMaster.Migrations
                     b.Property<int>("EventTypeId")
                         .HasColumnType("int");
 
-                    b.Property<bool>("HasCancelRequest")
-                        .HasColumnType("bit");
-
                     b.Property<bool>("IsContractSigned")
                         .HasColumnType("bit");
 
@@ -166,6 +163,9 @@ namespace EventMaster.Migrations
                     b.Property<string>("PreferredCity")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RequestedCancelAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -249,6 +249,23 @@ namespace EventMaster.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EventTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Canceled"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Pending"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Organized"
+                        });
                 });
 
             modelBuilder.Entity("EventMaster.Models.Location", b =>
@@ -431,6 +448,9 @@ namespace EventMaster.Migrations
                     b.Property<string>("Comment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("EventId")
                         .HasColumnType("int");

@@ -19,13 +19,17 @@ type MobileMenuProps = {
 
 const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
   const [showChooseLanguage, setShowChooseLanguage] = useState(false);
-  const { user } = useAppSelector((state) => state.user);
+  const { user, accessToken } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const logout = async () => {
     try {
-      const res = await axiosInstance.post("/api/auth/logout");
+      const res = await axiosInstance.post("/api/auth/logout", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
       if (res.status === 200) {
         navigate("/auth/login");
         setShowMobileMenu(false);

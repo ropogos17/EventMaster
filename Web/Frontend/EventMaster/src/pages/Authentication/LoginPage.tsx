@@ -14,7 +14,7 @@ import { FormEvent, useState } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { login as userLogin } from "../../../store/user/slice";
+import { login as userLogin, setUser } from "../../../store/user/slice";
 import { useAppDispatch } from "../../../store/hooks.ts";
 
 const LoginPage = () => {
@@ -36,7 +36,18 @@ const LoginPage = () => {
         Password: password,
       });
       if (res.status === 200) {
-        dispatch(userLogin({ ...res?.data?.user, role: res.data.role }));
+        dispatch(userLogin(res?.data?.accessToken));
+
+        const userRes = await axiosInstance.get("/api/user/profile", {
+          headers: {
+            Authorization: `Bearer ${res?.data?.accessToken}`,
+          },
+        });
+        console.log(userRes);
+        dispatch(
+          setUser({ ...userRes?.data?.user, role: userRes?.data?.role[0] }),
+        );
+
         navigate("/");
       }
     } catch (e) {
