@@ -1,4 +1,5 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { axiosInstance } from "../../src/utils/axiosInstance.ts";
 
 type Billing = {
   id: string;
@@ -32,6 +33,20 @@ const initialState: UserState = {
   user: null,
   accessToken: null,
 };
+
+export const fetchUserProfile = createAsyncThunk(
+  "user/fetchUserProfile",
+  async (accessToken: string, { dispatch }) => {
+    const res = await axiosInstance.get("/api/user/profile", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    dispatch(setUser({ ...res?.data?.user, role: res?.data.role[0] }));
+    return { status: res.status, data: res.data };
+  },
+);
 
 export const userSlice = createSlice({
   name: "user",
