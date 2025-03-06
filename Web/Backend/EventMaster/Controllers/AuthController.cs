@@ -170,9 +170,25 @@ namespace EventMaster.Controllers
             var refreshToken = Request.Cookies["jwt"];
             if (!string.IsNullOrEmpty(refreshToken))
             {
-                await _tokenService.RevokeUserSession(refreshToken);
+                try
+                {
+                    await _tokenService.RevokeUserSession(refreshToken);
+                    Response.Cookies.Delete("jwt");
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "Error",
+                        ex.Message
+                    });
+                }
             }
-            Response.Cookies.Delete("jwt");
+
+            if (User.Identity == null || User.Identity.IsAuthenticated)
+            {
+                await _signInManager.SignOutAsync();
+            }
             return Ok(new
             {
                 Type = "Success",

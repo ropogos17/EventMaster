@@ -164,6 +164,9 @@ namespace EventMaster.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("RequestedCancel")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("RequestedCancelAt")
                         .HasColumnType("datetime2");
 
@@ -225,13 +228,29 @@ namespace EventMaster.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Name")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.ToTable("EventState");
+                    b.ToTable("EventStates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = 2
+                        });
                 });
 
             modelBuilder.Entity("EventMaster.Models.EventType", b =>
@@ -249,23 +268,6 @@ namespace EventMaster.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("EventTypes");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Canceled"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Pending"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Organized"
-                        });
                 });
 
             modelBuilder.Entity("EventMaster.Models.Location", b =>
@@ -289,7 +291,7 @@ namespace EventMaster.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Location");
+                    b.ToTable("Locations");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Message", b =>

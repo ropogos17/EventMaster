@@ -5,7 +5,7 @@
 namespace EventMaster.Migrations
 {
     /// <inheritdoc />
-    public partial class mssqllocal_migration_598 : Migration
+    public partial class mssqllocal_migration_554 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
