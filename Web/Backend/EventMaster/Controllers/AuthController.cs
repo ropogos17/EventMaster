@@ -181,11 +181,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        [Authorize]
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken()
         {
-            var token = Request.Cookies["jwt"];
-            if (string.IsNullOrEmpty(token))
+            var refreshToken = Request.Cookies["jwt"];
+            if (string.IsNullOrEmpty(refreshToken))
             {
                 return Unauthorized(new
                 {
@@ -196,13 +197,18 @@ namespace EventMaster.Controllers
 
             try
             {
-                var newUserSession = await _tokenService.RefreshUserSessionAsync(token);
-                SetJwtCookie(newUserSession.RefreshToken, newUserSession.ExpiresAt);
+                //var newUserSession = await _tokenService.RefreshUserSessionAsync(token);
+                //SetJwtCookie(newUserSession.RefreshToken, newUserSession.ExpiresAt);
+                var userSession = await _context.Set<UserSession>().Include(us => us.User)
+                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken && x.ExpiresAt > DateTime.Now);
+                if (userSession == null)
+                    throw new SecurityTokenException("Invalid refresh token");
+                var accessToken = _tokenService.GenerateAccessToken(userSession.User);
                 return Ok(new
                 {
                     Type = "Success",
                     Message = "Token refreshed successfully",
-                    AccessToken = _tokenService.GenerateAccessToken(newUserSession.User)
+                    AccessToken = accessToken
                 });
             }
             catch (SecurityTokenException ex)
