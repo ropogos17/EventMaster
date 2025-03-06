@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { login, setUser } from "../../../store/user/slice.ts";
+import Header from "../Header/Header.tsx";
 
 type MyLayoutProps = {
   children?: React.ReactNode;

@@ -12,6 +12,14 @@ body{
         align-items: center;
         margin-top: 1.5rem;
 
+        .danger-text{
+            display: inline-block;
+            color: var(--red);
+            margin-top: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
         .avatar-placeholder{
             display: flex;
             align-items: center;
@@ -21,10 +29,105 @@ body{
             font-size: 2rem;
             border-radius: 50%;
             border: 3px solid var(--dark-blue);
+            color: var(--dark-blue);
+        }
+
+        .avatar-image{
+            width: 5rem;
+            height: 5rem;
+            border-radius: 50%;
+            border: 3px solid var(--dark-blue);
+            box-shadow: 0 0 5px 2px rgba(0,0,0,0.4);
         }
 
         .pencil-icon{
             margin-right: 5px;
         }
+    }
+
+    .form{
+        width: 90%;
+        margin: 2rem 0;
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin: 1.4rem 0;
+        }
+
+        .form-label {
+            color: var(--dark-blue);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .form-group-inline{
+            display: flex;
+            justify-content: space-between;
+
+            .group-inline{
+                input{
+                    width: 100%;
+                }
+            }
+
+            .group-inline:first-child{
+                width: 30%;
+            }
+
+            .group-inline:last-child{
+                width: 66%;
+            }
+        }
+    }
+
+    .section-title{
+        display: flex;
+        align-items: center;
+        width: 100%;
+
+        .line{
+            width: 100%;
+            height: 2px;
+            margin-left: 10px;
+            flex-grow: 1;
+            background-color: var(--dark-blue);
+        }
+
+        .section-title-text{
+            font-size: 1.3rem;
+            white-space: nowrap;
+        }
+    }
+
+    .secure{
+        width: 90%;
+
+        .secure-group{
+            margin: 1.1rem 0;
+
+            span{
+                display: inline-block;
+                color: var(--grey);
+                font-weight: 700;
+                margin-top: 0.3rem;
+            }
+        }
+    }
+
+    .discounts{
+        width: 90%;
+        margin-top: 1.5rem;
+
+        span{
+            display: inline-block;
+            color: var(--grey);
+            margin-top: 0.3rem;
+            font-weight: 700;
+        }
+    }
+    .other-informations{
+        margin: 1.5rem 0;
+        width: 90%;
     }
 }
