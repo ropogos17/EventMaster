@@ -920,7 +920,7 @@ namespace EventMaster.Controllers
                 return BadRequest(new
                 {
                     Type = "BadRequest",
-                    Message = ex.Message
+                    ex.Message
                 });
             }
 
