@@ -24,13 +24,20 @@ namespace EventMaster.Controllers
         private readonly UserManager<User> _userManager;
         private readonly ILogger<UserController> _logger;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly EventMasterDbContext _context;
+        private readonly ITokenService _tokenService;
+        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public UserController(UserManager<User> userManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment)
+        public UserController(UserManager<User> userManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment, EventMasterDbContext context, ITokenService tokenService, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _logger = logger;
             _webHostEnvironment = webHostEnvironment;
+            _context = context;
+            _tokenService = tokenService;
+            _roleManager = roleManager;
         }
+
         [HttpGet("profile")]
         public async Task<IActionResult> GetUserProfile()
         {
@@ -213,6 +220,172 @@ namespace EventMaster.Controllers
             var filename = userId + extension;
             var filepath = Path.Combine(uploadsFolder, filename);
             return PhysicalFile(filepath, $"image/{extension[1..]}", userId);
+        }
+
+        [HttpPut("billing")]
+        public async Task<IActionResult> UpdateClientBilling([FromBody] (string? Name, string? Address, string? City, string? Country, string? Zip) updateBillingDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+
+            updateBillingDto.Name = updateBillingDto.Name?.Trim();
+            updateBillingDto.Address = updateBillingDto.Address?.Trim();
+            updateBillingDto.City = updateBillingDto.City?.Trim();
+            updateBillingDto.Country = updateBillingDto.Country?.Trim();
+            updateBillingDto.Zip = updateBillingDto.Zip?.Trim();
+
+            if ((string.IsNullOrEmpty(updateBillingDto.Address) && user.Billing.Address == null) ||
+                (string.IsNullOrEmpty(updateBillingDto.City) && user.Billing.City == null) ||
+                (string.IsNullOrEmpty(updateBillingDto.Country) && user.Billing.Country == null) ||
+                (string.IsNullOrEmpty(updateBillingDto.Zip) && user.Billing.Zip == null))
+                return BadRequest(new
+                {
+                    Type = "InvalidBilling",
+                    Message = "All fields must contain a valid value."
+                });
+
+
+            user.Billing.Name = updateBillingDto.Name ?? user.Billing.Name;
+            user.Billing.Address = updateBillingDto.Address ?? user.Billing.Address;
+            user.Billing.City = updateBillingDto.City ?? user.Billing.City;
+            user.Billing.Country = updateBillingDto.Country ?? user.Billing.Country;
+            user.Billing.Zip = updateBillingDto.Zip ?? user.Billing.Zip;
+
+            _context.Entry(user.Billing).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Message = "Client billing updated successfully",
+                Billing = new
+                {
+                    user.Billing.Name,
+                    user.Billing.Address,
+                    user.Billing.City,
+                    user.Billing.Country,
+                    user.Billing.Zip
+                }
+            });
+        }
+
+        [HttpPut("change-password")]
+        public async Task<IActionResult> UpdateClientPassword([FromBody] (string? OldPassword, string? NewPassword) updatePasswordDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            if (updatePasswordDto.OldPassword == null || updatePasswordDto.NewPassword == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidPassword",
+                    Message = "Old password and new password are required."
+                });
+            if (updatePasswordDto.OldPassword == updatePasswordDto.NewPassword)
+                return BadRequest(new
+                {
+                    Type = "InvalidPassword",
+                    Message = "Old password and new password cannot be the same."
+                });
+            if (updatePasswordDto.NewPassword.Length < 6 && updatePasswordDto.NewPassword.Length > 20)
+                return BadRequest(new
+                {
+                    Type = "InvalidPassword",
+                    Message = "Password must be between 6 and 20 characters."
+                });
+
+            var result = await _userManager.ChangePasswordAsync(user, updatePasswordDto.OldPassword, updatePasswordDto.NewPassword);
+            if (result.Succeeded)
+            {
+                user.LastPasswordChange = DateTime.Now;
+                await _userManager.UpdateAsync(user);
+                _logger.LogInformation("User password updated for user: {0}", user.UserName);
+                return Ok(new
+                {
+                    Type = "Success",
+                    Message = "Password updated successfully"
+                });
+            }
+            return BadRequest(new
+            {
+                Type = "InvalidPassword",
+                Message = "Password update failed",
+                result.Errors
+            });
+        }
+
+        [HttpDelete("profile")]
+        public async Task<IActionResult> DeleteClientProfile()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+
+            var userRoles = await _userManager.GetRolesAsync(user);
+            if (userRoles.Contains("Organizer") && user.Organizer != null && user.Organizer.Events != null)
+            {
+                foreach (var @event in user.Organizer.Events)
+                {
+                    @event.IsDeleted = true;
+                    _context.Entry(@event).State = EntityState.Modified;
+                }
+            }
+
+            if (user.Events != null)
+            {
+                foreach (var @event in user.Events)
+                {
+                    @event.IsDeleted = true;
+                    _context.Entry(@event).State = EntityState.Modified;
+                }
+            }
+            await _context.SaveChangesAsync();
+
+            user.IsDeleted = true;
+            await _userManager.UpdateAsync(user);
+            Response.Cookies.Delete("jwt");
+
+            _logger.LogInformation("Client profile deleted for user: {0}", user.UserName);
+            return Ok("Client profile deleted successfully");
+        }
+
+        [HttpGet("event-types")]
+        public async Task<IActionResult> GetEventTypes()
+        {
+            var eventTypes = await _context.EventTypes.ToListAsync();
+            if (eventTypes == null || eventTypes.Count == 0)
+                return NotFound("No event types found.");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event types successfully retrieved",
+                EventTypes = eventTypes
+            });
         }
 
     }

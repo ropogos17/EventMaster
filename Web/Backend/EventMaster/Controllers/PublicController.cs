@@ -1,0 +1,111 @@
+﻿using EventMaster.Classes;
+using EventMaster.Data;
+using EventMaster.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace EventMaster.Controllers
+{
+    [Route("api")]
+    [ApiController]
+    public class PublicController : ControllerBase
+    {
+        private readonly UserManager<User> _userManager;
+        private readonly ILogger<UserController> _logger;
+        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly EventMasterDbContext _context;
+        private readonly ITokenService _tokenService;
+        private readonly RoleManager<IdentityRole> _roleManager;
+
+        public PublicController(
+            UserManager<User> userManager,
+            ILogger<UserController> logger,
+            IWebHostEnvironment webHostEnvironment,
+            EventMasterDbContext context,
+            ITokenService tokenService,
+            RoleManager<IdentityRole> roleManager)
+        {
+            _userManager = userManager;
+            _logger = logger;
+            _webHostEnvironment = webHostEnvironment;
+            _context = context;
+            _tokenService = tokenService;
+            _roleManager = roleManager;
+        }
+
+        [HttpGet("organizers")]
+        public async Task<IActionResult> GetOrganizers()
+        {
+            var organizers = await _context.Users
+                .Where(u => u.Organizer != null && u.Organizer.User != null && !u.Organizer.User.IsDeleted)
+                .Select(u => u.Organizer).ToListAsync();
+            if (organizers == null || organizers.Count == 0)
+                return NotFound("No organizers found.");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Organizers successfully retrieved",
+                Organizers = organizers.Select(o =>
+                {
+                    var allReviews = _context.Reviews.Where(r => r != null && r.OrganizerId == o!.Id).ToList();
+                    var rating = allReviews != null && allReviews.Count > 0 ? allReviews.Average(r => r.Rating) : -1;
+                    return new
+                    {
+                        o!.Id,
+                        Rating = rating,
+                        o.User.UserName,
+                        AvatarUrl = o.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "", new { userId = o.User.Id }, Request.Scheme) : null,
+                        o.Description,
+                        o.Events?.Count,
+                        EventTypes = o.EventTypes?.Select(e => e.Name),
+                        Contact = new
+                        {
+                            o.User.Email,
+                            o.User.PhoneNumber,
+                            o.Location
+                        },
+                        Reviews = new
+                        {
+                            rating,
+                            Rating = allReviews?.Select(r => new
+                            {
+                                r.Id,
+                                r.Client?.UserName,
+                                r.Rating,
+                                r.Comment,
+                                r.CreatedAt
+                            })
+                        }
+                    };
+                })
+            });
+        }
+
+        [HttpGet("organizers/{organizerId}/avatar")]
+        public async Task<IActionResult> GetOrganzierAvatar(int organizerId)
+        {
+            var organizer = _context.Organizers
+                .Include(o => o.User)
+                .FirstOrDefaultAsync(o => o.Id == organizerId)?.Result?.User;
+            if (organizer == null || organizer.IsDeleted)
+                return NotFound("The organizer was not found.");
+
+            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+
+            var extension = new string[] { ".jpg", ".jpeg", ".png" }.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, organizer.Id + ext)));
+
+            if (extension == null)
+            {
+                organizer.HasAvatar = false;
+                _context.Entry(organizer).State = EntityState.Modified;
+                await _userManager.UpdateAsync(organizer);
+                return NotFound("The user has no avatar.");
+            }
+            var filename = organizer.Id + extension;
+            var filepath = Path.Combine(uploadsFolder, filename);
+            return PhysicalFile(filepath, $"image/{extension[1..]}", organizer.Id);
+        }
+
+    }
+}

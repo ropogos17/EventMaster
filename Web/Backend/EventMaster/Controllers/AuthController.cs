@@ -31,6 +31,7 @@ namespace EventMaster.Controllers
         private readonly EventMasterDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ILogger<AuthController> _logger;
 
         public AuthController(
             UserManager<User> userManager,
@@ -38,7 +39,8 @@ namespace EventMaster.Controllers
             EventMasterDbContext context,
             SignInManager<User> signInManager,
             IConfiguration configuration,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            ILogger<AuthController> logger)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -46,11 +48,13 @@ namespace EventMaster.Controllers
             _signInManager = signInManager;
             _configuration = configuration;
             _roleManager = roleManager;
+            _logger = logger;
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
+            //await Logout();
             var user = await _userManager.FindByEmailAsync(loginDto.Email);
             if (user == null || user.IsDeleted)
                 return BadRequest(new
@@ -223,6 +227,7 @@ namespace EventMaster.Controllers
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
+        
     }
 
     // DTOs (Data Transfer Objects)
