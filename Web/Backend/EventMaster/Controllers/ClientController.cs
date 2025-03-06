@@ -128,106 +128,6 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpPut("password")]
-        public async Task<IActionResult> UpdateClientPassword([FromBody] (string? OldPassword, string? NewPassword) updatePasswordDto)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            if (updatePasswordDto.OldPassword == null || updatePasswordDto.NewPassword == null)
-                return BadRequest("Old password and new password are required.");
-            if (updatePasswordDto.OldPassword == updatePasswordDto.NewPassword)
-                return BadRequest("Old password and new password cannot be the same.");
-            if (updatePasswordDto.NewPassword.Length < 6 && updatePasswordDto.NewPassword.Length > 20)
-                return BadRequest("Password must be between 6 and 20 characters.");
-
-            var result = await _userManager.ChangePasswordAsync(user, updatePasswordDto.OldPassword, updatePasswordDto.NewPassword);
-            if (result.Succeeded)
-            {
-                _logger.LogInformation("Client password updated for user: {0}", user.UserName);
-                return Ok("Password updated successfully");
-            }
-            return BadRequest("Password update failed");
-        }
-
-        [HttpDelete("profile")]
-        public async Task<IActionResult> DeleteClientProfile()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            foreach (var @event in user.Events)
-            {
-                @event.IsDeleted = true;
-                _context.Entry(@event).State = EntityState.Modified;
-            }
-            await _context.SaveChangesAsync();
-
-            user.IsDeleted = true;
-            await _userManager.UpdateAsync(user);
-            Response.Cookies.Delete("jwt");
-
-            _logger.LogInformation("Client profile deleted for user: {0}", user.UserName);
-            return Ok("Client profile deleted successfully");
-        }
-
-        [HttpPut("billing")]
-        public async Task<IActionResult> UpdateClientBilling([FromBody] (string? Name, string? Address, string? City, string? Country, string? Zip) updateBillingDto)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            updateBillingDto.Name = updateBillingDto.Name?.Trim();
-            updateBillingDto.Address = updateBillingDto.Address?.Trim();
-            updateBillingDto.City = updateBillingDto.City?.Trim();
-            updateBillingDto.Country = updateBillingDto.Country?.Trim();
-            updateBillingDto.Zip = updateBillingDto.Zip?.Trim();
-
-            if ((string.IsNullOrEmpty(updateBillingDto.Address) && user.Billing.Address == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.City) && user.Billing.City == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.Country) && user.Billing.Country == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.Zip) && user.Billing.Zip == null))
-                return BadRequest("All fields must contain a valid value.");
-
-
-            user.Billing.Name = updateBillingDto.Name ?? user.Billing.Name;
-            user.Billing.Address = updateBillingDto.Address ?? user.Billing.Address;
-            user.Billing.City = updateBillingDto.City ?? user.Billing.City;
-            user.Billing.Country = updateBillingDto.Country ?? user.Billing.Country;
-            user.Billing.Zip = updateBillingDto.Zip ?? user.Billing.Zip;
-
-            _context.Entry(user.Billing).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
-            return Ok(new
-            {
-                Message = "Client billing updated successfully",
-                Billing = new
-                {
-                    user.Billing.Name,
-                    user.Billing.Address,
-                    user.Billing.City,
-                    user.Billing.Country,
-                    user.Billing.Zip
-                }
-            });
-        }
-
         [HttpGet("events")]
         public async Task<IActionResult> GetClientEvents()
         {
@@ -238,6 +138,9 @@ namespace EventMaster.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
+
+            if (user.Events == null || user.Events.Count == 0)
+                return NotFound("The user has no events.");
 
             if (user.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
                 return UnprocessableEntity("Invalid event data. Check database.");
@@ -480,40 +383,6 @@ namespace EventMaster.Controllers
                 }
 
             });
-        }
-
-        //TODO: Place this in the organizer controller
-        [HttpGet("organizer-avatar/{organizerId}")]
-        public async Task<IActionResult> GetOrganzierAvatar(int organizerId)
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (userId == null)
-                return Unauthorized("The account is logged out.");
-
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            var organizer = _context.Organizers
-                .Include(o => o.User)
-                .FirstOrDefaultAsync(o => o.Id == organizerId)?.Result?.User;
-            if (organizer == null || organizer.IsDeleted)
-                return NotFound("The organizer was not found.");
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
-
-            var extension = new string[] { ".jpg", ".jpeg", ".png" }.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, organizer.Id + ext)));
-
-            if (extension == null)
-            {
-                organizer.HasAvatar = false;
-                _context.Entry(organizer).State = EntityState.Modified;
-                await _userManager.UpdateAsync(organizer);
-                return NotFound("The user has no avatar.");
-            }
-            var filename = organizer.Id + extension;
-            var filepath = Path.Combine(uploadsFolder, filename);
-            return PhysicalFile(filepath, $"image/{extension[1..]}", organizer.Id);
         }
 
         //TODO: Test this out

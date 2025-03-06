@@ -102,14 +102,14 @@ namespace EventMaster.Classes
             if (userSession == null)
                 throw new SecurityTokenException("Invalid refresh token");
 
-            _context.Set<UserSession>().Remove(userSession);
+            //_context.Set<UserSession>().Remove(userSession);
 
             var newSession = await CreateUserSessionAsync(userSession.User);
 
             // Save session to database
-            _context.Set<UserSession>().Update(userSession);
+            //_context.Set<UserSession>().Update(newSession);
             await _context.SaveChangesAsync();
-            return userSession;
+            return newSession;
         }
 
         public async Task RevokeUserSession(string refreshToken)

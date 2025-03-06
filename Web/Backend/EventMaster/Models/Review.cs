@@ -9,6 +9,7 @@ namespace EventMaster.Models
         public int Id { get; set; }
         public required string Comment { get; set; }
         public required int Rating { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
         public int EventId { get; set; }
         public required string ClientId { get; set; }
         public required int OrganizerId { get; set; }
