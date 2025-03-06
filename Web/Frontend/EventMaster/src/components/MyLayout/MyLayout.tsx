@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch } from "../../../store/hooks.ts";
 import { fetchUserProfile, login } from "../../../store/user/slice.ts";
+import Header from "../Header/Header.tsx";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -41,7 +42,14 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
     }
   };
 
-  return <>{children}</>;
+  return (
+    <>
+      {pathname !== "/auth/login" && pathname !== "/auth/register" && (
+        <Header />
+      )}
+      {children}
+    </>
+  );
 };
 
 export default MyLayout;

@@ -76,18 +76,18 @@ namespace EventMaster.Controllers
                 otherInfos = new
                 {
                     registrated = user.CreatedAt,
-                    allSpends = eventsIsNullOrZero ? null : 
+                    allSpends = eventsIsNullOrZero ? null :
                             user.Events.SelectMany(e => e.EventServices).Sum(t => t.Price),
                     allEvents = user.Events?.Count ?? 0,
-                    eventTypes = eventsIsNullOrZero ? null : 
+                    eventTypes = eventsIsNullOrZero ? null :
                             user.Events.Select(e => e.EventType).Distinct(),
                     reviewsCount = user.Reviews?.Count ?? 0,
-                    messagesCount = chatsIsNullOrZero ? (int?)null : 
+                    messagesCount = chatsIsNullOrZero ? (int?)null :
                             user.Chats!.SelectMany(c => c.Messages).Count(),
                     chatsCount = user.Chats?.Count ?? 0,
-                    favouriteService = eventsIsNullOrZero ? null : 
+                    favouriteService = eventsIsNullOrZero ? null :
                             user.Events.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
-                    mostExpensiveEvent = eventsIsNullOrZero ? null : 
+                    mostExpensiveEvent = eventsIsNullOrZero ? null :
                             user.Events.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
                 },
 
@@ -106,16 +106,16 @@ namespace EventMaster.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
-            if (updateClientDto.Email != null && await _userManager.FindByEmailAsync(updateClientDto.Email) != null)
-                return BadRequest("Email is already taken.");
-            if (updateClientDto.UserName != null && await _userManager.FindByNameAsync(updateClientDto.UserName) != null)
-                return BadRequest("Username is already taken.");
+            if (updateClientDto.Email != null && await _userManager.FindByEmailAsync(updateClientDto.Email) != null && user.Id != userId)
+                return BadRequest(new { Type = "EmailError", Message = "Email is already taken." });
+            if (updateClientDto.UserName != null && await _userManager.FindByNameAsync(updateClientDto.UserName) != null && user.Id != userId)
+                return BadRequest(new { Type = "UsernameError", Message = "Username is already taken." });
             if (updateClientDto.BirthDate != null && updateClientDto.BirthDate.Value > DateTime.Now && DateTime.Now.Subtract(updateClientDto.BirthDate.Value).TotalDays < 6574)
-                return BadRequest("Invalid birth date. The user must be at least 18 years old.");
+                return BadRequest(new { Type = "InvalidBirthDateError", Message = "Invalid birth date. The user must be at least 18 years old." });
             if (updateClientDto.PhoneNumber != null && !Regex.IsMatch(updateClientDto.PhoneNumber, @"^\+[1-9]\d{6,14}$"))
-                return BadRequest("Invalid phone number format.");
-            if (updateClientDto.PhoneNumber != null && await _userManager.Users.AnyAsync(u => u.PhoneNumber == updateClientDto.PhoneNumber))
-                return BadRequest("Phone number is already taken.");
+                return BadRequest(new { Type = "InvalidPhoneNumberError", Message = "Invalid phone number format." });
+            if (updateClientDto.PhoneNumber != null && await _userManager.Users.AnyAsync(u => u.PhoneNumber == updateClientDto.PhoneNumber) && user.Id != userId)
+                return BadRequest(new { Type = "PhoneNumberTakenError", Message = "Phone number is already taken." });
 
 
             user.UserName = updateClientDto.UserName ?? user.UserName;

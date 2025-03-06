@@ -1,7 +1,3 @@
-:root{
-    --body-color: var(--dark-blue);
-}
-
 .hamburger-container {
     position: absolute;
     right: 0;

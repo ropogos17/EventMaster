@@ -6,6 +6,7 @@ type TitleProps = {
     margin?: string;
     fontSize?: string;
     color?: string;
+    fontWeight?: string;
   } | null;
   children?: React.ReactNode;
 };

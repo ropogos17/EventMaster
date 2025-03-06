@@ -99,14 +99,14 @@ namespace EventMaster.Controllers
             if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
                 return BadRequest(new
                 {
-                    Type = "InvalidFile",
+                    Type = "InvalidFileExtension",
                     Message = "Invalid file type. Only JPG, JPEG and PNG files are allowed."
                 });
 
             if (avatar.Length > AVATAR_FILE_SIZE_LIMIT)
                 return BadRequest(new
                 {
-                    Type = "InvalidFile",
+                    Type = "InvalidFileSize",
                     Message = "File size is too large! Maximum file size is 2MB."
                 });
 
