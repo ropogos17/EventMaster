@@ -388,5 +388,19 @@ namespace EventMaster.Controllers
             });
         }
 
+        [HttpGet("locations")]
+        public async Task<IActionResult> GetLocations()
+        {
+            var locations = await _context.Locations.ToListAsync();
+            if (locations == null || locations.Count == 0)
+                return NotFound("No locations found.");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Locations successfully retrieved",
+                Locations = locations
+            });
+        }
+
     }
 }

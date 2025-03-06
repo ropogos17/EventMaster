@@ -3,6 +3,7 @@ using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -172,11 +173,17 @@ namespace EventMaster.Controllers
             if (updateOrganizerDto.EventTypes != null)
             {
                 organizer.EventTypes.Clear();
-                foreach (var eventType in updateOrganizerDto.EventTypes)
+                foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null))
                 {
-                    var eventTypeEntity = await _context.EventTypes.FindAsync(eventType?.Trim());
-                    if (eventTypeEntity != null)
-                        organizer.EventTypes.Add(eventTypeEntity);
+                    var eventTypeEntity = await _context.EventTypes.FindAsync(eventType.Trim());
+                    if (eventTypeEntity == null)
+                    {
+                        var newEventType = new EventType { Name = eventType.Trim() };
+                        await _context.EventTypes.AddAsync(newEventType);
+                        eventTypeEntity = newEventType;
+                    }
+
+                    organizer.EventTypes.Add(eventTypeEntity);
                 }
             }
             _context.Entry(organizer).State = EntityState.Modified;
@@ -245,7 +252,12 @@ namespace EventMaster.Controllers
                 });
 
             var allOrganizerEvents = await _context.Events
-                .Where(e => !e.IsDeleted && ((e.OrganizerId == organizerId && e.IsContractSigned) || (organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(e.EventType.Id) && e.OrganizerId == null && !e.IsContractSigned)))
+                .Where(e => !e.IsDeleted && (
+                (e.OrganizerId == organizerId && e.IsContractSigned)
+                    || (organizer.EventTypes != null
+                        && organizer.EventTypes.Select(x => x.Id).Contains(e.EventType.Id)
+                        && e.OrganizerId == null
+                        && !e.IsContractSigned)))
                 .ToListAsync();
 
             var events = new
@@ -552,7 +564,7 @@ namespace EventMaster.Controllers
                 });
 
             var @event = await _context.Events.FindAsync(eventId);
-            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted 
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
                 || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel)
                 return NotFound(new
                 {
@@ -801,6 +813,118 @@ namespace EventMaster.Controllers
                 Message = "Location added successfully",
                 Location = location
             });
+        }
+
+        public class OfferData
+        {
+            public DateTime Date { get; set; }
+            public int LocationId { get; set; }
+            public List<(int EventServiceId, int price)> OfferEventServices { get; set; }
+            public List<string> OfferGifts { get; set; }
+        }
+
+        [HttpPost("events/{eventId}/add-offer")]
+        public async Task<IActionResult> AddOffer(int eventId, [FromBody] OfferData offerData)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers.FindAsync(organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+            var @event = await _context.Events.FindAsync(eventId);
+            if (@event == null || @event.OrganizerId != null || @event.IsDeleted
+                || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            if (offerData.OfferEventServices == null || offerData.OfferEventServices.Count == 0)
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid offer data. Please provide at least one service data."
+                });
+
+            try
+            {
+                var services = await _context.Services.ToListAsync();
+                if (services == null || services.Count == 0)
+                    throw new InvalidDataException("No services found in the database.");
+
+                foreach (var offerGiftName in offerData.OfferGifts)
+                {
+                    var service = await _context.Services.FirstOrDefaultAsync(s => s.Name == offerGiftName);
+                    if (service == null)
+                    {
+                        Service newService = new()
+                        {
+                            Name = offerGiftName
+                        };
+                        await _context.Services.AddAsync(newService);
+                    }
+                }
+                var offer = new Offer
+                {
+                    EventDate = offerData.Date,
+                    Location = await _context.Locations.FindAsync(offerData.LocationId) ?? throw new InvalidDataException("Location not found"),
+                    Organizer = organizer,
+                    Event = @event,
+                    OfferEventServices = offerData.OfferEventServices.Select(s => new OfferEventService
+                    {
+                        EventService = @event.EventServices.FirstOrDefault(es => es.Id == s.EventServiceId) ?? throw new InvalidDataException("Event service not found"),
+                        Price = s.price
+                    }).ToList(),
+                    OfferGifts = offerData.OfferGifts?.Select(g => new OfferGift
+                    {
+                        Service = services.FirstOrDefault(s => s.Name == g) ?? throw new InvalidDataException("Service not found"),
+                    }).ToList() ?? []
+
+                };
+                @event.Offers.Add(offer);
+                _context.Entry(@event).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                _logger.LogInformation("Offer added for organizer: {0}", organizer.User.UserName);
+                return Ok(new
+                {
+                    Type = "Success",
+                    Message = "Offer added successfully",
+                    Offer = offer
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    ex.Message
+                });
+            }
+
+
         }
     }
 }
