@@ -165,7 +165,6 @@ namespace EventMaster.Controllers
         }
 
         [HttpPost("logout")]
-        [Authorize]
         public async Task<IActionResult> Logout()
         {
             var refreshToken = Request.Cookies["jwt"];

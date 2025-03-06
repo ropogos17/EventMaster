@@ -30,7 +30,7 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequiredUniqueChars = 1;
     options.User.AllowedUserNameCharacters =
-        "aábcdeéfghiíjklmnoóöõpqrstuúüûvwxyzAÁBCDEÉFGHIÍJKLMNOÓÖÕPQRSTUÚÜÛVWXYZ0123456789-._@+#&ß'\" ";
+        "aï¿½bcdeï¿½fghiï¿½jklmnoï¿½ï¿½ï¿½pqrstuï¿½ï¿½ï¿½vwxyzAï¿½BCDEï¿½FGHIï¿½JKLMNOï¿½ï¿½ï¿½PQRSTUï¿½ï¿½ï¿½VWXYZ0123456789-._@+#&ï¿½'\" ";
 })
                 .AddEntityFrameworkStores<EventMasterDbContext>()
                 .AddDefaultTokenProviders();
