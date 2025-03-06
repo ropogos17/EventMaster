@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using NuGet.Packaging;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 
 namespace EventMaster.Controllers
 {
@@ -105,6 +106,17 @@ namespace EventMaster.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
+            if (updateClientDto.Email != null && await _userManager.FindByEmailAsync(updateClientDto.Email) != null)
+                return BadRequest("Email is already taken.");
+            if (updateClientDto.UserName != null && await _userManager.FindByNameAsync(updateClientDto.UserName) != null)
+                return BadRequest("Username is already taken.");
+            if (updateClientDto.BirthDate != null && updateClientDto.BirthDate.Value > DateTime.Now && DateTime.Now.Subtract(updateClientDto.BirthDate.Value).TotalDays < 6574)
+                return BadRequest("Invalid birth date. The user must be at least 18 years old.");
+            if (updateClientDto.PhoneNumber != null && !Regex.IsMatch(updateClientDto.PhoneNumber, @"^\+[1-9]\d{6,14}$"))
+                return BadRequest("Invalid phone number format.");
+            if (updateClientDto.PhoneNumber != null && await _userManager.Users.AnyAsync(u => u.PhoneNumber == updateClientDto.PhoneNumber))
+                return BadRequest("Phone number is already taken.");
+
 
             user.UserName = updateClientDto.UserName ?? user.UserName;
             user.Email = updateClientDto.Email ?? user.Email;
