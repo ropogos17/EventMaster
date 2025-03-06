@@ -370,8 +370,12 @@ namespace EventMaster.Controllers
             await _userManager.UpdateAsync(user);
             Response.Cookies.Delete("jwt");
 
-            _logger.LogInformation("Client profile deleted for user: {0}", user.UserName);
-            return Ok("Client profile deleted successfully");
+            _logger.LogInformation("User profile deleted for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "User profile deleted successfully"
+            });
         }
 
         [HttpGet("event-types")]
