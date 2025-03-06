@@ -569,6 +569,37 @@ namespace EventMaster.Controllers
             return Ok("Review added successfully");
         }
 
+        [HttpPut("event/{eventId}/cancel")]
+        public async Task<IActionResult> RequestCancelClientEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized("The account is logged out.");
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound("The user was not found.");
+            
+            var @event = await _context.Events
+                .Include(e => e.Organizer)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
+            if (@event == null)
+                return NotFound("The event was not found.");
+            if (!@event.IsContractSigned || @event.OrganizerId == null)
+                return UnprocessableEntity("The contract is not signed yet. Use the delete api.");
+            if (@event.RequestedCancel)
+                return UnprocessableEntity("The cancel request is already sent.");
+            if (@event.RequestedCancelAt != null && DateTime.Now.Subtract(@event.RequestedCancelAt.Value).TotalDays < 3)
+                return UnprocessableEntity("The cancel request is already sent and not expired yet.");
+
+            @event.RequestedCancel = true;
+            @event.RequestedCancelAt = DateTime.Now;
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Client event cancel request sent for user: {0}", user.UserName);
+            return Ok("Cancel request sent successfully");
+        }
+
+
     }
 
 }

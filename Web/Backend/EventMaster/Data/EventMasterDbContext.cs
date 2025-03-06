@@ -15,9 +15,11 @@ namespace EventMaster.Data
         public DbSet<Billing> Billings { get; set; }
         public DbSet<Event> Events { get; set; }
         public DbSet<EventType> EventTypes { get; set; }
+        public DbSet<EventState> EventStates { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Organizer> Organizers { get; set; }
         public DbSet<Review> Reviews { get; set; }
+        public DbSet<Location> Locations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,11 +39,11 @@ namespace EventMaster.Data
 
             modelBuilder.Entity<UserSession>();
 
-            modelBuilder.Entity<EventType>()
+            modelBuilder.Entity<EventState>()
                 .HasData(
-                    new EventType { Id = 1, Name = "Canceled" },
-                    new EventType { Id = 2, Name = "Pending" },
-                    new EventType { Id = 3, Name = "Organized" }
+                    new EventState { Id = 1, Name = EventStateType.Canceled },
+                    new EventState { Id = 2, Name = EventStateType.Pending },
+                    new EventState { Id = 3, Name = EventStateType.Completed }
                 );
         }
     }

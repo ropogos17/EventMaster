@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
-    [Migration("20250304161058_mssql.local_migration_730")]
-    partial class mssqllocal_migration_730
+    [Migration("20250306100023_mssql.local_migration_554")]
+    partial class mssqllocal_migration_554
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -160,12 +160,18 @@ namespace EventMaster.Migrations
                     b.Property<DateTime>("PayDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("PreferedCapacity")
+                    b.Property<int>("PreferredCapacity")
                         .HasColumnType("int");
 
-                    b.Property<string>("PreferedCity")
+                    b.Property<string>("PreferredCity")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequestedCancel")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("RequestedCancelAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -225,13 +231,29 @@ namespace EventMaster.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Name")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.ToTable("EventState");
+                    b.ToTable("EventStates");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = 2
+                        });
                 });
 
             modelBuilder.Entity("EventMaster.Models.EventType", b =>
@@ -272,7 +294,7 @@ namespace EventMaster.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Location");
+                    b.ToTable("Locations");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Message", b =>
@@ -428,17 +450,20 @@ namespace EventMaster.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("EventId")
                         .HasColumnType("int");
 
                     b.Property<int>("OrganizerId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Value")
+                    b.Property<int>("Rating")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -449,7 +474,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Review");
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Service", b =>
@@ -597,6 +622,36 @@ namespace EventMaster.Migrations
                     b.HasIndex("OrganizerId");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("EventMaster.Models.UserSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RefreshToken")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserSession");
                 });
 
             modelBuilder.Entity("EventTypeOrganizer", b =>
@@ -982,6 +1037,17 @@ namespace EventMaster.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("EventMaster.Models.UserSession", b =>
+                {
+                    b.HasOne("EventMaster.Models.User", "User")
+                        .WithOne("UserSession")
+                        .HasForeignKey("EventMaster.Models.UserSession", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EventTypeOrganizer", b =>
                 {
                     b.HasOne("EventMaster.Models.EventType", null)
@@ -1119,6 +1185,9 @@ namespace EventMaster.Migrations
                     b.Navigation("Reviews");
 
                     b.Navigation("TwoFA")
+                        .IsRequired();
+
+                    b.Navigation("UserSession")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618
