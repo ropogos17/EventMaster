@@ -77,7 +77,7 @@ const MyAccount = () => {
         setAvatar(imageUrl);
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
-          autoHideDuration: 3000,
+          autoHideDuration: 5000,
         });
       } catch (e) {
         if (axios.isAxiosError(e)) {
@@ -103,7 +103,7 @@ const MyAccount = () => {
           }
           enqueueSnackbar(avatarError, {
             variant: "error",
-            autoHideDuration: 3000,
+            autoHideDuration: 5000,
           });
         }
       }
@@ -204,7 +204,7 @@ const MyAccount = () => {
             if (accessToken) dispatch(fetchUserProfile(accessToken));
             enqueueSnackbar("Sikeres mentés!", {
               variant: "success",
-              autoHideDuration: 3000,
+              autoHideDuration: 5000,
             });
           }
         }
@@ -281,7 +281,7 @@ const MyAccount = () => {
         if (accessToken) dispatch(fetchUserProfile(accessToken));
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
-          autoHideDuration: 3000,
+          autoHideDuration: 5000,
         });
       }
     } catch (e) {
@@ -296,7 +296,7 @@ const MyAccount = () => {
         if (e?.status === 400) {
           enqueueSnackbar("Kérem töltse ki az összes mezőt!", {
             variant: "error",
-            autoHideDuration: 3000,
+            autoHideDuration: 5000,
           });
         }
       }
