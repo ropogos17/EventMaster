@@ -34,12 +34,14 @@ const RegistrationPage = () => {
     try {
       setErrors(null);
       const formData = new FormData(e.currentTarget);
-      const { name, email, accountType, password, passwordRepeat, license } =
+      const { name, email, accountType, password, passwordRepeat } =
         Object.fromEntries(formData.entries()) as Record<string, string>;
+
+      const isLicenseChecked = e.currentTarget.license.checked;
 
       // Checking empty fields
       const emptyFields = Array.from(formData.entries())
-        .filter(([_, value]) => !value)
+        .filter(([key, value]) => !value && key !== "license")
         .map(([key]) => key);
 
       if (emptyFields.length > 0) {
@@ -82,7 +84,7 @@ const RegistrationPage = () => {
       }
 
       // Checking license
-      if (!license) {
+      if (!isLicenseChecked) {
         setErrors((prevErrors) => ({
           ...prevErrors,
           license: "Kérem fogadja el az ÁSZF-t!",
