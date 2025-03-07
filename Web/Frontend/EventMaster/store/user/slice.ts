@@ -10,7 +10,8 @@ type Billing = {
   address?: string;
 };
 
-type User = {
+export type User = {
+  address?: string;
   billing?: Billing;
   birthDate?: Date;
   email: string;
@@ -21,7 +22,7 @@ type User = {
   phoneNumber: string;
   userName: string;
   role: string;
-  gender?: string;
+  gender?: number;
 };
 
 type UserState = {

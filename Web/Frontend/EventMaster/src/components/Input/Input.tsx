@@ -15,13 +15,23 @@ type InputProps = {
     border?: string;
   } | null;
   placeholder?: string;
+  defaultValue?: string | number | Date;
   required?: boolean;
   onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
   (
-    { type, id, name, styles, placeholder, required = false, onChange },
+    {
+      type,
+      id,
+      name,
+      defaultValue,
+      styles,
+      placeholder,
+      required = false,
+      onChange,
+    },
     ref,
   ) => {
     const propStyles = styles
@@ -36,6 +46,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         type={type}
         name={name}
         ref={ref}
+        defaultValue={
+          defaultValue instanceof Date
+            ? defaultValue
+                .toLocaleString("sv-SE", { timeZone: "Europe/Budapest" })
+                .split(" ")[0]
+            : defaultValue?.toString()
+        }
         placeholder={placeholder}
         onChange={onChange}
         style={propStyles}

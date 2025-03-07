@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { FormEvent, useEffect, useRef, useState } from "react";
 import styles from "./MyAccount.module.css";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import Title from "../../components/Title/Title.tsx";
@@ -10,7 +10,17 @@ import Input from "../../components/Input/Input.tsx";
 import axios from "axios";
 import Select from "../../components/Select/Select.tsx";
 import { useNavigate } from "react-router-dom";
-import { logout } from "../../../store/user/slice.ts";
+import { fetchUserProfile, logout } from "../../../store/user/slice.ts";
+import { enqueueSnackbar } from "notistack";
+
+type BasicDataValidationType = {
+  name?: string;
+  email?: string;
+  phone?: string;
+  birthDate?: string;
+  gender?: string;
+  address?: string;
+};
 
 const MyAccount = () => {
   const navigate = useNavigate();
@@ -22,6 +32,8 @@ const MyAccount = () => {
   const [avatarUploadError, setAvatarUploadError] = useState<string | null>(
     null,
   );
+  const [basicDataErrors, setBasicDataErrors] =
+    useState<BasicDataValidationType | null>();
 
   useEffect(() => {
     if (user?.hasAvatar) {
@@ -57,6 +69,10 @@ const MyAccount = () => {
         });
         const imageUrl = URL.createObjectURL(res.data);
         setAvatar(imageUrl);
+        enqueueSnackbar("Sikeres mentés!", {
+          variant: "success",
+          autoHideDuration: 3000,
+        });
       } catch (e) {
         if (axios.isAxiosError(e)) {
           switch (e.response?.data?.type) {
@@ -78,6 +94,130 @@ const MyAccount = () => {
               break;
             case "InternalServerError":
               setAvatarUploadError("Egyéb hiba történt!");
+              break;
+          }
+        }
+      }
+    }
+  };
+
+  const saveBasicData = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setBasicDataErrors(null);
+    const formData = new FormData(e.currentTarget);
+    const { name, email, phone, birthDate, gender, address } =
+      Object.fromEntries(formData.entries()) as Record<string, string>;
+
+    const requiredFields =
+      role === "Client"
+        ? [name, email, phone, birthDate, gender]
+        : role === "Organizer"
+          ? [name, email, phone, address]
+          : [name, email, phone];
+
+    // Checking empty fields
+    const emptyFields = requiredFields.filter((field) => !field);
+
+    if (emptyFields.length > 0) {
+      setBasicDataErrors((prevErrors) => ({
+        ...prevErrors,
+        ...Object.fromEntries(
+          emptyFields.map((field) => [field, "Minden mező megadása kötelező!"]),
+        ),
+      }));
+      return;
+    }
+
+    // Checking email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      setBasicDataErrors((prevErrors) => ({
+        ...prevErrors,
+        email: "Kérem rendes email címet adjon meg!",
+      }));
+    }
+
+    const phoneRegex = /^\+[1-9]\d{6,14}$/;
+    if (!phoneRegex.test(phone)) {
+      setBasicDataErrors((prevErrors) => ({
+        ...prevErrors,
+        phone: "Kérem a telefonszámot +36301234567 formátumban adja meg!",
+      }));
+    }
+
+    // Client fields
+
+    if (
+      role === "Client" &&
+      new Date(birthDate) >=
+        new Date(new Date().setFullYear(new Date().getFullYear() - 18))
+    ) {
+      setBasicDataErrors((prevErrors) => ({
+        ...prevErrors,
+        birthDate: "A minimum életkor 18 év!",
+      }));
+    }
+
+    if (role === "Client" && gender !== "male" && gender !== "female") {
+      setBasicDataErrors((prevErrors) => ({
+        ...prevErrors,
+        gender: "Kérem adja meg a nemét!",
+      }));
+    }
+
+    if (!!basicDataErrors === false) {
+      try {
+        if (role === "Client") {
+          const numberGender = gender === "male" ? 0 : 1;
+
+          const res = await axiosInstance.put(
+            "/api/client/profile",
+            {
+              ...(name !== user?.userName ? { UserName: name } : {}),
+              ...(email !== user?.email ? { Email: email } : {}),
+              ...(phone !== user?.phoneNumber ? { PhoneNumber: phone } : {}),
+              ...(birthDate !== user?.birthDate?.toString()
+                ? { BirthDate: new Date(birthDate).toISOString() }
+                : {}),
+              ...(numberGender !== user?.gender
+                ? { Gender: numberGender }
+                : {}),
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+              },
+            },
+          );
+
+          if (res.status === 200) {
+            if (accessToken) dispatch(fetchUserProfile(accessToken));
+            enqueueSnackbar("Sikeres mentés!", {
+              variant: "success",
+              autoHideDuration: 3000,
+            });
+          }
+        }
+      } catch (e) {
+        console.error(e);
+        if (axios.isAxiosError(e)) {
+          if (e?.status === 401 || e?.status === 404) {
+            navigate("/auth/login");
+            dispatch(logout());
+          }
+          switch (e?.response?.data?.type) {
+            case "EmailError":
+              setBasicDataErrors((prevErrors) => ({
+                ...prevErrors,
+                email: "Az alábbi e-mail címmel már vannak regiszrálva!",
+              }));
+              break;
+            case "UsernameError":
+              setBasicDataErrors((prevErrors) => ({
+                ...prevErrors,
+                name: "Az alábbi névvel már vannak regiszrálva!",
+              }));
               break;
           }
         }
@@ -140,7 +280,7 @@ const MyAccount = () => {
         </div>
       </div>
 
-      <form className={styles["form"]}>
+      <form className={styles["form"]} onSubmit={saveBasicData}>
         <div className={styles["form-group"]}>
           <label htmlFor="name" className={styles["form-label"]}>
             Név
@@ -149,14 +289,20 @@ const MyAccount = () => {
             type="text"
             name={"name"}
             id="name"
-            styles={
-              {
-                //border: error ? "3px solid var(--red)" : "none",
-              }
-            }
+            defaultValue={user?.userName}
+            styles={{
+              border: basicDataErrors?.name
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
             required={true}
             onChange={() => {}}
           />
+          {basicDataErrors?.name && (
+            <span className={styles["danger-text"]}>
+              {basicDataErrors?.name}
+            </span>
+          )}
         </div>
 
         <div className={styles["form-group"]}>
@@ -167,34 +313,47 @@ const MyAccount = () => {
             type="email"
             name={"email"}
             id="email"
-            styles={
-              {
-                //border: error ? "3px solid var(--red)" : "none",
-              }
-            }
+            defaultValue={user?.email}
+            styles={{
+              border: basicDataErrors?.email
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
             required={true}
             onChange={() => {}}
           />
+          {basicDataErrors?.email && (
+            <span className={styles["danger-text"]}>
+              {basicDataErrors?.email}
+            </span>
+          )}
         </div>
-        {user?.role === "Client" || true ? (
+        <div className={styles["form-group"]}>
+          <label htmlFor="phone" className={styles["form-label"]}>
+            Telefonszám
+          </label>
+          <Input
+            type="tel"
+            name={"phone"}
+            defaultValue={user?.phoneNumber}
+            placeholder={"+36301234567"}
+            id="phone"
+            styles={{
+              border: basicDataErrors?.phone
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
+            required={true}
+            onChange={() => {}}
+          />
+          {basicDataErrors?.phone && (
+            <span className={styles["danger-text"]}>
+              {basicDataErrors?.phone}
+            </span>
+          )}
+        </div>
+        {user?.role === "Client" ? (
           <>
-            <div className={styles["form-group"]}>
-              <label htmlFor="phone" className={styles["form-label"]}>
-                Telefonszám
-              </label>
-              <Input
-                type="tel"
-                name={"phone"}
-                id="phone"
-                styles={
-                  {
-                    //border: error ? "3px solid var(--red)" : "none",
-                  }
-                }
-                required={true}
-                onChange={() => {}}
-              />
-            </div>
             <div className={styles["form-group"]}>
               <label htmlFor="birthDate" className={styles["form-label"]}>
                 Születési dátum
@@ -203,14 +362,20 @@ const MyAccount = () => {
                 type="date"
                 name={"birthDate"}
                 id="birthDate"
-                styles={
-                  {
-                    //border: error ? "3px solid var(--red)" : "none",
-                  }
-                }
+                defaultValue={user?.birthDate ? new Date(user?.birthDate) : ""}
+                styles={{
+                  border: basicDataErrors?.birthDate
+                    ? "3px solid var(--red)"
+                    : "2px solid var(--dark-blue)",
+                }}
                 required={true}
                 onChange={() => {}}
               />
+              {basicDataErrors?.birthDate && (
+                <span className={styles["danger-text"]}>
+                  {basicDataErrors?.birthDate}
+                </span>
+              )}
             </div>
             <div className={styles["form-group"]}>
               <label htmlFor="gender" className={styles["form-label"]}>
@@ -221,11 +386,28 @@ const MyAccount = () => {
                 name={"gender"}
                 onChange={() => {}}
                 required={true}
+                defaultValue={user?.gender === 0 ? "male" : "female"}
+                styles={{
+                  border: basicDataErrors?.gender
+                    ? "3px solid var(--red)"
+                    : "2px solid var(--dark-blue)",
+                }}
                 options={[
-                  { id: "male", value: "Férfi" },
-                  { id: "female", value: "Nő" },
+                  {
+                    id: "male",
+                    value: "Férfi",
+                  },
+                  {
+                    id: "female",
+                    value: "Nő",
+                  },
                 ]}
               />
+              {basicDataErrors?.birthDate && (
+                <span className={styles["danger-text"]}>
+                  {basicDataErrors?.birthDate}
+                </span>
+              )}
             </div>
           </>
         ) : user?.role === "Organizer" ? (
@@ -238,14 +420,19 @@ const MyAccount = () => {
                 type="text"
                 name={"address"}
                 id="address"
-                styles={
-                  {
-                    //border: error ? "3px solid var(--red)" : "none",
-                  }
-                }
+                styles={{
+                  border: basicDataErrors?.address
+                    ? "3px solid var(--red)"
+                    : "2px solid var(--dark-blue)",
+                }}
                 required={true}
                 onChange={() => {}}
               />
+              {basicDataErrors?.address && (
+                <span className={styles["danger-text"]}>
+                  {basicDataErrors?.address}
+                </span>
+              )}
             </div>
             {/* TODO: event types */}
           </>
@@ -327,7 +514,7 @@ const MyAccount = () => {
             id="fullName"
             styles={
               {
-                //border: error ? "3px solid var(--red)" : "none",
+                //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
               }
             }
             required={true}
@@ -360,7 +547,7 @@ const MyAccount = () => {
               id="zip"
               styles={
                 {
-                  //border: error ? "3px solid var(--red)" : "none",
+                  //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
                 }
               }
               required={true}
@@ -377,7 +564,7 @@ const MyAccount = () => {
               id="city"
               styles={
                 {
-                  //border: error ? "3px solid var(--red)" : "none",
+                  //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
                 }
               }
               required={true}
@@ -395,7 +582,7 @@ const MyAccount = () => {
             id="street"
             styles={
               {
-                //border: error ? "3px solid var(--red)" : "none",
+                //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
               }
             }
             required={true}

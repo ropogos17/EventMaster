@@ -110,8 +110,18 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class UpdateClientDto
+        {
+            public string? UserName { get; set; }
+            public string? Email { get; set; }
+            public string? PhoneNumber { get; set; }
+            public DateTime? BirthDate { get; set; }
+            public int? Gender { get; set; }
+        }
+
+
         [HttpPut("profile")]
-        public async Task<IActionResult> UpdateClientProfile([FromBody] (string? UserName, string? Email, string? PhoneNumber, DateTime? BirthDate, int? Gender) updateClientDto)
+        public async Task<IActionResult> UpdateClientProfile([FromBody] UpdateClientDto updateClientDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
