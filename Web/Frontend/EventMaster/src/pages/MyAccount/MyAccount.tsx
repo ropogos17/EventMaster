@@ -29,9 +29,6 @@ const MyAccount = () => {
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
-  const [avatarUploadError, setAvatarUploadError] = useState<string | null>(
-    null,
-  );
   const [basicDataErrors, setBasicDataErrors] =
     useState<BasicDataValidationType | null>();
 
@@ -53,7 +50,7 @@ const MyAccount = () => {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAvatarUploadError(null);
+
     const file = e.target.files?.[0];
     if (file) {
       const formData = new FormData();
@@ -75,6 +72,7 @@ const MyAccount = () => {
         });
       } catch (e) {
         if (axios.isAxiosError(e)) {
+          let avatarError = ""
           switch (e.response?.data?.type) {
             case "NotFound":
             case "Unauthorized":
@@ -82,20 +80,22 @@ const MyAccount = () => {
               dispatch(logout());
               break;
             case "InvalidFileExtension":
-              setAvatarUploadError(
-                "Kérem csak JPG, JPEG és PNG fájlt tölsön fel!",
-              );
+              avatarError = "Kérem csak JPG, JPEG és PNG fájlt tölsön fel!"
               break;
             case "InvalidFileSize":
-              setAvatarUploadError("A kép mérete max. 2 MB lehet!");
+              avatarError = "A kép mérete max. 2 MB lehet!";
               break;
             case "InvalidImage":
-              setAvatarUploadError("A kép maximális mérete 512x512 lehet!");
+              avatarError = "A kép maximális mérete 512x512 lehet!";
               break;
             case "InternalServerError":
-              setAvatarUploadError("Egyéb hiba történt!");
+              avatarError = "Egyéb hiba történt!"
               break;
           }
+          enqueueSnackbar(avatarError, {
+            variant: "error",
+            autoHideDuration: 3000,
+          })
         }
       }
     }
@@ -249,9 +249,6 @@ const MyAccount = () => {
           <div className={styles["avatar-placeholder"]}>
             <FontAwesomeIcon icon={faUser} />
           </div>
-        )}
-        {avatarUploadError && (
-          <span className={styles["danger-text"]}>{avatarUploadError}</span>
         )}
         <Button
           buttonEvent={() => {
