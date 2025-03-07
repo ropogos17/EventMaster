@@ -22,6 +22,14 @@ type BasicDataValidationType = {
   address?: string;
 };
 
+type BillingDataValidationType = {
+  fullName?: string;
+  country?: string;
+  zip?: string;
+  city?: string;
+  address?: string;
+};
+
 const MyAccount = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
@@ -31,6 +39,8 @@ const MyAccount = () => {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [basicDataErrors, setBasicDataErrors] =
     useState<BasicDataValidationType | null>();
+  const [billingDataErrors, setBillingDataErrors] =
+    useState<BillingDataValidationType | null>(null);
 
   useEffect(() => {
     if (user?.hasAvatar) {
@@ -50,7 +60,6 @@ const MyAccount = () => {
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-
     const file = e.target.files?.[0];
     if (file) {
       const formData = new FormData();
@@ -72,7 +81,7 @@ const MyAccount = () => {
         });
       } catch (e) {
         if (axios.isAxiosError(e)) {
-          let avatarError = ""
+          let avatarError = "";
           switch (e.response?.data?.type) {
             case "NotFound":
             case "Unauthorized":
@@ -80,7 +89,7 @@ const MyAccount = () => {
               dispatch(logout());
               break;
             case "InvalidFileExtension":
-              avatarError = "Kérem csak JPG, JPEG és PNG fájlt tölsön fel!"
+              avatarError = "Kérem csak JPG, JPEG és PNG fájlt tölsön fel!";
               break;
             case "InvalidFileSize":
               avatarError = "A kép mérete max. 2 MB lehet!";
@@ -89,13 +98,13 @@ const MyAccount = () => {
               avatarError = "A kép maximális mérete 512x512 lehet!";
               break;
             case "InternalServerError":
-              avatarError = "Egyéb hiba történt!"
+              avatarError = "Egyéb hiba történt!";
               break;
           }
           enqueueSnackbar(avatarError, {
             variant: "error",
             autoHideDuration: 3000,
-          })
+          });
         }
       }
     }
@@ -205,6 +214,7 @@ const MyAccount = () => {
           if (e?.status === 401 || e?.status === 404) {
             navigate("/auth/login");
             dispatch(logout());
+            return;
           }
           switch (e?.response?.data?.type) {
             case "EmailError":
@@ -220,6 +230,74 @@ const MyAccount = () => {
               }));
               break;
           }
+        }
+      }
+    }
+  };
+
+  const saveBillingData = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const formData = new FormData(e.currentTarget);
+      const { fullName, country, zip, city, address } = Object.fromEntries(
+        formData.entries(),
+      ) as Record<string, string>;
+
+      // Checking empty fields
+      const emptyFields = Array.from(formData.entries())
+        .filter(([_, value]) => !value)
+        .map(([key]) => key);
+
+      if (emptyFields.length > 0) {
+        setBillingDataErrors((prevErrors) => ({
+          ...prevErrors,
+          ...Object.fromEntries(
+            emptyFields.map((field) => [
+              field,
+              "Minden mező megadása kötelező!",
+            ]),
+          ),
+        }));
+        return;
+      }
+
+      const res = await axiosInstance.put(
+        "/api/user/billing",
+        {
+          Name: fullName,
+          Country: country,
+          City: city,
+          Zip: zip,
+          Address: address,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+
+      if (res.status === 200) {
+        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        enqueueSnackbar("Sikeres mentés!", {
+          variant: "success",
+          autoHideDuration: 3000,
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      if (axios.isAxiosError(e)) {
+        if (e?.status === 401 || e?.status === 404) {
+          navigate("/auth/login");
+          dispatch(logout());
+          return;
+        }
+
+        if (e?.status === 400) {
+          enqueueSnackbar("Kérem töltse ki az összes mezőt!", {
+            variant: "error",
+            autoHideDuration: 3000,
+          });
         }
       }
     }
@@ -496,7 +574,7 @@ const MyAccount = () => {
         </div>
       </div>
 
-      <form className={styles["form"]}>
+      <form className={styles["form"]} onSubmit={saveBillingData}>
         <div className={styles["section-title"]}>
           <h2 className={styles["section-title-text"]}>Számlázási cím</h2>
           <div className={styles["line"]}></div>
@@ -509,14 +587,20 @@ const MyAccount = () => {
             type="text"
             name={"fullName"}
             id="fullName"
-            styles={
-              {
-                //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
-              }
-            }
+            styles={{
+              border: billingDataErrors?.fullName
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
+            defaultValue={user?.billing?.name}
             required={true}
             onChange={() => {}}
           />
+          {billingDataErrors?.fullName && (
+            <span className={styles["danger-text"]}>
+              {billingDataErrors?.fullName}
+            </span>
+          )}
         </div>
         <div className={styles["form-group"]}>
           <label htmlFor="country" className={styles["form-label"]}>
@@ -526,12 +610,23 @@ const MyAccount = () => {
             id={"country"}
             name={"country"}
             onChange={() => {}}
+            defaultValue={user?.billing?.country}
+            styles={{
+              border: billingDataErrors?.country
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
             required={true}
             options={[
               { id: "Magyarország", value: "Magyarország" },
               { id: "Németország", value: "Németország" },
             ]}
           />
+          {billingDataErrors?.country && (
+            <span className={styles["danger-text"]}>
+              {billingDataErrors?.country}
+            </span>
+          )}
         </div>
         <div className={styles["form-group-inline"]}>
           <div className={styles["group-inline"]}>
@@ -542,14 +637,20 @@ const MyAccount = () => {
               type="text"
               name={"zip"}
               id="zip"
-              styles={
-                {
-                  //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
-                }
-              }
+              defaultValue={user?.billing?.zip}
+              styles={{
+                border: billingDataErrors?.zip
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
               required={true}
               onChange={() => {}}
             />
+            {billingDataErrors?.zip && (
+              <span className={styles["danger-text"]}>
+                {billingDataErrors?.zip}
+              </span>
+            )}
           </div>
           <div className={styles["group-inline"]}>
             <label htmlFor="city" className={styles["form-label"]}>
@@ -559,32 +660,44 @@ const MyAccount = () => {
               type="text"
               name={"city"}
               id="city"
-              styles={
-                {
-                  //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
-                }
-              }
+              defaultValue={user?.billing?.city}
+              styles={{
+                border: billingDataErrors?.city
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
               required={true}
               onChange={() => {}}
             />
+            {billingDataErrors?.city && (
+              <span className={styles["danger-text"]}>
+                {billingDataErrors?.city}
+              </span>
+            )}
           </div>
         </div>
         <div className={styles["form-group"]}>
-          <label htmlFor="street" className={styles["form-label"]}>
+          <label htmlFor="address" className={styles["form-label"]}>
             Utca, házszám
           </label>
           <Input
             type="text"
-            name={"street"}
-            id="street"
-            styles={
-              {
-                //border: error ? "3px solid var(--red)" : "2px solid var(--dark-blue)",
-              }
-            }
+            name={"address"}
+            id="address"
+            defaultValue={user?.billing?.address}
+            styles={{
+              border: billingDataErrors?.address
+                ? "3px solid var(--red)"
+                : "2px solid var(--dark-blue)",
+            }}
             required={true}
             onChange={() => {}}
           />
+          {billingDataErrors?.address && (
+            <span className={styles["danger-text"]}>
+              {billingDataErrors?.address}
+            </span>
+          )}
         </div>
         <Button
           buttonEvent={() => {}}
