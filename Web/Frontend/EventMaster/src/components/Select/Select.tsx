@@ -14,6 +14,7 @@ type SelectProps = {
   } | null;
   placeholder?: string;
   required?: boolean;
+  defaultValue?: string;
   onChange: (event?: React.ChangeEvent<HTMLSelectElement>) => void;
 };
 
@@ -28,6 +29,7 @@ const Select: React.FC<SelectProps> = ({
   options,
   styles,
   placeholder,
+  defaultValue,
   required = false,
   onChange,
 }) => {
@@ -40,6 +42,7 @@ const Select: React.FC<SelectProps> = ({
       id={id || ""}
       name={name}
       style={propStyles}
+      defaultValue={defaultValue}
       onChange={onChange}
       required={required}
     >
