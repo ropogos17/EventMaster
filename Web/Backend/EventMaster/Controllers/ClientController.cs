@@ -336,7 +336,7 @@ namespace EventMaster.Controllers
         public class NewEventData
         {
             [Required]
-            public int EventTypeId { get; set; }
+            public string EventType { get; set; }
             [Required]
             public string Name { get; set; }
             public string? Description { get; set; }
@@ -368,20 +368,40 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
+            if (newEventData.Date <= DateTime.Now)
+                return BadRequest(new
+                {
+                    Type = "InvalidDate",
+                    Message = "Date must be in the future."
+                });
+
+
             newEventData.Name = newEventData.Name.Trim();
             newEventData.Description = newEventData.Description?.Trim();
             newEventData.PreferedCity = newEventData.PreferedCity.Trim();
 
-            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || newEventData.EventTypeId < 0 || newEventData.Services.Count == 0 || newEventData.Date == null)
+            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || string.IsNullOrEmpty(newEventData.EventType) || newEventData.Services.Count == 0 || newEventData.Date == null)
                 return BadRequest(new
                 {
                     Type = "InvalidData",
                     Message = "Invalid data. Please provide all required fields."
                 });
 
+            var eventTypes = await _context.EventTypes.ToListAsync();
+            var eventType = eventTypes.FirstOrDefault(e => e.Name.ToLower() == newEventData.EventType.ToLower());
+            if (eventType == null)
+            {
+                eventType = new EventType
+                {
+                    Name = newEventData.EventType
+                };
+                _context.EventTypes.Add(eventType);
+                await _context.SaveChangesAsync();
+            }
+
             Event newEvent = new Event
             {
-                EventTypeId = newEventData.EventTypeId,
+                EventTypeId = eventType.Id,
                 Name = newEventData.Name,
                 Description = newEventData.Description,
                 Date = newEventData.Date,
@@ -459,9 +479,6 @@ namespace EventMaster.Controllers
             _context.Events.Add(newEvent);
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client event added for user: {0}", user.UserName);
-            Event? addedEvent = await _context.Events
-                .Include(e => e.EventType)
-                .FirstOrDefaultAsync(e => e.Name == newEventData.Name && e.ClientId == user.Id);
 
             return Ok(new
             {
@@ -469,21 +486,21 @@ namespace EventMaster.Controllers
                 Message = "Client event added successfully",
                 Event = new
                 {
-                    addedEvent.Id,
-                    addedEvent.Name,
-                    addedEvent.Description,
-                    addedEvent.EventType,
-                    addedEvent.Date,
-                    addedEvent.PreferredCity,
-                    addedEvent.PreferredCapacity,
-                    EventServices = addedEvent.EventServices.Select(x => new
+                    newEvent.Id,
+                    newEvent.Name,
+                    newEvent.Description,
+                    newEvent.EventType,
+                    newEvent.Date,
+                    newEvent.PreferredCity,
+                    newEvent.PreferredCapacity,
+                    EventServices = newEvent.EventServices.Select(x => new
                     {
                         x.Id,
                         x.Service.Name,
                         x.IsCoupon,
                         x.IsGift
                     }),
-                    Coupons = addedEvent.EventServices?
+                    Coupons = newEvent.EventServices?
                     .Where(s => s != null && s.Service != null && s.IsCoupon)
                     .Select(s => s.Service.Name)
                     .ToList() ?? []
@@ -793,7 +810,7 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
-            
+
             var @event = await _context.Events
                 .Include(e => e.Organizer)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);

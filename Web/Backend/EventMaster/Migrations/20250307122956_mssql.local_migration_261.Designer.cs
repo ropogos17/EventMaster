@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
-    [Migration("20250306100023_mssql.local_migration_554")]
-    partial class mssqllocal_migration_554
+    [Migration("20250307122956_mssql.local_migration_261")]
+    partial class mssqllocal_migration_261
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
