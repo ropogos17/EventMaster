@@ -38,14 +38,18 @@ const initialState: UserState = {
 export const fetchUserProfile = createAsyncThunk(
   "user/fetchUserProfile",
   async (accessToken: string, { dispatch }) => {
-    const res = await axiosInstance.get("/api/user/profile", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
+    try {
+      const res = await axiosInstance.get("/api/user/profile", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
 
-    dispatch(setUser({ ...res?.data?.user, role: res?.data.role[0] }));
-    return { status: res.status, data: res.data };
+      dispatch(setUser({ ...res?.data?.user, role: res?.data.roles[0] }));
+      return { status: res.status, data: res.data };
+    } catch (e) {
+      console.error(e);
+    }
   },
 );
 

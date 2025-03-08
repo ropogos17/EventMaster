@@ -138,4 +138,21 @@ body{
         margin: 1.5rem 0;
         width: 90%;
     }
+
+    .modal-container{
+
+        margin: 1rem;
+
+        .account-delete-danger{
+            font-size: 1.1rem;
+            text-align: center;
+            color: var(--red);
+            margin-bottom: 1rem;
+        }
+    }
+
+    .modal-buttons{
+        display: flex;
+        justify-content: space-between;
+    }
 }

@@ -366,13 +366,15 @@ namespace EventMaster.Controllers
                     Type = "Success",
                     Message = "Password updated successfully"
                 });
-            }
-            return BadRequest(new
+            } 
+            else
             {
-                Type = "PasswordUpdateFailed",
-                Message = "Password update failed",
-                result.Errors
-            });
+                return BadRequest(new
+                {
+                    Type = "InvalidOldPassword",
+                    Message = "Invalid password"
+                });
+            }
         }
 
         [HttpDelete("profile")]
