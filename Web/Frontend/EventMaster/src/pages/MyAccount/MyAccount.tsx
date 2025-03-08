@@ -425,39 +425,6 @@ const MyAccount = () => {
     }
   };
 
-  const deleteAccount = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    try {
-      const res = await axiosInstance.delete("/api/user/profile", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
-
-      if (res.status === 200) {
-        enqueueSnackbar("Sikeres fióktörlés!", {
-          variant: "success",
-          autoHideDuration: 5000,
-        });
-        dispatch(logout());
-        modalRef?.current?.close();
-        navigate("/auth/login");
-      }
-    } catch (e) {
-      if (axios.isAxiosError(e) && (e?.status === 401 || e?.status === 404)) {
-        enqueueSnackbar("Kérem jelentkezzen be!", {
-          variant: "error",
-          autoHideDuration: 5000,
-        });
-      } else {
-        enqueueSnackbar("Hiba történt a törlés során!", {
-          variant: "error",
-          autoHideDuration: 5000,
-        });
-      }
-    }
-  };
-
   return (
     <div className={styles["container"]}>
       <Modal modalRef={modalRef} type={"bookedEvent"} title={modalTitle || ""}>
@@ -562,42 +529,7 @@ const MyAccount = () => {
             </form>
           </>
         ) : (
-          <>
-            <form
-              onSubmit={deleteAccount}
-              className={styles["modal-container"]}
-            >
-              <h2 className={styles["account-delete-danger"]}>
-                A művelet nem visszavonható!
-              </h2>
-              <div className={styles["modal-buttons"]}>
-                <Button
-                  buttonEvent={() => {
-                    modalRef?.current?.close();
-                  }}
-                  type={"button"}
-                  styles={{
-                    backgroundColor: "var(--blue)",
-                    color: "var(--white)",
-                    padding: "0.5rem",
-                  }}
-                >
-                  Mégsem
-                </Button>
-                <Button
-                  buttonEvent={() => {}}
-                  type={"submit"}
-                  styles={{
-                    backgroundColor: "var(--red)",
-                    color: "var(--white)",
-                    padding: "0.5rem",
-                  }}
-                >
-                  Törlés
-                </Button>
-              </div>
-            </form>
-          </>
+          <></>
         )}
       </Modal>
 
@@ -865,10 +797,7 @@ const MyAccount = () => {
         </div>
         <div className={styles["secure-group"]}>
           <Button
-            buttonEvent={() => {
-              setModalTitle("Tényleg törli fiókját?");
-              modalRef?.current?.showModal();
-            }}
+            buttonEvent={() => {}}
             styles={{
               backgroundColor: "var(--red)",
               color: "var(--white)",
