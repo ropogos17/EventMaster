@@ -51,7 +51,7 @@ namespace EventMaster.Controllers
                 });
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users.Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
                 return NotFound(new
                 {
@@ -222,8 +222,17 @@ namespace EventMaster.Controllers
             return PhysicalFile(filepath, $"image/{extension[1..]}", userId);
         }
 
+        public class UpdateBillingDto
+        {
+            public string? Name { get; set; }
+            public string? Address { get; set; }
+            public string? City { get; set; }
+            public string? Country { get; set; }
+            public string? Zip { get; set; }
+        }
+
         [HttpPut("billing")]
-        public async Task<IActionResult> UpdateClientBilling([FromBody] (string? Name, string? Address, string? City, string? Country, string? Zip) updateBillingDto)
+        public async Task<IActionResult> UpdateClientBilling([FromBody] UpdateBillingDto updateBillingDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -233,7 +242,7 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users.Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -241,30 +250,51 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
-            updateBillingDto.Name = updateBillingDto.Name?.Trim();
-            updateBillingDto.Address = updateBillingDto.Address?.Trim();
+            updateBillingDto.Name = updateBillingDto?.Name?.Trim();
+            updateBillingDto.Address = updateBillingDto?.Address?.Trim();
             updateBillingDto.City = updateBillingDto.City?.Trim();
-            updateBillingDto.Country = updateBillingDto.Country?.Trim();
+            updateBillingDto.Country = updateBillingDto?.Country?.Trim();
             updateBillingDto.Zip = updateBillingDto.Zip?.Trim();
 
-            if ((string.IsNullOrEmpty(updateBillingDto.Address) && user.Billing.Address == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.City) && user.Billing.City == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.Country) && user.Billing.Country == null) ||
-                (string.IsNullOrEmpty(updateBillingDto.Zip) && user.Billing.Zip == null))
+            if ((string.IsNullOrEmpty(updateBillingDto?.Address) && user?.Billing.Address == null) ||
+                (string.IsNullOrEmpty(updateBillingDto?.City) && user?.Billing.City == null) ||
+                (string.IsNullOrEmpty(updateBillingDto?.Country) && user?.Billing.Country == null) ||
+                (string.IsNullOrEmpty(updateBillingDto?.Zip) && user?.Billing.Zip == null))
                 return BadRequest(new
                 {
                     Type = "InvalidBilling",
                     Message = "All fields must contain a valid value."
                 });
 
+            if (user.Billing != null)
+            {
+                user.Billing.Name = updateBillingDto.Name ?? user?.Billing?.Name;
+                user.Billing.Address = updateBillingDto.Address ?? user?.Billing?.Address;
+                user.Billing.City = updateBillingDto.City ?? user?.Billing?.City;
+                user.Billing.Country = updateBillingDto.Country ?? user?.Billing?.Country;
+                user.Billing.Zip = updateBillingDto.Zip ?? user?.Billing?.Zip;
 
-            user.Billing.Name = updateBillingDto.Name ?? user.Billing.Name;
-            user.Billing.Address = updateBillingDto.Address ?? user.Billing.Address;
-            user.Billing.City = updateBillingDto.City ?? user.Billing.City;
-            user.Billing.Country = updateBillingDto.Country ?? user.Billing.Country;
-            user.Billing.Zip = updateBillingDto.Zip ?? user.Billing.Zip;
+                _context.Entry(user.Billing).State = EntityState.Modified;
+            }
+            else
+            {
+                var newBilling = new Billing
+                {
+                    UserId = userId,
+                    Name = updateBillingDto.Name,
+                    Address = updateBillingDto.Address,
+                    City = updateBillingDto.City,
+                    Country = updateBillingDto.Country,
+                    Zip = updateBillingDto.Zip
+                };
 
-            _context.Entry(user.Billing).State = EntityState.Modified;
+                _context.Billings.Add(newBilling);
+                await _context.SaveChangesAsync();
+
+                user.BillingId = newBilling.Id;
+                user.Billing = newBilling;
+            }
+
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
             return Ok(new
