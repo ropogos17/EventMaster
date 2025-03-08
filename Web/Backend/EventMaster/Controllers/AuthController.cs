@@ -138,30 +138,14 @@ namespace EventMaster.Controllers
                 {
                     UserId = user.Id
                 };
-                await _context.Set<TwoFA>().AddAsync(twoFaUser);
-                await _context.SaveChangesAsync();
-                var twoFaId = _context.Set<TwoFA>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
+                user.TwoFA = twoFaUser;
 
                 var billing = new Billing
                 {
                     UserId = user.Id,
                     Name = user.UserName
                 };
-                await _context.Set<Billing>().AddAsync(billing);
-                await _context.SaveChangesAsync();
-                var billingId = _context.Set<Billing>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
-
-                if (twoFaId == null || billingId == null)
-                {
-                    return BadRequest(new
-                    {
-                        Type = "Error",
-                        Message = "An error occurred while creating user"
-                    });
-                }
-
-                user.TwoFAId = twoFaId.Value;
-                user.BillingId = billingId.Value;
+                user.Billing = billing;
 
                 if (registerDto.Role == "Organizer")
                 {
@@ -169,18 +153,7 @@ namespace EventMaster.Controllers
                     {
                         UserId = user.Id
                     };
-                    await _context.Set<Organizer>().AddAsync(organizer);
-                    await _context.SaveChangesAsync();
-                    var organizerId = _context.Set<Organizer>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
-                    if (organizerId == null)
-                    {
-                        return BadRequest(new
-                        {
-                            Type = "Error",
-                            Message = "An error occurred while creating user"
-                        });
-                    }
-                    user.OrganizerId = organizerId.Value;
+                    user.Organizer = organizer;
                 }
 
                 _userManager.AddToRoleAsync(user, registerDto.Role).Wait();

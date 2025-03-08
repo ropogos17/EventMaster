@@ -62,7 +62,6 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
-            _context.Entry(user).Reference(u => u.Organizer).Load();
 
             _logger.LogInformation("User profile requested for user: {0}", user.UserName);
             return Ok(new
