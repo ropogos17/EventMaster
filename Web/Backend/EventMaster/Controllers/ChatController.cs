@@ -270,18 +270,18 @@ namespace EventMaster.Controllers
             {
                 Type = "Success",
                 Message = "Message sent successfully.",
-                //Message = new
-                //{
-                //    message.Id,
-                //    message.MessageText,
-                //    message.CreatedAt,
-                //    message.SeenAt,
-                //    Sender = new
-                //    {
-                //        message.Sender.Id,
-                //        message.Sender.UserName
-                //    }
-                //}
+                MessageData = new
+                {
+                    message.Id,
+                    message.MessageText,
+                    message.CreatedAt,
+                    message.SeenAt,
+                    Sender = new
+                    {
+                        message.Sender.Id,
+                        message.Sender.UserName
+                    }
+                }
             });
         }
     }
