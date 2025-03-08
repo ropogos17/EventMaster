@@ -30,7 +30,7 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequiredUniqueChars = 1;
     options.User.AllowedUserNameCharacters =
-        "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyzAÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789-._@+#&�'\" ";
+        "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyzAÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789-._@+#&ß'\" ";
 })
                 .AddEntityFrameworkStores<EventMasterDbContext>()
                 .AddDefaultTokenProviders();
@@ -95,6 +95,7 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddSingleton<InvoiceGenerator>();
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(

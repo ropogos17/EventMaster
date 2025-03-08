@@ -95,18 +95,18 @@ namespace EventMaster.Controllers
                 {
                     registrated = user.CreatedAt,
                     allSpends = eventsIsNullOrZero ? null :
-                            user.Events.SelectMany(e => e.EventServices).Sum(t => t.Price),
+                            user.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price) - user.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Where(s => s.IsCoupon).Sum(t => t.Price),
                     allEvents = user.Events?.Count ?? 0,
                     eventTypes = eventsIsNullOrZero ? null :
-                            user.Events.Select(e => e.EventType).Distinct(),
+                            user.Events?.Select(e => e.EventType).Distinct(),
                     reviewsCount = user.Reviews?.Count ?? 0,
                     messagesCount = chatsIsNullOrZero ? (int?)null :
                             user.Chats!.SelectMany(c => c.Messages).Count(),
                     chatsCount = user.Chats?.Count ?? 0,
                     favouriteService = eventsIsNullOrZero ? null :
-                            user.Events.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
+                            user.Events?.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
                     mostExpensiveEvent = eventsIsNullOrZero ? null :
-                            user.Events.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
+                            user.Events?.Where(e => e.IsPaid).OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
                 },
 
             };
@@ -254,7 +254,7 @@ namespace EventMaster.Controllers
                             @event.Organizer.Id,
                             @event.Organizer.User.UserName
                         },
-                        AllPrice = @event.EventServices.Sum(s => s.Price),
+                        AllPrice = @event.EventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                         @event.IsPaid
                     },
                     @event.Description,
@@ -598,7 +598,7 @@ namespace EventMaster.Controllers
                         o.Organizer.User.UserName,
                         Avatar = Url.Action("GetOrganzierAvatar", "Client", new { organizerId = o.Organizer.Id }, Request.Scheme)
                     },
-                    AllCost = o.OfferEventServices.Sum(s => s.Price),
+                    AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                     Services = o.OfferEventServices.Select(s => new
                     {
                         s.Id,

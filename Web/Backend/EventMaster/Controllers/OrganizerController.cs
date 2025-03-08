@@ -109,7 +109,7 @@ namespace EventMaster.Controllers
                 {
                     registrated = user.CreatedAt,
                     allSpends = eventsIsNullOrZero ? null :
-                            organizer.Events?.SelectMany(e => e.EventServices).Sum(t => t.Price),
+                            organizer.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price) - organizer.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price),
                     allEvents = organizer.Events?.Count ?? 0,
                     eventTypes = eventsIsNullOrZero ? null :
                             organizer.Events?.Select(e => e.EventType).Distinct(),
@@ -120,9 +120,8 @@ namespace EventMaster.Controllers
                     favouriteService = eventsIsNullOrZero ? null :
                             organizer.Events?.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
                     mostExpensiveEvent = eventsIsNullOrZero ? null :
-                            organizer.Events?.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
+                            organizer.Events?.Where(e => e.IsPaid).OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
                 },
-
             };
 
             _logger.LogInformation("Organizer profile requested for organizer: {0}", user.UserName);
