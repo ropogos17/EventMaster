@@ -26,15 +26,17 @@ namespace EventMaster.Controllers
         // Maximum file size for avatar images
         private const int AVATAR_FILE_SIZE_LIMIT = 2 * 1024 * 1024;
         private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
         private readonly ILogger<UserController> _logger;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly EventMasterDbContext _context;
         private readonly ITokenService _tokenService;
         private readonly RoleManager<IdentityRole> _roleManager;
 
-        public UserController(UserManager<User> userManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment, EventMasterDbContext context, ITokenService tokenService, RoleManager<IdentityRole> roleManager)
+        public UserController(UserManager<User> userManager, SignInManager<User> signInManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment, EventMasterDbContext context, ITokenService tokenService, RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _logger = logger;
             _webHostEnvironment = webHostEnvironment;
             _context = context;
@@ -316,8 +318,14 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class UpdatePasswordDto
+        {
+            public string OldPassword { get; set; }
+            public string NewPassword { get; set; }
+        }
+
         [HttpPut("change-password")]
-        public async Task<IActionResult> UpdateClientPassword([FromBody] (string? OldPassword, string? NewPassword) updatePasswordDto)
+        public async Task<IActionResult> UpdateClientPassword([FromBody] UpdatePasswordDto updatePasswordDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -331,16 +339,27 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
+            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, updatePasswordDto.OldPassword, false);
+
+            if (!loginResult.Succeeded)
+            {
+                return BadRequest(new
+                {
+                    Type = "InvalidOldPassword",
+                    Message = "Invalid password"
+                });
+            }
+
             if (updatePasswordDto.OldPassword == null || updatePasswordDto.NewPassword == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidPassword",
+                    Type = "PasswordNullException",
                     Message = "Old password and new password are required."
                 });
             if (updatePasswordDto.OldPassword == updatePasswordDto.NewPassword)
                 return BadRequest(new
                 {
-                    Type = "InvalidPassword",
+                    Type = "SamePasswords",
                     Message = "Old password and new password cannot be the same."
                 });
             if (updatePasswordDto.NewPassword.Length < 6 && updatePasswordDto.NewPassword.Length > 20)
@@ -364,7 +383,7 @@ namespace EventMaster.Controllers
             }
             return BadRequest(new
             {
-                Type = "InvalidPassword",
+                Type = "PasswordUpdateFailed",
                 Message = "Password update failed",
                 result.Errors
             });

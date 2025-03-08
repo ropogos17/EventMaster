@@ -12,6 +12,7 @@ import Select from "../../components/Select/Select.tsx";
 import { useNavigate } from "react-router-dom";
 import { fetchUserProfile, logout } from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
+import Modal from "../../components/Modal/Modal.tsx";
 
 type BasicDataValidationType = {
   name?: string;
@@ -30,17 +31,27 @@ type BillingDataValidationType = {
   address?: string;
 };
 
+type ChangePasswordValidationType = {
+  oldPassword?: string;
+  newPassword?: string;
+  newPasswordRepeat?: string;
+};
+
 const MyAccount = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user, accessToken } = useAppSelector((state) => state.user);
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
+  const modalRef = useRef<HTMLDialogElement | null>(null);
+  const [modalTitle, setModalTitle] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [basicDataErrors, setBasicDataErrors] =
     useState<BasicDataValidationType | null>();
   const [billingDataErrors, setBillingDataErrors] =
     useState<BillingDataValidationType | null>(null);
+  const [changePasswordErrors, setChangePasswordErrors] =
+    useState<ChangePasswordValidationType | null>(null);
 
   useEffect(() => {
     if (user?.hasAvatar) {
@@ -303,8 +314,225 @@ const MyAccount = () => {
     }
   };
 
+  const changePassword = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setChangePasswordErrors(null);
+    try {
+      const formData = new FormData(e.currentTarget);
+      const { oldPassword, newPassword, newPasswordRepeat } =
+        Object.fromEntries(formData.entries()) as Record<string, string>;
+
+      // Checking empty fields
+      const emptyFields = Array.from(formData.entries())
+        .filter(([_, value]) => !value)
+        .map(([key]) => key);
+
+      if (emptyFields.length > 0) {
+        setChangePasswordErrors((prevErrors) => ({
+          ...prevErrors,
+          ...Object.fromEntries(
+            emptyFields.map((field) => [
+              field,
+              "Minden mező megadása kötelező!",
+            ]),
+          ),
+        }));
+        return;
+      }
+
+      // Password validation
+      const passwordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_])[A-Za-z\d\W_]{6,20}$/;
+      if (!passwordRegex.test(newPassword)) {
+        setChangePasswordErrors((prevErrors) => ({
+          ...prevErrors,
+          newPassword:
+            "A jelszónak 6 és 20 karakter között kell lennie, és tartalmaznia kell legalább egy kisbetűt, egy nagybetűt, egy számot és egy speciális karaktert.",
+        }));
+      } else if (newPasswordRepeat !== newPassword) {
+        console.log(newPasswordRepeat);
+        console.log(newPassword);
+        setChangePasswordErrors((prevErrors) => ({
+          ...prevErrors,
+          newPassword: "Az új jelszók nem egyeznek!",
+          newPasswordRepeat: "Az új jelszók nem egyeznek!",
+        }));
+      }
+
+      if (!!changePasswordErrors === false) {
+        const res = await axiosInstance.put(
+          "/api/user/change-password",
+          {
+            OldPassword: oldPassword,
+            NewPassword: newPassword,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
+          },
+        );
+
+        if (res.status === 200) {
+          enqueueSnackbar("Sikeres jelszóváltoztatás!", {
+            variant: "success",
+            autoHideDuration: 5000,
+          });
+          if (accessToken) dispatch(fetchUserProfile(accessToken));
+          modalRef?.current?.close();
+        }
+      }
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        if (e?.status === 401 || e?.status === 404) {
+          enqueueSnackbar("Kérem jelentkezzen be!", {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
+        }
+
+        switch (e?.response?.data?.type) {
+          case "InvalidOldPassword":
+            setChangePasswordErrors((prevErrors) => ({
+              ...prevErrors,
+              oldPassword: "A megadott jelszó helytelen!",
+            }));
+            break;
+          case "SamePasswords":
+          case "PasswordNullException":
+            setChangePasswordErrors((prevErrors) => ({
+              ...prevErrors,
+              newPassword: "Az új jelszó nem egyezhet meg a régivel!",
+              oldPassword: "Az új jelszó nem egyezhet meg a régivel!",
+            }));
+            break;
+          case "InvalidPasswords":
+            setChangePasswordErrors((prevErrors) => ({
+              ...prevErrors,
+              newPassword:
+                "A jelszavak legalább 6 és 20 karakter között kell legyenek!",
+              newPasswordRepeat:
+                "A jelszavak legalább 6 és 20 karakter között kell legyenek!",
+            }));
+            break;
+          case "PasswordUpdateFailed":
+            enqueueSnackbar("Hiba a jelszó megváltoztatása során!", {
+              variant: "error",
+              autoHideDuration: 5000,
+            });
+        }
+      }
+    }
+  };
+
   return (
     <div className={styles["container"]}>
+      <Modal modalRef={modalRef} type={"bookedEvent"} title={modalTitle || ""}>
+        {modalTitle === "Jelszó megváltoztatása" ? (
+          <>
+            <form className={styles["form"]} onSubmit={changePassword}>
+              <div className={styles["form-group"]}>
+                <label htmlFor="oldPassword" className={styles["form-label"]}>
+                  Régi jelszó
+                </label>
+                <Input
+                  type="password"
+                  name={"oldPassword"}
+                  id="oldPassword"
+                  styles={{
+                    border: changePasswordErrors?.oldPassword
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  required={true}
+                  onChange={() => {}}
+                />
+                {changePasswordErrors?.oldPassword && (
+                  <span className={styles["danger-text"]}>
+                    {changePasswordErrors?.oldPassword}
+                  </span>
+                )}
+              </div>
+              <div className={styles["form-group"]}>
+                <label htmlFor="newPassword" className={styles["form-label"]}>
+                  Új jelszó
+                </label>
+                <Input
+                  type="password"
+                  name={"newPassword"}
+                  id="newPassword"
+                  styles={{
+                    border: changePasswordErrors?.newPassword
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  required={true}
+                  onChange={() => {}}
+                />
+                {changePasswordErrors?.newPassword && (
+                  <span className={styles["danger-text"]}>
+                    {changePasswordErrors?.newPassword}
+                  </span>
+                )}
+              </div>
+              <div className={styles["form-group"]}>
+                <label
+                  htmlFor="newPasswordRepeat"
+                  className={styles["form-label"]}
+                >
+                  Új jelszó ismétlése
+                </label>
+                <Input
+                  type="password"
+                  name={"newPasswordRepeat"}
+                  id="newPasswordRepeat"
+                  styles={{
+                    border: changePasswordErrors?.newPasswordRepeat
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  required={true}
+                  onChange={() => {}}
+                />
+                {changePasswordErrors?.newPasswordRepeat && (
+                  <span className={styles["danger-text"]}>
+                    {changePasswordErrors?.newPasswordRepeat}
+                  </span>
+                )}
+              </div>
+              <div className={styles["modal-buttons"]}>
+                <Button
+                  buttonEvent={() => {
+                    modalRef?.current?.close();
+                  }}
+                  type={"button"}
+                  styles={{
+                    backgroundColor: "var(--red)",
+                    color: "var(--white)",
+                    padding: "0.5rem",
+                  }}
+                >
+                  Mégsem
+                </Button>
+                <Button
+                  buttonEvent={() => {}}
+                  type={"submit"}
+                  styles={{
+                    backgroundColor: "var(--blue)",
+                    color: "var(--white)",
+                    padding: "0.5rem",
+                  }}
+                >
+                  Mentés
+                </Button>
+              </div>
+            </form>
+          </>
+        ) : (
+          <></>
+        )}
+      </Modal>
+
       <Title styles={{ fontSize: "1.8rem" }}>Fiókom</Title>
       <Title styles={{ fontSize: "1rem", fontWeight: "400", margin: "0" }}>
         Üdv, {user?.userName} (
@@ -535,7 +763,10 @@ const MyAccount = () => {
         </div>
         <div className={styles["secure-group"]}>
           <Button
-            buttonEvent={() => {}}
+            buttonEvent={() => {
+              setModalTitle("Jelszó megváltoztatása");
+              modalRef?.current?.showModal();
+            }}
             styles={{
               backgroundColor: "var(--blue)",
               color: "var(--white)",
@@ -544,7 +775,12 @@ const MyAccount = () => {
           >
             Jelszó megváltoztatása
           </Button>
-          <span>Utolsó változtatás: 2024.12.20</span>
+          {user?.lastPasswordChange && (
+            <span>
+              Utolsó változtatás:{" "}
+              {new Date(user?.lastPasswordChange).toLocaleDateString()}
+            </span>
+          )}
         </div>
         <div className={styles["secure-group"]}>
           <Button
