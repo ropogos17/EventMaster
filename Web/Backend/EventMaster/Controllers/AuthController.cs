@@ -97,7 +97,7 @@ namespace EventMaster.Controllers
             registerDto.Email = registerDto.Email.Trim();
             registerDto.Password = registerDto.Password.Trim();
 
-            if (!await _roleManager.RoleExistsAsync(registerDto.Role))
+            if (!await _roleManager.RoleExistsAsync(registerDto.Role) || registerDto.Role == "Admin" || registerDto.Role == "SuperAdmin")
             {
                 return BadRequest(new
                 {
@@ -147,9 +147,18 @@ namespace EventMaster.Controllers
                 };
                 user.Billing = billing;
 
+                if (registerDto.Role == "Organizer")
+                {
+                    var organizer = new Organizer
+                    {
+                        UserId = user.Id
+                    };
+                    user.Organizer = organizer;
+                }
+
                 _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
-                await _userManager.UpdateAsync(user);
                 await _context.SaveChangesAsync();
+                await _userManager.UpdateAsync(user);
 
                 var newUserSession = await _tokenService.CreateUserSessionAsync(user);
                 var token = _tokenService.GenerateAccessToken(user);
@@ -254,12 +263,15 @@ namespace EventMaster.Controllers
     // DTOs (Data Transfer Objects)
     public class LoginDto
     {
+        [Required]
         public string Email { get; set; }
+        [Required]
         public string Password { get; set; }
     }
 
     public class RegisterDto
     {
+        [Required]
         public string Username { get; set; }
         [Required]
         [EmailAddress]
