@@ -1,4 +1,5 @@
-﻿using EventMaster.Data;
+﻿using EventMaster.Controllers;
+using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,8 @@ namespace EventMaster.Classes
         {
             UserManager<User> _userManager = serviceProvider.GetRequiredService<UserManager<User>>();
             ILogger<UserRole> _logger = serviceProvider.GetRequiredService<ILogger<UserRole>>();
+            EventMasterDbContext _context = serviceProvider.GetRequiredService<EventMasterDbContext>();
+            ITokenService _tokenService = serviceProvider.GetRequiredService<ITokenService>();
 
             string adminEmail = "admin@eventmaster.de";
             User? adminUser = await _userManager.FindByEmailAsync(adminEmail);
@@ -70,6 +73,21 @@ namespace EventMaster.Classes
                 // Assign role to admin user
                 await _userManager.AddToRoleAsync(adminUser, "SuperAdmin");
                 _logger.LogInformation("SuperAdmin user created.");
+
+                var userProfile = new TwoFA
+                {
+                    UserId = adminUser.Id
+                };
+                _context.TwoFAs.Add(userProfile);
+
+                var billing = new Billing
+                {
+                    UserId = adminUser.Id,
+                    Name = adminUser.UserName
+                };
+                _context.Billings.Add(billing);
+                await _context.SaveChangesAsync();
+                await _tokenService.CreateUserSessionAsync(adminUser);
             }
         }
 

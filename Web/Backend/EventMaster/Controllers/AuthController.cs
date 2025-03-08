@@ -134,20 +134,21 @@ namespace EventMaster.Controllers
 
             if (result.Succeeded)
             {
-                var userProfile = new TwoFA
+                var twoFaUser = new TwoFA
                 {
                     UserId = user.Id
                 };
-                _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
-                _context.TwoFAs.Add(userProfile);
+                user.TwoFA = twoFaUser;
 
                 var billing = new Billing
                 {
                     UserId = user.Id,
                     Name = user.UserName
                 };
-                _context.Billings.Add(billing);
+                user.Billing = billing;
 
+                _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
+                await _userManager.UpdateAsync(user);
                 await _context.SaveChangesAsync();
 
                 var newUserSession = await _tokenService.CreateUserSessionAsync(user);

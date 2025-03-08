@@ -222,7 +222,7 @@ namespace EventMaster.Controllers
             return PhysicalFile(filepath, $"image/{extension[1..]}", userId);
         }
 
-        public class UpdateBillingDto
+        public class BillingDto
         {
             public string? Name { get; set; }
             public string? Address { get; set; }
@@ -232,7 +232,7 @@ namespace EventMaster.Controllers
         }
 
         [HttpPut("billing")]
-        public async Task<IActionResult> UpdateClientBilling([FromBody] UpdateBillingDto updateBillingDto)
+        public async Task<IActionResult> UpdateClientBilling([FromBody] BillingDto updateBillingDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -250,11 +250,18 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
-            updateBillingDto.Name = updateBillingDto?.Name?.Trim();
-            updateBillingDto.Address = updateBillingDto?.Address?.Trim();
-            updateBillingDto.City = updateBillingDto.City?.Trim();
-            updateBillingDto.Country = updateBillingDto?.Country?.Trim();
-            updateBillingDto.Zip = updateBillingDto.Zip?.Trim();
+            if (updateBillingDto == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidBilling",
+                    Message = "All fields must contain a valid value."
+                });
+
+            updateBillingDto!.Name = updateBillingDto?.Name?.Trim();
+            updateBillingDto!.Address = updateBillingDto?.Address?.Trim();
+            updateBillingDto!.City = updateBillingDto.City?.Trim();
+            updateBillingDto!.Country = updateBillingDto?.Country?.Trim();
+            updateBillingDto!.Zip = updateBillingDto.Zip?.Trim();
 
             if ((string.IsNullOrEmpty(updateBillingDto?.Address) && user?.Billing.Address == null) ||
                 (string.IsNullOrEmpty(updateBillingDto?.City) && user?.Billing.City == null) ||
@@ -266,34 +273,22 @@ namespace EventMaster.Controllers
                     Message = "All fields must contain a valid value."
                 });
 
-            if (user.Billing != null)
+            if (user.Billing == null)
             {
-                user.Billing.Name = updateBillingDto.Name ?? user?.Billing?.Name;
-                user.Billing.Address = updateBillingDto.Address ?? user?.Billing?.Address;
-                user.Billing.City = updateBillingDto.City ?? user?.Billing?.City;
-                user.Billing.Country = updateBillingDto.Country ?? user?.Billing?.Country;
-                user.Billing.Zip = updateBillingDto.Zip ?? user?.Billing?.Zip;
-
-                _context.Entry(user.Billing).State = EntityState.Modified;
-            }
-            else
-            {
-                var newBilling = new Billing
+                user.Billing = new Billing
                 {
-                    UserId = userId,
-                    Name = updateBillingDto.Name,
-                    Address = updateBillingDto.Address,
-                    City = updateBillingDto.City,
-                    Country = updateBillingDto.Country,
-                    Zip = updateBillingDto.Zip
+                    UserId = user.Id,
                 };
-
-                _context.Billings.Add(newBilling);
-                await _context.SaveChangesAsync();
-
-                user.BillingId = newBilling.Id;
-                user.Billing = newBilling;
+                _context.Entry(user.Billing).State = EntityState.Added;
             }
+
+            user!.Billing.Name = updateBillingDto!.Name ?? user?.Billing?.Name ?? user!.UserName!;
+            user!.Billing.Address = updateBillingDto.Address ?? user?.Billing?.Address;
+            user!.Billing.City = updateBillingDto.City ?? user?.Billing?.City;
+            user!.Billing.Country = updateBillingDto.Country ?? user?.Billing?.Country;
+            user!.Billing.Zip = updateBillingDto.Zip ?? user?.Billing?.Zip;
+
+            _context.Entry(user!.Billing).State = EntityState.Modified;
 
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
@@ -400,8 +395,12 @@ namespace EventMaster.Controllers
             await _userManager.UpdateAsync(user);
             Response.Cookies.Delete("jwt");
 
-            _logger.LogInformation("Client profile deleted for user: {0}", user.UserName);
-            return Ok("Client profile deleted successfully");
+            _logger.LogInformation("User profile deleted for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "User profile deleted successfully"
+            });
         }
 
         [HttpGet("event-types")]

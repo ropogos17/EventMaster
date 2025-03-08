@@ -20,6 +20,7 @@ namespace EventMaster.Data
         public DbSet<Organizer> Organizers { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<Location> Locations { get; set; }
+        public DbSet<Chat> Chats { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
