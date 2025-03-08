@@ -81,7 +81,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Chat");
+                    b.ToTable("Chats");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Coupon", b =>

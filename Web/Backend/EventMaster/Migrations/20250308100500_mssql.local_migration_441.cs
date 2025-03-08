@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventMaster.Migrations
 {
     /// <inheritdoc />
-    public partial class mssqllocal_migration_675 : Migration
+    public partial class mssqllocal_migration_441 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -316,7 +316,7 @@ namespace EventMaster.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Chat",
+                name: "Chats",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -327,14 +327,14 @@ namespace EventMaster.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Chat", x => x.Id);
+                    table.PrimaryKey("PK_Chats", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Chat_AspNetUsers_ClientId",
+                        name: "FK_Chats_AspNetUsers_ClientId",
                         column: x => x.ClientId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_Chat_Organizers_OrganizerId",
+                        name: "FK_Chats_Organizers_OrganizerId",
                         column: x => x.OrganizerId,
                         principalTable: "Organizers",
                         principalColumn: "Id");
@@ -436,9 +436,9 @@ namespace EventMaster.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Message_Chat_ChatId",
+                        name: "FK_Message_Chats_ChatId",
                         column: x => x.ChatId,
-                        principalTable: "Chat",
+                        principalTable: "Chats",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -662,13 +662,13 @@ namespace EventMaster.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Chat_ClientId",
-                table: "Chat",
+                name: "IX_Chats_ClientId",
+                table: "Chats",
                 column: "ClientId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Chat_OrganizerId",
-                table: "Chat",
+                name: "IX_Chats_OrganizerId",
+                table: "Chats",
                 column: "OrganizerId");
 
             migrationBuilder.CreateIndex(
@@ -878,7 +878,7 @@ namespace EventMaster.Migrations
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "Chat");
+                name: "Chats");
 
             migrationBuilder.DropTable(
                 name: "EventService");

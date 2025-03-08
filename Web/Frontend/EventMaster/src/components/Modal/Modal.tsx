@@ -19,10 +19,10 @@ const Modal: React.FC<ModalProps> = ({ title, type, modalRef, children }) => {
       style={{
         backgroundColor:
           type === "bookedEvent"
-            ? "var(--light-blue)ECFF"
+            ? "var(--light-blue)"
             : type === "pendingEvent"
-              ? "var(--light-green)D9"
-              : "var(--pale-green)3DC",
+              ? "var(--light-green)"
+              : "var(--pale-green)",
       }}
     >
       <header>
