@@ -45,7 +45,17 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Billing)
+                .Include(u => u.Coupons)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .Include(u => u.Reviews)
+                .Include(u => u.Chats)
+                .ThenInclude(c => c.Messages)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -175,7 +185,13 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -275,7 +291,13 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -310,7 +332,9 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Coupons)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -360,7 +384,12 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Coupons)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -374,7 +403,6 @@ namespace EventMaster.Controllers
                     Type = "InvalidDate",
                     Message = "Date must be in the future."
                 });
-
 
             newEventData.Name = newEventData.Name.Trim();
             newEventData.Description = newEventData.Description?.Trim();
@@ -521,7 +549,15 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .ThenInclude(s => s.EventService)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .ThenInclude(o => o.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -590,7 +626,10 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -671,7 +710,9 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -720,7 +761,9 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Reviews)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -803,7 +846,9 @@ namespace EventMaster.Controllers
                     Type = "Unauthorized",
                     Message = "The account is logged out."
                 });
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -850,8 +895,5 @@ namespace EventMaster.Controllers
                 Message = "Cancel request sent successfully"
             });
         }
-
-
     }
-
 }

@@ -392,13 +392,6 @@ const MyAccount = () => {
               oldPassword: e?.response?.data?.message,
             }));
             break;
-          case "InvalidPasswords":
-            setChangePasswordErrors((prevErrors) => ({
-              ...prevErrors,
-              newPassword: e?.response?.data?.message,
-              newPasswordRepeat: e?.response?.data?.message,
-            }));
-            break;
           case "PasswordUpdateFailed":
             enqueueSnackbar("Hiba a jelszó megváltoztatása során!", {
               variant: "error",
