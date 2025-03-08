@@ -391,8 +391,7 @@ namespace EventMaster.Controllers
         {
             [Required]
             public string Name { get; set; }
-            [Required]
-            public int Value { get; set; }
+            public int? Value { get; set; }
         }
 
         [HttpPost("user/{id}/add-coupon")]
@@ -422,7 +421,7 @@ namespace EventMaster.Controllers
             var coupon = new Coupon
             {
                 Name = couponDto.Name,
-                Value = couponDto.Value,
+                Value = couponDto.Value ?? 0,
                 ClientId = id
             };
             _context.Set<Coupon>().Add(coupon);
