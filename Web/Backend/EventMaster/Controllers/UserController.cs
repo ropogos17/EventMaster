@@ -3,12 +3,16 @@ using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using SixLabors.ImageSharp;
 using System.IO;
 using System.Security.Claims;
+using static iText.Kernel.Pdf.Colorspace.PdfPattern;
+using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace EventMaster.Controllers
 {
@@ -51,21 +55,28 @@ namespace EventMaster.Controllers
                 });
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
-            var user = await _context.Users.Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users.Include(u => u.Billing).Include(u => u.TwoFA).Include(u => u.Organizer).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
+            _context.Entry(user).Reference(u => u.Organizer).Load();
 
             _logger.LogInformation("User profile requested for user: {0}", user.UserName);
             return Ok(new
             {
                 Type = "Success",
                 Message = "User profile data",
-                User = user,
-                Role = _userManager.GetRolesAsync(user).Result
+                user,
+                OrganizerData = user.Organizer == null ? null : new
+                {
+                    user.Organizer.Id,
+                    user.Organizer.Description,
+                    user.Organizer.Location
+                },
+                Roles = _userManager.GetRolesAsync(user).Result
             });
         }
 

@@ -97,7 +97,7 @@ namespace EventMaster.Controllers
             registerDto.Email = registerDto.Email.Trim();
             registerDto.Password = registerDto.Password.Trim();
 
-            if (!await _roleManager.RoleExistsAsync(registerDto.Role))
+            if (!await _roleManager.RoleExistsAsync(registerDto.Role) || registerDto.Role == "Admin" || registerDto.Role == "SuperAdmin")
             {
                 return BadRequest(new
                 {
@@ -138,18 +138,54 @@ namespace EventMaster.Controllers
                 {
                     UserId = user.Id
                 };
-                user.TwoFA = twoFaUser;
+                await _context.Set<TwoFA>().AddAsync(twoFaUser);
+                await _context.SaveChangesAsync();
+                var twoFaId = _context.Set<TwoFA>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
 
                 var billing = new Billing
                 {
                     UserId = user.Id,
                     Name = user.UserName
                 };
-                user.Billing = billing;
+                await _context.Set<Billing>().AddAsync(billing);
+                await _context.SaveChangesAsync();
+                var billingId = _context.Set<Billing>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
+
+                if (twoFaId == null || billingId == null)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "Error",
+                        Message = "An error occurred while creating user"
+                    });
+                }
+
+                user.TwoFAId = twoFaId.Value;
+                user.BillingId = billingId.Value;
+
+                if (registerDto.Role == "Organizer")
+                {
+                    var organizer = new Organizer
+                    {
+                        UserId = user.Id
+                    };
+                    await _context.Set<Organizer>().AddAsync(organizer);
+                    await _context.SaveChangesAsync();
+                    var organizerId = _context.Set<Organizer>().FirstOrDefaultAsync(x => x.UserId == user.Id).Result?.Id;
+                    if (organizerId == null)
+                    {
+                        return BadRequest(new
+                        {
+                            Type = "Error",
+                            Message = "An error occurred while creating user"
+                        });
+                    }
+                    user.OrganizerId = organizerId.Value;
+                }
 
                 _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
-                await _userManager.UpdateAsync(user);
                 await _context.SaveChangesAsync();
+                await _userManager.UpdateAsync(user);
 
                 var newUserSession = await _tokenService.CreateUserSessionAsync(user);
                 var token = _tokenService.GenerateAccessToken(user);
@@ -254,12 +290,15 @@ namespace EventMaster.Controllers
     // DTOs (Data Transfer Objects)
     public class LoginDto
     {
+        [Required]
         public string Email { get; set; }
+        [Required]
         public string Password { get; set; }
     }
 
     public class RegisterDto
     {
+        [Required]
         public string Username { get; set; }
         [Required]
         [EmailAddress]

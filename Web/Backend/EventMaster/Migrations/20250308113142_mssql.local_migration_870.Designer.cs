@@ -12,13 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
-<<<<<<<< HEAD:Web/Backend/EventMaster/Migrations/20250307122956_mssql.local_migration_261.Designer.cs
-    [Migration("20250307122956_mssql.local_migration_261")]
-    partial class mssqllocal_migration_261
-========
-    [Migration("20250307205901_mssql.local_migration_675")]
-    partial class mssqllocal_migration_675
->>>>>>>> origin/EM-9-My-Account-Page:Web/Backend/EventMaster/Migrations/20250307205901_mssql.local_migration_675.Designer.cs
+    [Migration("20250308113142_mssql.local_migration_870")]
+    partial class mssqllocal_migration_870
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -89,7 +84,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Chat");
+                    b.ToTable("Chats");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Coupon", b =>
