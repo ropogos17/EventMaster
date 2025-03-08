@@ -53,8 +53,6 @@ const MyAccount = () => {
   const [changePasswordErrors, setChangePasswordErrors] =
     useState<ChangePasswordValidationType | null>(null);
 
-  console.log(accessToken);
-
   useEffect(() => {
     if (user?.hasAvatar) {
       fetchAvatar();

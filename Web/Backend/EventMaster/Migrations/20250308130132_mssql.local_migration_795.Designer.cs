@@ -12,8 +12,13 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
+<<<<<<<< HEAD:Web/Backend/EventMaster/Migrations/20250308130132_mssql.local_migration_795.Designer.cs
     [Migration("20250308130132_mssql.local_migration_795")]
     partial class mssqllocal_migration_795
+========
+    partial class mssqllocal_migration_870
+
+>>>>>>>> EM-7-Backend-Controllers:Web/Backend/EventMaster/Migrations/20250308113142_mssql.local_migration_870.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

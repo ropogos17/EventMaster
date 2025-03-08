@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using SixLabors.ImageSharp;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Security.Claims;
 using static iText.Kernel.Pdf.Colorspace.PdfPattern;
@@ -320,7 +321,11 @@ namespace EventMaster.Controllers
 
         public class UpdatePasswordDto
         {
+            [Required]
             public string OldPassword { get; set; }
+            [Required]
+            [MinLength(6)]
+            [StringLength(20, MinimumLength = 6)]
             public string NewPassword { get; set; }
         }
 
@@ -337,25 +342,17 @@ namespace EventMaster.Controllers
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
-
-            if (updatePasswordDto.OldPassword == null || updatePasswordDto.NewPassword == null)
-                return BadRequest(new
+                return NotFound(new
                 {
                     Type = "PasswordNullException",
                     Message = "Old password and new password are required."
                 });
+
             if (updatePasswordDto.OldPassword == updatePasswordDto.NewPassword)
                 return BadRequest(new
                 {
                     Type = "SamePasswords",
                     Message = "Old password and new password cannot be the same."
-                });
-            if (updatePasswordDto.NewPassword.Length < 6 && updatePasswordDto.NewPassword.Length > 20)
-                return BadRequest(new
-                {
-                    Type = "InvalidPassword",
-                    Message = "Password must be between 6 and 20 characters."
                 });
 
             var result = await _userManager.ChangePasswordAsync(user, updatePasswordDto.OldPassword, updatePasswordDto.NewPassword);
@@ -385,14 +382,21 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users.Include(u => u.Organizer).Include(u => u.Events).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
-            var userRoles = await _userManager.GetRolesAsync(user);
-            if (userRoles.Contains("Organizer") && user.Organizer != null && user.Organizer.Events != null)
+            if (user.Organizer != null && user.Organizer.Events != null)
             {
                 foreach (var @event in user.Organizer.Events)
                 {
@@ -428,7 +432,11 @@ namespace EventMaster.Controllers
         {
             var eventTypes = await _context.EventTypes.ToListAsync();
             if (eventTypes == null || eventTypes.Count == 0)
-                return NotFound("No event types found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "No event types found."
+                });
             return Ok(new
             {
                 Type = "Success",
@@ -442,7 +450,11 @@ namespace EventMaster.Controllers
         {
             var locations = await _context.Locations.ToListAsync();
             if (locations == null || locations.Count == 0)
-                return NotFound("No locations found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "No locations found."
+                });
             return Ok(new
             {
                 Type = "Success",
