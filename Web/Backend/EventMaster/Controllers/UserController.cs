@@ -355,6 +355,20 @@ namespace EventMaster.Controllers
                     Message = "Old password and new password cannot be the same."
                 });
 
+            if (!await _userManager.CheckPasswordAsync(user, updatePasswordDto.OldPassword))
+                return BadRequest(new
+                {
+                    Type = "InvalidOldPassword",
+                    Message = "Invalid old password"
+                });
+
+            if (updatePasswordDto.NewPassword.Length < 6 || updatePasswordDto.NewPassword.Length > 20)
+                return BadRequest(new
+                {
+                    Type = "InvalidPasswords",
+                    Message = "Password must be between 6 and 20 characters long."
+                });
+
             var result = await _userManager.ChangePasswordAsync(user, updatePasswordDto.OldPassword, updatePasswordDto.NewPassword);
             if (result.Succeeded)
             {
@@ -371,8 +385,8 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "InvalidOldPassword",
-                    Message = "Invalid password"
+                    Type = "PasswordUpdateFailed",
+                    Message = "Password update failed"
                 });
             }
         }
@@ -398,6 +412,15 @@ namespace EventMaster.Controllers
 
             if (user.Organizer != null && user.Organizer.Events != null)
             {
+                if (user.Organizer.Events.Any(e => !e.IsDeleted && e.Date > DateTime.Now && e.IsContractSigned))
+                {
+                    return BadRequest(new
+                    {
+                        Type = "ActiveEvents",
+                        Message = "You have active events. Please cancel them before deleting your profile."
+                    });
+                }
+
                 foreach (var @event in user.Organizer.Events)
                 {
                     @event.IsDeleted = true;
@@ -407,6 +430,14 @@ namespace EventMaster.Controllers
 
             if (user.Events != null)
             {
+                if (user.Events.Any(e => !e.IsDeleted && e.Date > DateTime.Now && e.IsContractSigned))
+                {
+                    return BadRequest(new
+                    {
+                        Type = "ActiveEvents",
+                        Message = "You have active events. Please cancel them before deleting your profile."
+                    });
+                }
                 foreach (var @event in user.Events)
                 {
                     @event.IsDeleted = true;
