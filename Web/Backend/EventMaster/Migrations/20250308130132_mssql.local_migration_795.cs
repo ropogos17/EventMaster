@@ -8,11 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventMaster.Migrations
 {
     /// <inheritdoc />
-<<<<<<<< HEAD:Web/Backend/EventMaster/Migrations/20250308100500_mssql.local_migration_441.cs
-    public partial class mssqllocal_migration_441 : Migration
-========
-    public partial class mssqllocal_migration_870 : Migration
->>>>>>>> EM-7-Backend-Controllers:Web/Backend/EventMaster/Migrations/20250308113142_mssql.local_migration_870.cs
+    public partial class mssqllocal_migration_795 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

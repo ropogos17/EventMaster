@@ -339,17 +339,6 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
 
-            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, updatePasswordDto.OldPassword, false);
-
-            if (!loginResult.Succeeded)
-            {
-                return BadRequest(new
-                {
-                    Type = "InvalidOldPassword",
-                    Message = "Invalid password"
-                });
-            }
-
             if (updatePasswordDto.OldPassword == null || updatePasswordDto.NewPassword == null)
                 return BadRequest(new
                 {
@@ -380,13 +369,15 @@ namespace EventMaster.Controllers
                     Type = "Success",
                     Message = "Password updated successfully"
                 });
-            }
-            return BadRequest(new
+            } 
+            else
             {
-                Type = "PasswordUpdateFailed",
-                Message = "Password update failed",
-                result.Errors
-            });
+                return BadRequest(new
+                {
+                    Type = "InvalidOldPassword",
+                    Message = "Invalid password"
+                });
+            }
         }
 
         [HttpDelete("profile")]

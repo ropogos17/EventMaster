@@ -29,7 +29,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
           fetchUserProfile(res?.data?.accessToken),
         ).unwrap();
         if (
-          userRes.status === 200 &&
+          userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")
         ) {
           navigate("/");
