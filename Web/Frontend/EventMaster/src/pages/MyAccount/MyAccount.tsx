@@ -444,7 +444,7 @@ const MyAccount = () => {
         navigate("/auth/login");
       }
     } catch (e) {
-      if ((axios.isAxiosError(e) && e?.status === 401) || e?.status === 404) {
+      if (axios.isAxiosError(e) && (e?.status === 401 || e?.status === 404)) {
         enqueueSnackbar("Kérem jelentkezzen be!", {
           variant: "error",
           autoHideDuration: 5000,
