@@ -77,45 +77,31 @@ const MyAccount = () => {
       formData.append("avatar", file);
 
       try {
-        const res = await axiosInstance.put("/api/user/avatar", formData, {
+        await axiosInstance.put("/api/user/avatar", formData, {
           headers: {
             "Content-Type": "multipart/form-data",
             Authorization: `Bearer ${accessToken}`,
           },
-          responseType: "blob",
         });
-        const imageUrl = URL.createObjectURL(res.data);
-        setAvatar(imageUrl);
+        if (accessToken) dispatch(fetchUserProfile(accessToken));
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
           autoHideDuration: 5000,
         });
       } catch (e) {
         if (axios.isAxiosError(e)) {
-          let avatarError = "";
           switch (e.response?.data?.type) {
             case "NotFound":
             case "Unauthorized":
               navigate("/auth/login");
               dispatch(logout());
               break;
-            case "InvalidFileExtension":
-              avatarError = "Kérem csak JPG, JPEG és PNG fájlt tölsön fel!";
-              break;
-            case "InvalidFileSize":
-              avatarError = "A kép mérete max. 2 MB lehet!";
-              break;
-            case "InvalidImage":
-              avatarError = "A kép maximális mérete 512x512 lehet!";
-              break;
-            case "InternalServerError":
-              avatarError = "Egyéb hiba történt!";
-              break;
+            default:
+              enqueueSnackbar(e.response?.data?.message, {
+                variant: "error",
+                autoHideDuration: 5000,
+              });
           }
-          enqueueSnackbar(avatarError, {
-            variant: "error",
-            autoHideDuration: 5000,
-          });
         }
       }
     }
@@ -231,13 +217,13 @@ const MyAccount = () => {
             case "EmailError":
               setBasicDataErrors((prevErrors) => ({
                 ...prevErrors,
-                email: "Az alábbi e-mail címmel már vannak regiszrálva!",
+                email: e?.response?.data?.message,
               }));
               break;
             case "UsernameError":
               setBasicDataErrors((prevErrors) => ({
                 ...prevErrors,
-                name: "Az alábbi névvel már vannak regiszrálva!",
+                name: e?.response?.data?.message,
               }));
               break;
           }
@@ -395,24 +381,22 @@ const MyAccount = () => {
           case "InvalidOldPassword":
             setChangePasswordErrors((prevErrors) => ({
               ...prevErrors,
-              oldPassword: "A megadott jelszó helytelen!",
+              oldPassword: e?.response?.data?.message,
             }));
             break;
           case "SamePasswords":
           case "PasswordNullException":
             setChangePasswordErrors((prevErrors) => ({
               ...prevErrors,
-              newPassword: "Az új jelszó nem egyezhet meg a régivel!",
-              oldPassword: "Az új jelszó nem egyezhet meg a régivel!",
+              newPassword: e?.response?.data?.message,
+              oldPassword: e?.response?.data?.message,
             }));
             break;
           case "InvalidPasswords":
             setChangePasswordErrors((prevErrors) => ({
               ...prevErrors,
-              newPassword:
-                "A jelszavak legalább 6 és 20 karakter között kell legyenek!",
-              newPasswordRepeat:
-                "A jelszavak legalább 6 és 20 karakter között kell legyenek!",
+              newPassword: e?.response?.data?.message,
+              newPasswordRepeat: e?.response?.data?.message,
             }));
             break;
           case "PasswordUpdateFailed":
@@ -563,7 +547,7 @@ const MyAccount = () => {
           </>
         ) : (
           <>
-              <form
+            <form
               onSubmit={deleteAccount}
               className={styles["modal-container"]}
             >
