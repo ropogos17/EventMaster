@@ -127,11 +127,21 @@ body{
         width: 90%;
         margin-top: 1.5rem;
 
-        span{
+        span.no-coupon{
             display: inline-block;
             color: var(--grey);
             margin-top: 0.3rem;
             font-weight: 700;
+        }
+
+        .coupon-list{
+            .coupon-item{
+                margin: 0.5rem 0;
+
+                span.name{
+                    font-weight: bold;
+                }
+            }
         }
     }
     .other-informations{

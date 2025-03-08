@@ -40,7 +40,9 @@ type ChangePasswordValidationType = {
 const MyAccount = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user, detailedUserData, accessToken } = useAppSelector(
+    (state) => state.user,
+  );
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDialogElement | null>(null);
@@ -997,13 +999,32 @@ const MyAccount = () => {
         </Button>
       </form>
 
-      <div className={styles["discounts"]}>
-        <div className={styles["section-title"]}>
-          <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
-          <div className={styles["line"]}></div>
+      {user?.role === "Client" && (
+        <div className={styles["discounts"]}>
+          <div className={styles["section-title"]}>
+            <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
+            <div className={styles["line"]}></div>
+          </div>
+          {!detailedUserData?.coupons ? (
+            <span className={styles["no-coupon"]}>
+              Jelenleg még nincs kedvezményed!
+            </span>
+          ) : (
+            <div className={styles["coupon-list"]}>
+              {detailedUserData?.coupons?.map((coupon) => (
+                <div className={styles["coupon-item"]}>
+                  <span className={styles["name"]}>{coupon.name}</span> -
+                  {coupon.value ? (
+                    <span className={styles["value"]}> {coupon.value} Ft</span>
+                  ) : (
+                    <span className={styles["value"]}> kupon</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-        <span>Jelenleg még nincs kedvezményed!</span>
-      </div>
+      )}
 
       <div className={styles["other-informations"]}>
         <div className={styles["section-title"]}>

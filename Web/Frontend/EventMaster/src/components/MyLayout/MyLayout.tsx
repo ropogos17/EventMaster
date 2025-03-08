@@ -3,7 +3,11 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch } from "../../../store/hooks.ts";
-import { fetchUserProfile, login } from "../../../store/user/slice.ts";
+import {
+  fetchDetailedUserData,
+  fetchUserProfile,
+  login,
+} from "../../../store/user/slice.ts";
 import Header from "../Header/Header.tsx";
 
 type MyLayoutProps = {
@@ -28,6 +32,12 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         const userRes = await dispatch(
           fetchUserProfile(res?.data?.accessToken),
         ).unwrap();
+        dispatch(
+          fetchDetailedUserData({
+            accessToken: res?.data?.accessToken,
+            role: userRes?.data?.roles[0],
+          }),
+        );
         if (
           userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")
