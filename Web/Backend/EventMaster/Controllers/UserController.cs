@@ -222,7 +222,7 @@ namespace EventMaster.Controllers
             return PhysicalFile(filepath, $"image/{extension[1..]}", userId);
         }
 
-        public class UpdateBillingDto
+        public class BillingDto
         {
             public string? Name { get; set; }
             public string? Address { get; set; }
@@ -232,7 +232,7 @@ namespace EventMaster.Controllers
         }
 
         [HttpPut("billing")]
-        public async Task<IActionResult> UpdateClientBilling([FromBody] UpdateBillingDto updateBillingDto)
+        public async Task<IActionResult> UpdateClientBilling([FromBody] BillingDto updateBillingDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)

@@ -261,27 +261,27 @@ namespace EventMaster.Controllers
             var message = new Message
             {
                 MessageText = sendMessageDto.MessageText,
-                Sender = sendMessageDto.Sender
+                SenderId = user.Id
             };
-            await _context.Messages.AddAsync(message);
+            //await _context.Messages.AddAsync(message);
             chat.Messages.Add(message);
             await _context.SaveChangesAsync();
             return Ok(new
             {
                 Type = "Success",
                 Message = "Message sent successfully.",
-                Message = new
-                {
-                    message.Id,
-                    message.MessageText,
-                    message.CreatedAt,
-                    message.SeenAt,
-                    Sender = new
-                    {
-                        message.Sender.Id,
-                        message.Sender.UserName
-                    }
-                }
+                //Message = new
+                //{
+                //    message.Id,
+                //    message.MessageText,
+                //    message.CreatedAt,
+                //    message.SeenAt,
+                //    Sender = new
+                //    {
+                //        message.Sender.Id,
+                //        message.Sender.UserName
+                //    }
+                //}
             });
         }
     }
