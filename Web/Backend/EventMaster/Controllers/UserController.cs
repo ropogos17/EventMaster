@@ -51,7 +51,7 @@ namespace EventMaster.Controllers
                 });
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users.Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null)
                 return NotFound(new
                 {
@@ -242,7 +242,7 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users.Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -266,14 +266,35 @@ namespace EventMaster.Controllers
                     Message = "All fields must contain a valid value."
                 });
 
+            if (user.Billing != null)
+            {
+                user.Billing.Name = updateBillingDto.Name ?? user?.Billing?.Name;
+                user.Billing.Address = updateBillingDto.Address ?? user?.Billing?.Address;
+                user.Billing.City = updateBillingDto.City ?? user?.Billing?.City;
+                user.Billing.Country = updateBillingDto.Country ?? user?.Billing?.Country;
+                user.Billing.Zip = updateBillingDto.Zip ?? user?.Billing?.Zip;
 
-            user.Billing.Name = updateBillingDto.Name ?? user?.Billing?.Name;
-            user.Billing.Address = updateBillingDto.Address ?? user?.Billing?.Address;
-            user.Billing.City = updateBillingDto.City ?? user?.Billing?.City;
-            user.Billing.Country = updateBillingDto.Country ?? user?.Billing?.Country;
-            user.Billing.Zip = updateBillingDto.Zip ?? user?.Billing?.Zip;
+                _context.Entry(user.Billing).State = EntityState.Modified;
+            }
+            else
+            {
+                var newBilling = new Billing
+                {
+                    UserId = userId,
+                    Name = updateBillingDto.Name,
+                    Address = updateBillingDto.Address,
+                    City = updateBillingDto.City,
+                    Country = updateBillingDto.Country,
+                    Zip = updateBillingDto.Zip
+                };
 
-            _context.Entry(user?.Billing).State = EntityState.Modified;
+                _context.Billings.Add(newBilling);
+                await _context.SaveChangesAsync();
+
+                user.BillingId = newBilling.Id;
+                user.Billing = newBilling;
+            }
+
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
             return Ok(new
