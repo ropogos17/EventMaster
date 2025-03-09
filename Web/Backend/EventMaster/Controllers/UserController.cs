@@ -152,7 +152,7 @@ namespace EventMaster.Controllers
             string? filePath;
             try
             {
-                var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+                var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
                 if (!Directory.Exists(uploadsFolder))
                     Directory.CreateDirectory(uploadsFolder);
 
@@ -217,7 +217,7 @@ namespace EventMaster.Controllers
                     Message = "The user has no avatar."
                 });
 
-            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
             var extension = AVATAR_EXTENSIONS.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, userId + ext)));
             if (extension == null)
             {
@@ -523,11 +523,15 @@ namespace EventMaster.Controllers
             //        Type = "Unauthorized",
             //        Message = "You are not authorized to generate a PDF for this event."
             //    });
-            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "PDFs");
+            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
             var pdfFileName = "Event-" + eventId + ".pdf";
 
             // Generate PDF
-            var pdf = InvoiceGenerator.GenerateInvoice();
+            var invoiceGenerator = new InvoiceGenerator();
+            var pdf = invoiceGenerator.GenerateInvoice(new()
+            {
+                ClientId = userId
+            });
             if (pdf == null)
                 return StatusCode(500, new
                 {

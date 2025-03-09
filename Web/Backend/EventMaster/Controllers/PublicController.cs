@@ -91,7 +91,7 @@ namespace EventMaster.Controllers
             if (organizer == null || organizer.IsDeleted)
                 return NotFound("The organizer was not found.");
 
-            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
 
             var extension = new string[] { ".jpg", ".jpeg", ".png" }.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, organizer.Id + ext)));
 
