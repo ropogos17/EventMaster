@@ -6,6 +6,7 @@ using iText.Kernel.Colors;
 using iText.Kernel.Font;
 using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
+using iText.Kernel.Pdf.Canvas.Draw;
 using iText.Layout;
 using iText.Layout.Borders;
 using iText.Layout.Element;
@@ -17,55 +18,65 @@ namespace EventMaster.Classes
     {
         public byte[] GenerateInvoice(Event @event)
         {
-            using (MemoryStream ms = new MemoryStream())
+            using (MemoryStream ms = new())
             {
                 // Initialize PDF document
-                PdfWriter writer = new PdfWriter(ms);
-                PdfDocument pdf = new PdfDocument(writer);
+                PdfWriter writer = new(ms);
+                PdfDocument pdf = new(writer);
                 pdf.SetDefaultPageSize(PageSize.A4);
                 pdf.GetDocumentInfo().SetAuthor("EventMaster GmbH.");
                 pdf.GetDocumentInfo().SetTitle("E-SZÁMLA");
                 pdf.GetDocumentInfo().SetCreator("EventMaster GmbH.");
                 pdf.GetDocumentInfo().SetProducer("EventMaster GmbH.");
-                Document document = new Document(pdf, PageSize.A4);
-                document.SetMargins(50, 50, 50, 50);
+                PageSize customSize = new(794, 1123);
+                Document document = new(pdf, customSize);
+                //document.SetProperty(Property.HEIGHT, PageSize.A4.GetHeight());
+                document.SetMargins(79.4f, 79.4f, 79.4f, 79.4f);
 
                 // Fonts
-                PdfFont boldFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA_BOLD, PdfEncodings.UTF8);
-                PdfFont regularFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA, PdfEncodings.UTF8);
-                PdfFont mediumFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA, PdfEncodings.UTF8);
-                PdfFont lightFont = PdfFontFactory.CreateFont(StandardFonts.HELVETICA, PdfEncodings.UTF8);
+                // Font size's exchange rate: 1pt => here: 1.5pt
+                PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.UTF8);
+                PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.UTF8);
+                PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.UTF8);
+                PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.UTF8);
+                PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.UTF8);
 
                 // Logo
                 string logoPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Images", "only_logo.png");
                 ImageData imageData = ImageDataFactory.Create(logoPath);
-                Image logo = new Image(imageData);
+                Image logo = new(imageData);
                 logo.SetWidth(242.8f);
                 logo.SetHeight(242.8f);
-                logo.SetRelativePosition(25.2f, 19.5f, 0, 0);
+                logo.SetFixedPosition(25.2f, customSize.GetHeight() - 242.8f - 19.5f);
                 document.Add(logo);
+
+                // Company title
+                Text companyTitleName = new Text("EventMaster\n")
+                    .SetFont(quickSandBold)
+                    .SetFontSize(38)
+                    .SetTextAlignment(TextAlignment.RIGHT)
+                    .SetFontColor(new DeviceRgb(38, 85, 118));
+
+                Text companySecondaryTitle = new Text("GmbH.")
+                    .SetFont(quickSand)
+                    .SetFontSize(15.25f)
+                    .SetTextAlignment(TextAlignment.RIGHT);
+
+                Paragraph companyTitle = new Paragraph()
+                    .SetTextAlignment(TextAlignment.RIGHT)
+                    .SetCharacterSpacing(2f)
+                    .SetSpacingRatio(1)
+                    .SetMultipliedLeading(0.9f)
+                    .SetPadding(0)
+                    .SetMargin(0);
+                companyTitle.Add(companyTitleName);
+                companyTitle.Add(companySecondaryTitle);
+
+                document.Add(companyTitle);
 
                 document.Close();
                 return ms.ToArray();
             }
         }
-    }
-
-    public class InvoiceModel
-    {
-        public string InvoiceNumber { get; set; } = "E-DVSC-2025-2958";
-        public string BuyerName { get; set; } = "Géczi Kornél";
-        public string BuyerAddress1 { get; set; } = "4031 Debrecen";
-        public string BuyerAddress2 { get; set; } = "Derék utca 100. X/83.";
-        public string PaymentMethod { get; set; } = "Otp Simplepay";
-        public DateTime IssueDate { get; set; } = new DateTime(2025, 3, 1);
-        public DateTime DueDate { get; set; } = new DateTime(2025, 3, 1);
-        public DateTime FulfillmentDate { get; set; } = new DateTime(2025, 3, 1);
-        public decimal NetAmount { get; set; } = 1969;
-        public decimal VatRate { get; set; } = 27;
-        public decimal VatAmount { get; set; } = 531;
-        public decimal GrossAmount { get; set; } = 2500;
-        public string ItemDescription { get; set; } = "DVSC - FTC";
-        public int Quantity { get; set; } = 1;
     }
 }
