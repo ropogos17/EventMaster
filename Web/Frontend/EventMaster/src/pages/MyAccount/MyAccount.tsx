@@ -395,8 +395,6 @@ const MyAccount = () => {
             "A jelszónak 6 és 20 karakter között kell lennie, és tartalmaznia kell legalább egy kisbetűt, egy nagybetűt, egy számot és egy speciális karaktert.",
         }));
       } else if (newPasswordRepeat !== newPassword) {
-        console.log(newPasswordRepeat);
-        console.log(newPassword);
         setChangePasswordErrors((prevErrors) => ({
           ...prevErrors,
           newPassword: "Az új jelszók nem egyeznek!",
