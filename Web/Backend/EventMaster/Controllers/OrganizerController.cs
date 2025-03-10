@@ -190,7 +190,10 @@ namespace EventMaster.Controllers
             organizer.Location = updateOrganizerDto.Location?.Trim() ?? organizer.Location;
             if (updateOrganizerDto.EventTypes != null)
             {
-                organizer.EventTypes.Clear();
+                if (organizer.EventTypes == null)
+                    organizer.EventTypes = [];
+                else
+                    organizer.EventTypes.Clear();
                 foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null))
                 {
                     var eventTypeEntity = await _context.EventTypes.FindAsync(eventType.Trim());
