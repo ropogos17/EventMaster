@@ -615,7 +615,7 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpPost("event/{eventId}/acceptoffer/{offerId}")]
+        [HttpPost("event/{eventId}/accept-offer/{offerId}")]
         public async Task<IActionResult> AcceptClientEventOffer(int eventId, int offerId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -639,6 +639,10 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .Include(e => e.EventServices)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferGifts)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound(new

@@ -510,28 +510,35 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
-            //var @event = await _context.Events.Include(e => e.Client).Include(e => e.Organizer).Include(e => e.EventType).FirstOrDefaultAsync(e => e.Id == eventId);
-            //if (@event == null || @event.IsDeleted)
-            //    return NotFound(new
-            //    {
-            //        Type = "NotFound",
-            //        Message = "The event was not found."
-            //    });
-            //if (@event.ClientId != userId && @event.OrganizerId != user.OrganizerId)
-            //    return Unauthorized(new
-            //    {
-            //        Type = "Unauthorized",
-            //        Message = "You are not authorized to generate a PDF for this event."
-            //    });
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .ThenInclude(u => u.Billing)
+                .Include(e => e.Location)
+                .Include(e => e.Organizer)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(es => es.Service)
+                .Include(e => e.EventServices)
+                .ThenInclude(es => es.EventState)
+                .FirstOrDefaultAsync(e => e.Id == eventId);
+            if (@event == null || @event.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            if (@event.ClientId != userId && @event.OrganizerId != user.OrganizerId)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "You are not authorized to generate a PDF for this event."
+                });
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
             var pdfFileName = "Event-" + eventId + ".pdf";
 
             // Generate PDF
             var invoiceGenerator = new InvoiceGenerator();
-            var pdf = invoiceGenerator.GenerateInvoice(new()
-            {
-                ClientId = userId
-            });
+            var pdf = invoiceGenerator.GenerateInvoice(@event);
             if (pdf == null)
                 return StatusCode(500, new
                 {

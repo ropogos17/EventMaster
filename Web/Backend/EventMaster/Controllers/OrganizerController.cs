@@ -882,7 +882,7 @@ namespace EventMaster.Controllers
             public DateTime Date { get; set; }
             public int LocationId { get; set; }
             public List<OfferEventServiceDataDto> OfferEventServices { get; set; }
-            public List<string> OfferGifts { get; set; }
+            public List<string> OfferGifts { get; set; } = [];
         }
 
         public class OfferEventServiceDataDto
@@ -915,14 +915,16 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user is not an organizer."
                 });
-            var organizer = await _context.Organizers.FindAsync(organizerId);
+            var organizer = await _context.Organizers.Include(o => o.EventTypes)
+                .Include(o => o.User).FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events.Include(e => e.EventType).Include(e => e.Offers)
+                .Include(e => e.EventServices).FirstOrDefaultAsync(e => e.Id == eventId);
             if (@event == null || @event.OrganizerId != null || @event.IsDeleted
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
@@ -937,61 +939,60 @@ namespace EventMaster.Controllers
                     Message = "Invalid offer data. Please provide at least one service data."
                 });
 
-            try
-            {
-                var services = await _context.Services.ToListAsync();
-                if (services == null || services.Count == 0)
-                    throw new InvalidDataException("No services found in the database.");
+            //try
+            //{
+            var services = await _context.Services.ToListAsync();
+            if (services == null || services.Count == 0)
+                throw new InvalidDataException("No services found in the database.");
 
-                foreach (var offerGiftName in offerData.OfferGifts)
+            foreach (var offerGiftName in offerData.OfferGifts)
+            {
+                var service = await _context.Services.FirstOrDefaultAsync(s => s.Name == offerGiftName);
+                if (service == null)
                 {
-                    var service = await _context.Services.FirstOrDefaultAsync(s => s.Name == offerGiftName);
-                    if (service == null)
+                    Service newService = new()
                     {
-                        Service newService = new()
-                        {
-                            Name = offerGiftName
-                        };
-                        await _context.Services.AddAsync(newService);
-                    }
+                        Name = offerGiftName
+                    };
+                    await _context.Services.AddAsync(newService);
                 }
-                var offer = new Offer
-                {
-                    EventDate = offerData.Date,
-                    Location = await _context.Locations.FindAsync(offerData.LocationId) ?? throw new InvalidDataException("Location not found"),
-                    Organizer = organizer,
-                    Event = @event,
-                    OfferEventServices = offerData.OfferEventServices.Select(s => new OfferEventService
-                    {
-                        EventService = @event.EventServices.FirstOrDefault(es => es.Id == s.EventServiceId) ?? throw new InvalidDataException("Event service not found"),
-                        Price = s.Price
-                    }).ToList(),
-                    OfferGifts = offerData.OfferGifts?.Select(g => new OfferGift
-                    {
-                        Service = services.FirstOrDefault(s => s.Name == g) ?? throw new InvalidDataException("Service not found"),
-                    }).ToList() ?? []
-
-                };
-                @event.Offers.Add(offer);
-                _context.Entry(@event).State = EntityState.Modified;
-                await _context.SaveChangesAsync();
-                _logger.LogInformation("Offer added for organizer: {0}", organizer.User.UserName);
-                return Ok(new
-                {
-                    Type = "Success",
-                    Message = "Offer added successfully",
-                    Offer = offer
-                });
             }
-            catch (Exception ex)
+            var offer = new Offer
             {
-                return BadRequest(new
+                EventDate = offerData.Date,
+                Location = await _context.Locations.FindAsync(offerData.LocationId) ?? throw new InvalidDataException("Location not found"),
+                Organizer = organizer,
+                Event = @event,
+                OfferEventServices = offerData.OfferEventServices.Select(s => new OfferEventService
                 {
-                    Type = "BadRequest",
-                    ex.Message
-                });
-            }
+                    EventService = @event.EventServices.FirstOrDefault(es => es.Id == s.EventServiceId) ?? throw new InvalidDataException("Event service not found"),
+                    Price = s.Price
+                }).ToList(),
+                OfferGifts = offerData.OfferGifts?.Select(g => new OfferGift
+                {
+                    Service = services.FirstOrDefault(s => s.Name == g) ?? throw new InvalidDataException("Service not found"),
+                }).ToList() ?? []
 
+            };
+            @event.Offers.Add(offer);
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Offer added for organizer: {0}", organizer.User.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Offer added successfully",
+                Offer = offer
+            });
+        //}
+        //catch (Exception ex)
+        //{
+        //    return BadRequest(new
+        //    {
+        //        Type = "BadRequest",
+        //        ex.Message
+        //    });
+        //}
 
         }
     }
