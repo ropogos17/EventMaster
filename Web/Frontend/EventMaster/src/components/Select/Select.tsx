@@ -54,7 +54,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         required={required}
       >
         {placeholder && (
-          <option value="" disabled hidden>
+          <option value="" disabled hidden selected>
             {placeholder}
           </option>
         )}

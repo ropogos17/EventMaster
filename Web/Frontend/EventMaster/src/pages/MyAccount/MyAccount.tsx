@@ -60,10 +60,7 @@ const MyAccount = () => {
   const [newEventType, setNewEventType] = useState<string | null>(null);
   const [organizerEventTypes, setOrganizerEventTypes] = useState<
     string[] | null
-  >(
-    detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name) ||
-      [],
-  );
+  >([]);
   const [showEventTypesSelect, setShowEventTypesSelect] =
     useState<boolean>(true);
   const eventTypeInputRef = useRef<HTMLInputElement | null>(null);
@@ -81,6 +78,13 @@ const MyAccount = () => {
       fetchAvatar();
     }
   }, [user]);
+
+  useEffect(() => {
+    setOrganizerEventTypes(
+      detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name) ||
+        [],
+    );
+  }, [detailedUserData]);
 
   const fetchAvatar = async () => {
     const res = await axiosInstance.get("/api/user/avatar", {
@@ -239,32 +243,34 @@ const MyAccount = () => {
             });
           }
         } else {
-          const res = await axiosInstance.put(
-            "/api/organizer/profile",
-            {
-              ...(name !== user?.userName ? { UserName: name } : {}),
-              ...(email !== user?.email ? { Email: email } : {}),
-              ...(phone !== user?.phoneNumber ? { PhoneNumber: phone } : {}),
-              ...(address !== user?.address ? { Location: address } : {}),
-              EventTypes: organizerEventTypes,
-            },
-            {
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json",
+          if (!!basicDataErrors === false) {
+            const res = await axiosInstance.put(
+              "/api/organizer/profile",
+              {
+                ...(name !== user?.userName ? { UserName: name } : {}),
+                ...(email !== user?.email ? { Email: email } : {}),
+                ...(phone !== user?.phoneNumber ? { PhoneNumber: phone } : {}),
+                ...(address !== user?.address ? { Location: address } : {}),
+                EventTypes: organizerEventTypes,
               },
-            },
-          );
+              {
+                headers: {
+                  Authorization: `Bearer ${accessToken}`,
+                  "Content-Type": "application/json",
+                },
+              },
+            );
 
-          if (res.status === 200) {
-            if (accessToken) {
-              dispatch(fetchUserProfile(accessToken));
-              dispatch(fetchEventTypes(accessToken));
+            if (res.status === 200) {
+              if (accessToken) {
+                dispatch(fetchUserProfile(accessToken));
+                dispatch(fetchEventTypes(accessToken));
+              }
+              enqueueSnackbar("Sikeres mentés!", {
+                variant: "success",
+                autoHideDuration: 5000,
+              });
             }
-            enqueueSnackbar("Sikeres mentés!", {
-              variant: "success",
-              autoHideDuration: 5000,
-            });
           }
         }
       } catch (e) {
@@ -288,6 +294,11 @@ const MyAccount = () => {
                 name: e?.response?.data?.message,
               }));
               break;
+            case "BadRequest":
+              setBasicDataErrors((prevErrors) => ({
+                ...prevErrors,
+                eventTypes: e?.response?.data?.message,
+              }));
           }
         }
       }
@@ -834,6 +845,7 @@ const MyAccount = () => {
                     ? "3px solid var(--red)"
                     : "2px solid var(--dark-blue)",
                 }}
+                defaultValue={detailedUserData?.data?.location}
                 required={role === "Organizer"}
                 onChange={() => {}}
               />
@@ -899,6 +911,29 @@ const MyAccount = () => {
                 />
                 <Button
                   buttonEvent={() => {
+                    setBasicDataErrors((prevErrors) => ({
+                      ...prevErrors,
+                      eventTypes: "",
+                    }));
+                    if (!!newEventType && newEventType?.length < 3) {
+                      setBasicDataErrors((prevErrors) => ({
+                        ...prevErrors,
+                        eventTypes:
+                          "A rendezvény típusa legalább 3 karakternek kell lennie!",
+                      }));
+                      return;
+                    } else if (
+                      !!newEventType &&
+                      !isNaN(parseFloat(newEventType))
+                    ) {
+                      setBasicDataErrors((prevErrors) => ({
+                        ...prevErrors,
+                        eventTypes:
+                          "A rendezvény típusa nem tartalmazhat csak számokat!",
+                      }));
+                      return;
+                    }
+
                     if (
                       !!newEventType &&
                       !organizerEventTypes?.includes(newEventType)

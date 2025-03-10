@@ -34,6 +34,7 @@ export type DetailedUserDataType = {
       id: number;
       name: string;
     }[];
+    location?: string;
     birthDate?: Date;
     gender?: number;
   };
