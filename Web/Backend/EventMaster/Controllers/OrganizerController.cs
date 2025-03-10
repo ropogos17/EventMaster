@@ -133,9 +133,18 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class OrganizerDataDto
+        {
+            public string? UserName { get; set; }
+            public string? Email { get; set; }
+            public string? PhoneNumber { get; set; }
+            public string? Description { get; set; }
+            public string? Location { get; set; }
+            public string[]? EventTypes { get; set; }
+        }
+
         [HttpPut("profile")]
-        public async Task<IActionResult> UpdateOrganizerProfile([FromBody] (string? UserName, string? Email, string? PhoneNumber,
-            string? Description, string? Location, string[]? EventTypes) updateOrganizerDto)
+        public async Task<IActionResult> UpdateOrganizerProfile([FromBody] OrganizerDataDto updateOrganizerDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -679,8 +688,14 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class FormDataDto
+        {
+            public int? newLocationId { get; set; }
+            public DateTime? newDate { get; set; }
+        }
+
         [HttpPut("events/{eventId}/date-and-location")]
-        public async Task<IActionResult> UpdateDateAndLocation(int eventId, [FromBody] (int? newLocationId, DateTime? newDate) formData)
+        public async Task<IActionResult> UpdateDateAndLocation(int eventId, [FromBody] FormDataDto formData)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -763,8 +778,15 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class LocationDataDto
+        {
+            public string? Name { get; set; }
+            public string? Address { get; set; }
+            public uint? Capacity { get; set; }
+        }
+
         [HttpPost("add-location")]
-        public async Task<IActionResult> AddLocation([FromBody] (string? Name, string? Address, uint? Capacity) locationData)
+        public async Task<IActionResult> AddLocation([FromBody] LocationDataDto locationData)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -817,16 +839,22 @@ namespace EventMaster.Controllers
             });
         }
 
-        public class OfferData
+        public class OfferDataDto
         {
             public DateTime Date { get; set; }
             public int LocationId { get; set; }
-            public List<(int EventServiceId, int price)> OfferEventServices { get; set; }
+            public List<OfferEventServiceDataDto> OfferEventServices { get; set; }
             public List<string> OfferGifts { get; set; }
         }
 
+        public class OfferEventServiceDataDto
+        {
+            public int EventServiceId { get; set; }
+            public int Price { get; set; }
+        }
+
         [HttpPost("events/{eventId}/add-offer")]
-        public async Task<IActionResult> AddOffer(int eventId, [FromBody] OfferData offerData)
+        public async Task<IActionResult> AddOffer(int eventId, [FromBody] OfferDataDto offerData)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -898,7 +926,7 @@ namespace EventMaster.Controllers
                     OfferEventServices = offerData.OfferEventServices.Select(s => new OfferEventService
                     {
                         EventService = @event.EventServices.FirstOrDefault(es => es.Id == s.EventServiceId) ?? throw new InvalidDataException("Event service not found"),
-                        Price = s.price
+                        Price = s.Price
                     }).ToList(),
                     OfferGifts = offerData.OfferGifts?.Select(g => new OfferGift
                     {
