@@ -30,6 +30,10 @@ export type DetailedUserDataType = {
     userName?: string;
     email?: string;
     phoneNumber?: string;
+    eventTypes?: {
+      id: number;
+      name: string;
+    }[];
     birthDate?: Date;
     gender?: number;
   };

@@ -60,7 +60,10 @@ const MyAccount = () => {
   const [newEventType, setNewEventType] = useState<string | null>(null);
   const [organizerEventTypes, setOrganizerEventTypes] = useState<
     string[] | null
-  >(detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name));
+  >(
+    detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name) ||
+      [],
+  );
   const [showEventTypesSelect, setShowEventTypesSelect] =
     useState<boolean>(true);
   const eventTypeInputRef = useRef<HTMLInputElement | null>(null);
@@ -422,7 +425,7 @@ const MyAccount = () => {
             autoHideDuration: 5000,
           });
           if (accessToken) dispatch(fetchUserProfile(accessToken));
-          e.target.reset();
+          (e.target as HTMLFormElement).reset();
           modalRef?.current?.close();
         }
       }
