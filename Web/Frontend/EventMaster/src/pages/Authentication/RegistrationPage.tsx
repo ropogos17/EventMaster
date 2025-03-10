@@ -205,11 +205,11 @@ const RegistrationPage = () => {
               name={"accountType"}
               options={[
                 {
-                  id: "client",
+                  id: "Client",
                   value: "Ügyfél",
                 },
                 {
-                  id: "organizer",
+                  id: "Organizer",
                   value: "Szervező",
                 },
               ]}

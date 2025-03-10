@@ -1,4 +1,4 @@
-import React from "react";
+import React, { forwardRef } from "react";
 import "./Select.module.css";
 
 type SelectProps = {
@@ -23,41 +23,49 @@ type OptionProp = {
   value: string;
 };
 
-const Select: React.FC<SelectProps> = ({
-  id,
-  name,
-  options,
-  styles,
-  placeholder,
-  defaultValue,
-  required = false,
-  onChange,
-}) => {
-  const propStyles = styles
-    ? Object.fromEntries(Object.entries(styles).filter(([_, value]) => !!value))
-    : {};
+const Select = forwardRef<HTMLSelectElement, SelectProps>(
+  (
+    {
+      id,
+      name,
+      options,
+      styles,
+      placeholder,
+      defaultValue,
+      required = false,
+      onChange,
+    },
+    ref,
+  ) => {
+    const propStyles = styles
+      ? Object.fromEntries(
+          Object.entries(styles).filter(([_, value]) => !!value),
+        )
+      : {};
 
-  return (
-    <select
-      id={id || ""}
-      name={name}
-      style={propStyles}
-      defaultValue={defaultValue}
-      onChange={onChange}
-      required={required}
-    >
-      {placeholder && (
-        <option value="" disabled hidden>
-          {placeholder}
-        </option>
-      )}
-      {options.map((option) => (
-        <option key={option.id} value={option.id}>
-          {option.value}
-        </option>
-      ))}
-    </select>
-  );
-};
+    return (
+      <select
+        id={id || ""}
+        name={name}
+        style={propStyles}
+        ref={ref}
+        defaultValue={defaultValue}
+        onChange={onChange}
+        required={required}
+      >
+        {placeholder && (
+          <option value="" disabled hidden>
+            {placeholder}
+          </option>
+        )}
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.value}
+          </option>
+        ))}
+      </select>
+    );
+  },
+);
 
 export default Select;

@@ -114,7 +114,7 @@ export const fetchDetailedUserData = createAsyncThunk(
             Authorization: `Bearer ${accessToken}`,
           },
         });
-        dispatch(setDetailedUserData(res?.data?.client));
+        dispatch(setDetailedUserData(res?.data?.organizer));
       } else {
         return "Invalid role";
       }

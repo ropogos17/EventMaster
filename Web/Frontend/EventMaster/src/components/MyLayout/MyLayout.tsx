@@ -9,6 +9,7 @@ import {
   login,
 } from "../../../store/user/slice.ts";
 import Header from "../Header/Header.tsx";
+import { fetchEventTypes } from "../../../store/events/slice.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -38,6 +39,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
             role: userRes?.data?.roles[0],
           }),
         );
+        dispatch(fetchEventTypes(res?.data?.accessToken));
         if (
           userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")

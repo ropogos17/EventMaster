@@ -4,7 +4,12 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import Title from "../../components/Title/Title.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPencil, faUser } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowRightArrowLeft,
+  faPencil,
+  faPlus,
+  faUser,
+} from "@fortawesome/free-solid-svg-icons";
 import Button from "../../components/Button/Button.tsx";
 import Input from "../../components/Input/Input.tsx";
 import axios from "axios";
@@ -14,6 +19,7 @@ import { fetchUserProfile, logout } from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
 import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
+import { fetchEventTypes } from "../../../store/events/slice.ts";
 
 type BasicDataValidationType = {
   name?: string;
@@ -22,6 +28,7 @@ type BasicDataValidationType = {
   birthDate?: string;
   gender?: string;
   address?: string;
+  eventTypes?: string;
 };
 
 type BillingDataValidationType = {
@@ -44,11 +51,20 @@ const MyAccount = () => {
   const { user, detailedUserData, accessToken } = useAppSelector(
     (state) => state.user,
   );
+  const { eventTypes } = useAppSelector((state) => state.events);
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDialogElement | null>(null);
   const [modalTitle, setModalTitle] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [newEventType, setNewEventType] = useState<string | null>(null);
+  const [organizerEventTypes, setOrganizerEventTypes] = useState<
+    string[] | null
+  >(detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name));
+  const [showEventTypesSelect, setShowEventTypesSelect] =
+    useState<boolean>(true);
+  const eventTypeInputRef = useRef<HTMLInputElement | null>(null);
+  const eventTypeSelectRef = useRef<HTMLSelectElement | null>(null);
   const [basicDataErrors, setBasicDataErrors] =
     useState<BasicDataValidationType | null>();
   const [billingDataErrors, setBillingDataErrors] =
@@ -147,6 +163,7 @@ const MyAccount = () => {
       }));
     }
 
+    // Checking phone
     const phoneRegex = /^\+[1-9]\d{6,14}$/;
     if (!phoneRegex.test(phone)) {
       setBasicDataErrors((prevErrors) => ({
@@ -157,22 +174,32 @@ const MyAccount = () => {
 
     // Client fields
 
-    if (
-      role === "Client" &&
-      new Date(birthDate) >=
+    if (role === "Client") {
+      if (
+        new Date(birthDate) >=
         new Date(new Date().setFullYear(new Date().getFullYear() - 18))
-    ) {
-      setBasicDataErrors((prevErrors) => ({
-        ...prevErrors,
-        birthDate: "A minimum életkor 18 év!",
-      }));
+      ) {
+        setBasicDataErrors((prevErrors) => ({
+          ...prevErrors,
+          birthDate: "A minimum életkor 18 év!",
+        }));
+      }
+
+      if (gender !== "male" && gender !== "female") {
+        setBasicDataErrors((prevErrors) => ({
+          ...prevErrors,
+          gender: "Kérem adja meg a nemét!",
+        }));
+      }
     }
 
-    if (role === "Client" && gender !== "male" && gender !== "female") {
-      setBasicDataErrors((prevErrors) => ({
-        ...prevErrors,
-        gender: "Kérem adja meg a nemét!",
-      }));
+    if (role === "Organizer") {
+      if (!!organizerEventTypes && organizerEventTypes?.length < 1) {
+        setBasicDataErrors((prevErrors) => ({
+          ...prevErrors,
+          eventTypes: "Kérem legalább 1 típust adjon meg!",
+        }));
+      }
     }
 
     if (!!basicDataErrors === false) {
@@ -203,6 +230,34 @@ const MyAccount = () => {
 
           if (res.status === 200) {
             if (accessToken) dispatch(fetchUserProfile(accessToken));
+            enqueueSnackbar("Sikeres mentés!", {
+              variant: "success",
+              autoHideDuration: 5000,
+            });
+          }
+        } else {
+          const res = await axiosInstance.put(
+            "/api/organizer/profile",
+            {
+              ...(name !== user?.userName ? { UserName: name } : {}),
+              ...(email !== user?.email ? { Email: email } : {}),
+              ...(phone !== user?.phoneNumber ? { PhoneNumber: phone } : {}),
+              ...(address !== user?.address ? { Location: address } : {}),
+              EventTypes: organizerEventTypes,
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json",
+              },
+            },
+          );
+
+          if (res.status === 200) {
+            if (accessToken) {
+              dispatch(fetchUserProfile(accessToken));
+              dispatch(fetchEventTypes(accessToken));
+            }
             enqueueSnackbar("Sikeres mentés!", {
               variant: "success",
               autoHideDuration: 5000,
@@ -369,6 +424,7 @@ const MyAccount = () => {
             autoHideDuration: 5000,
           });
           if (accessToken) dispatch(fetchUserProfile(accessToken));
+          e.target.reset();
           modalRef?.current?.close();
         }
       }
@@ -720,7 +776,7 @@ const MyAccount = () => {
                     ? "3px solid var(--red)"
                     : "2px solid var(--dark-blue)",
                 }}
-                required={true}
+                required={role === "Client"}
                 onChange={() => {}}
               />
               {basicDataErrors?.birthDate && (
@@ -737,7 +793,7 @@ const MyAccount = () => {
                 id={"gender"}
                 name={"gender"}
                 onChange={() => {}}
-                required={true}
+                required={role === "Client"}
                 defaultValue={user?.gender === 0 ? "male" : "female"}
                 styles={{
                   border: basicDataErrors?.gender
@@ -777,7 +833,7 @@ const MyAccount = () => {
                     ? "3px solid var(--red)"
                     : "2px solid var(--dark-blue)",
                 }}
-                required={true}
+                required={role === "Organizer"}
                 onChange={() => {}}
               />
               {basicDataErrors?.address && (
@@ -786,7 +842,139 @@ const MyAccount = () => {
                 </span>
               )}
             </div>
-            {/* TODO: event types */}
+            <div className={styles["form-group"]}>
+              <label htmlFor="eventTypes" className={styles["form-label"]}>
+                Rendezvény típusok
+              </label>
+              <div className={styles["event-type"]}>
+                <div className={styles["event-type-input"]}>
+                  {eventTypes && showEventTypesSelect ? (
+                    <Select
+                      onChange={(e) => {
+                        if (e) setNewEventType(e.target.value);
+                      }}
+                      placeholder={"Kérem válasszon..."}
+                      styles={{
+                        width: "100%",
+                        border: basicDataErrors?.eventTypes
+                          ? "3px solid var(--red)"
+                          : "2px solid var(--dark-blue)",
+                      }}
+                      ref={eventTypeSelectRef}
+                      options={
+                        eventTypes
+                          ? eventTypes.map((eventType) => ({
+                              id: eventType,
+                              value: eventType,
+                            }))
+                          : []
+                      }
+                      name={"eventTypeSelect"}
+                    />
+                  ) : (
+                    <Input
+                      type={"text"}
+                      name={"eventTypeInput"}
+                      ref={eventTypeInputRef}
+                      placeholder={"Kérem írjon be egy rendezvénytípust..."}
+                      styles={{
+                        width: "100%",
+                        border: basicDataErrors?.eventTypes
+                          ? "3px solid var(--red)"
+                          : "2px solid var(--dark-blue)",
+                      }}
+                      onChange={(e) => {
+                        if (e) setNewEventType(e.target.value);
+                      }}
+                    />
+                  )}
+                </div>
+                <FontAwesomeIcon
+                  style={{
+                    color: !eventTypes ? "rgba(0,0,0,.2)" : "inherit",
+                  }}
+                  onClick={() => setShowEventTypesSelect(!showEventTypesSelect)}
+                  icon={faArrowRightArrowLeft}
+                />
+                <Button
+                  buttonEvent={() => {
+                    if (
+                      !!newEventType &&
+                      !organizerEventTypes?.includes(newEventType)
+                    ) {
+                      setOrganizerEventTypes(
+                        organizerEventTypes
+                          ? [...organizerEventTypes, newEventType ?? ""]
+                          : [newEventType ?? ""],
+                      );
+
+                      setNewEventType(null);
+
+                      if (eventTypeSelectRef.current) {
+                        eventTypeSelectRef.current.value = "";
+                      }
+                      if (eventTypeInputRef.current) {
+                        eventTypeInputRef.current.value = "";
+                      }
+                    }
+                  }}
+                  styles={{
+                    borderRadius: "50%",
+                    backgroundColor: "var(--blue)",
+                    color: "var(--white)",
+                    width: "24px",
+                    height: "24px",
+                  }}
+                  type={"button"}
+                >
+                  <FontAwesomeIcon icon={faPlus} />
+                </Button>
+              </div>
+
+              {basicDataErrors?.eventTypes && (
+                <span className={styles["danger-text"]}>
+                  {basicDataErrors?.eventTypes}
+                </span>
+              )}
+
+              <div className={styles["chosen-event-type"]}>
+                {organizerEventTypes &&
+                  organizerEventTypes.map((eventType) => (
+                    <div className={styles["event-type-text"]} key={eventType}>
+                      <span>{eventType}</span>
+                      <Button
+                        buttonEvent={() => {
+                          setOrganizerEventTypes(
+                            organizerEventTypes.filter(
+                              (type) => type !== eventType,
+                            ),
+                          );
+
+                          if (eventTypeSelectRef.current) {
+                            eventTypeSelectRef.current.value = "";
+                          }
+                          if (eventTypeInputRef.current) {
+                            eventTypeInputRef.current.value = "";
+                          }
+                        }}
+                        type={"button"}
+                        styles={{
+                          borderRadius: "50%",
+                          backgroundColor: "var(--red)",
+                          color: "var(--white)",
+                          width: "24px",
+                          height: "24px",
+                        }}
+                      >
+                        <FontAwesomeIcon
+                          icon={faPlus}
+                          className={styles["rotated"]}
+                        />
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+            </div>
           </>
         ) : (
           <></>
@@ -1014,7 +1202,7 @@ const MyAccount = () => {
           ) : (
             <div className={styles["coupon-list"]}>
               {detailedUserData?.coupons?.map((coupon) => (
-                <div className={styles["coupon-item"]}>
+                <div className={styles["coupon-item"]} key={coupon.name}>
                   <ServiceCard
                     status={"New"}
                     title={coupon.name}

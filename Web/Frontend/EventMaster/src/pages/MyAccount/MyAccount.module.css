@@ -56,6 +56,38 @@ body{
             display: flex;
             flex-direction: column;
             margin: 1.4rem 0;
+
+            .event-type{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+
+                .event-type-input{
+                    width: 80%;
+                }
+            }
+
+            .chosen-event-type{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                margin: 0.5rem 0;
+
+                .event-type-text{
+                    display: flex;
+                    gap: 0.5rem;
+                    align-items: center;
+                    font-size: 1rem;
+                    background-color: var(--cyan);
+                    padding: 0.5rem;
+                    color: #fff;
+                    border-radius: 5px;
+
+                    .rotated{
+                        rotate: 45deg;
+                    }
+                }
+            }
         }
 
         .form-label {
