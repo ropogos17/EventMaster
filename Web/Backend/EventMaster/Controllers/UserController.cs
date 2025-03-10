@@ -152,7 +152,7 @@ namespace EventMaster.Controllers
             string? filePath;
             try
             {
-                var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+                var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
                 if (!Directory.Exists(uploadsFolder))
                     Directory.CreateDirectory(uploadsFolder);
 
@@ -183,7 +183,6 @@ namespace EventMaster.Controllers
                     Message = "Error while updating user avatar."
                 });
             }
-
 
             user.HasAvatar = true;
             await _userManager.UpdateAsync(user);
@@ -218,7 +217,7 @@ namespace EventMaster.Controllers
                     Message = "The user has no avatar."
                 });
 
-            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Uploads", "Avatars");
+            var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
             var extension = AVATAR_EXTENSIONS.FirstOrDefault(ext => System.IO.File.Exists(Path.Combine(uploadsFolder, userId + ext)));
             if (extension == null)
             {
@@ -380,7 +379,7 @@ namespace EventMaster.Controllers
                     Type = "Success",
                     Message = "Password updated successfully"
                 });
-            } 
+            }
             else
             {
                 return BadRequest(new
@@ -494,5 +493,55 @@ namespace EventMaster.Controllers
             });
         }
 
+        [HttpGet("events/{eventId}/generate-pdf")]
+        public async Task<IActionResult> GenerateEventPdf(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _context.Users.Include(u => u.Organizer).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            //var @event = await _context.Events.Include(e => e.Client).Include(e => e.Organizer).Include(e => e.EventType).FirstOrDefaultAsync(e => e.Id == eventId);
+            //if (@event == null || @event.IsDeleted)
+            //    return NotFound(new
+            //    {
+            //        Type = "NotFound",
+            //        Message = "The event was not found."
+            //    });
+            //if (@event.ClientId != userId && @event.OrganizerId != user.OrganizerId)
+            //    return Unauthorized(new
+            //    {
+            //        Type = "Unauthorized",
+            //        Message = "You are not authorized to generate a PDF for this event."
+            //    });
+            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
+            var pdfFileName = "Event-" + eventId + ".pdf";
+
+            // Generate PDF
+            var invoiceGenerator = new InvoiceGenerator();
+            var pdf = invoiceGenerator.GenerateInvoice(new()
+            {
+                ClientId = userId
+            });
+            if (pdf == null)
+                return StatusCode(500, new
+                {
+                    Type = "InternalServerError",
+                    Message = "Error while generating PDF."
+                });
+            if (!Directory.Exists(pdfPath))
+                Directory.CreateDirectory(pdfPath);
+            System.IO.File.WriteAllBytes(Path.Combine(pdfPath, pdfFileName), pdf);
+            return PhysicalFile(Path.Combine(pdfPath, pdfFileName), "application/pdf", pdfFileName);
+        }
     }
 }

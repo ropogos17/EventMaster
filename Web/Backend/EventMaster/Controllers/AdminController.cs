@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -383,6 +384,52 @@ namespace EventMaster.Controllers
             {
                 Type = "Success",
                 Message = "Role removed successfully"
+            });
+        }
+
+        public class CouponDto
+        {
+            [Required]
+            public string Name { get; set; }
+            public int? Value { get; set; }
+        }
+
+        [HttpPost("user/{id}/add-coupon")]
+        public async Task<IActionResult> AddCoupon(string id, [FromBody] CouponDto couponDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var couponUser = await _context.Users.Include(u => u.Coupons).FirstOrDefaultAsync(u => u.Id == id);
+            if (couponUser == null || couponUser.IsDeleted || !_userManager.IsInRoleAsync(couponUser, "Client").Result)
+                return BadRequest(new
+                {
+                    Type = "InvalidId",
+                    Message = "User not found"
+                });
+            var coupon = new Coupon
+            {
+                Name = couponDto.Name,
+                Value = couponDto.Value ?? 0,
+                ClientId = id
+            };
+            _context.Set<Coupon>().Add(coupon);
+            await _context.SaveChangesAsync();
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Coupon added successfully"
             });
         }
     }
