@@ -12,7 +12,7 @@ using System.Security.Claims;
 
 namespace EventMaster.Controllers
 {
-    [Route("organizer")]
+    [Route("api/organizer")]
     [ApiController]
     [Authorize(Roles = "Organizer, SuperAdmin")]
     public class OrganizerController : ControllerBase
@@ -51,8 +51,15 @@ namespace EventMaster.Controllers
                     Message = "The account is logged out."
                 });
 
-            var user = await _context.Users.Include(u => u.Organizer).Include(u => u.TwoFA)
-                .Include(u => u.Billing).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .ThenInclude(o => o.Events)
+                .ThenInclude(e => e.EventType)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Location)
+                .Include(u => u.Billing)
+                .Include(u => u.TwoFA)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -69,7 +76,7 @@ namespace EventMaster.Controllers
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.Include(o => o.Events).Include(o => o.EventTypes)
-                .Include(o => o.Chats).Include(o => o.Location).Include(o => o.Reviews)
+                .Include(o => o.Chats).Include(o => o.Reviews)
                 .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new
