@@ -1,6 +1,7 @@
 ﻿using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
+using iText.Kernel.Pdf.Canvas.Parser;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -53,7 +54,7 @@ namespace EventMaster.Controllers
 
             var user = await _context.Users
                 .Include(u => u.Organizer)
-                .ThenInclude(o => o.Events)
+                .ThenInclude(o => o!.Events)
                 .ThenInclude(e => e.EventType)
                 .Include(u => u.Events)
                 .ThenInclude(e => e.Location)
@@ -75,7 +76,13 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user is not an organizer."
                 });
-            var organizer = await _context.Organizers.Include(o => o.Events).Include(o => o.EventTypes)
+            var organizer = await _context.Organizers
+                .Include(o => o.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(o => o.Events)
+                .ThenInclude(e => e.EventType)
+                .Include(o => o.EventTypes)
                 .Include(o => o.Chats).Include(o => o.Reviews)
                 .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
@@ -88,47 +95,62 @@ namespace EventMaster.Controllers
             bool eventsIsNullOrZero = organizer.Events == null || organizer.Events.Count == 0;
             bool chatsIsNullOrZero = organizer.Chats == null || organizer.Chats.Count == 0;
 
+            var organizerProfileData = new
+            {
+                userName = user.UserName,
+                email = user.Email,
+                phoneNumber = user.PhoneNumber,
+                organizer.Location,
+                organizer.EventTypes
+            };
+
+            var organizerProfileSecurity = new
+            {
+                lastPasswordChange = user.LastPasswordChange,
+                twoFactorEnabled = user.TwoFactorEnabled,
+                twoFA = user.TwoFA
+            };
+
+            var registrated = user.CreatedAt;
+            var allSpends = eventsIsNullOrZero ? null :
+                    organizer.Events!.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price) - organizer.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price);
+            var allEvents = organizer.Events?.Count ?? 0;
+            var eventTypes = eventsIsNullOrZero ? null :
+                    organizer.Events!.Select(e => e.EventType).Distinct();
+            var reviewsCount = organizer.Reviews?.Count ?? 0;
+            var messagesCount = chatsIsNullOrZero ? (int?)null :
+                    organizer.Chats!.SelectMany(c => c.Messages).Count();
+            var chatsCount = organizer.Chats?.Count ?? 0;
+            var favouriteService = eventsIsNullOrZero ? null :
+                    organizer.Events!.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key;
+            var mostExpensiveEvent = eventsIsNullOrZero ? null :
+                    organizer.Events!.Where(e => e.IsPaid).OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault();
+
+
+
+            var organizerProfileOtherInfos = new
+            {
+                registrated,
+                allSpends,
+                allEvents,
+                eventTypes,
+                reviewsCount,
+                messagesCount,
+                chatsCount,
+                favouriteService,
+                mostExpensiveEvent
+            };
+
+
             var organizerProfile = new
             {
                 id = user.Id,
                 roles = await _userManager.GetRolesAsync(user),
                 isAuthenticated = user.IsAuthenticated,
-
-                data = new
-                {
-                    userName = user.UserName,
-                    email = user.Email,
-                    phoneNumber = user.PhoneNumber,
-                    organizer.Location,
-                    organizer.EventTypes,
-                },
-
-                security = new
-                {
-                    lastPasswordChange = user.LastPasswordChange,
-                    twoFactorEnabled = user.TwoFactorEnabled,
-                    twoFA = user.TwoFA,
-                },
-
+                data = organizerProfileData,
+                security  = organizerProfileSecurity,
                 billing = user.Billing,
-
-                otherInfos = new
-                {
-                    registrated = user.CreatedAt,
-                    allSpends = eventsIsNullOrZero ? null :
-                            organizer.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price) - organizer.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price),
-                    allEvents = organizer.Events?.Count ?? 0,
-                    eventTypes = eventsIsNullOrZero ? null :
-                            organizer.Events?.Select(e => e.EventType).Distinct(),
-                    reviewsCount = organizer.Reviews?.Count ?? 0,
-                    messagesCount = chatsIsNullOrZero ? (int?)null :
-                            organizer.Chats!.SelectMany(c => c.Messages).Count(),
-                    chatsCount = organizer.Chats?.Count ?? 0,
-                    favouriteService = eventsIsNullOrZero ? null :
-                            organizer.Events?.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
-                    mostExpensiveEvent = eventsIsNullOrZero ? null :
-                            organizer.Events?.Where(e => e.IsPaid).OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
-                },
+                otherInfos = organizerProfileOtherInfos
             };
 
             _logger.LogInformation("Organizer profile requested for organizer: {0}", user.UserName);
@@ -221,7 +243,7 @@ namespace EventMaster.Controllers
                     var eventTypeEntity = await _context.EventTypes.FirstOrDefaultAsync(x => x.Name == eventType.Trim());
                     if (eventTypeEntity == null)
                     {
-                        var newEventType = new EventType { Name = eventType.Trim() };
+                        var newEventType = new Models.EventType { Name = eventType.Trim() };
                         await _context.EventTypes.AddAsync(newEventType);
                         eventTypeEntity = newEventType;
                     }
