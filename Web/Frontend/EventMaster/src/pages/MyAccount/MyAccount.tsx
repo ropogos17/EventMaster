@@ -1037,7 +1037,7 @@ const MyAccount = () => {
             <span className={styles["name"]}>Regisztrált: </span>
             <span className={styles["value"]}>
               {otherInfos?.registrated
-                ? new Date(otherInfos?.registrated)?.toLocaleDateString()
+                ? new Date(otherInfos.registrated)?.toLocaleDateString()
                 : "-"}
             </span>
           </div>
