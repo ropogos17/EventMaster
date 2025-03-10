@@ -219,7 +219,7 @@ namespace EventMaster.Controllers
 
                 _context.Entry(organizer).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
-                foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null))
+                foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null).Select(e => e.Trim()))
                 {
                     if (string.IsNullOrWhiteSpace(eventType))
                         return BadRequest(new
@@ -227,17 +227,17 @@ namespace EventMaster.Controllers
                             Type = "BadRequest",
                             Message = "Invalid event type data. Please provide all required fields."
                         });
-                    else if (eventType.Length < 3 || eventType.Length > 50)
+                    if (eventType.Length < 3 || eventType.Length > 50)
                         return BadRequest(new
                         {
                             Type = "BadRequest",
                             Message = "Invalid event type data. The event type must be between 3 and 50 characters."
                         });
-                    else if (eventType.All(c => !char.IsLetter(c)))
+                    if (eventType.All(c => !char.IsLetter(c)))
                         return BadRequest(new
                         {
                             Type = "BadRequest",
-                            Message = "Invalid event type data. The event type must contain only letters."
+                            Message = "Invalid event type data. The event type must contain at least one letter."
                         });
 
                     var eventTypeEntity = await _context.EventTypes.FirstOrDefaultAsync(x => x.Name == eventType.Trim());
