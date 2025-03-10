@@ -190,13 +190,33 @@ namespace EventMaster.Controllers
             organizer.Location = updateOrganizerDto.Location?.Trim() ?? organizer.Location;
             if (updateOrganizerDto.EventTypes != null)
             {
+                
                 if (organizer.EventTypes == null)
                     organizer.EventTypes = [];
                 else
                     organizer.EventTypes.Clear();
                 foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null))
                 {
-                    var eventTypeEntity = await _context.EventTypes.FindAsync(eventType.Trim());
+                    if (string.IsNullOrWhiteSpace(eventType))
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. Please provide all required fields."
+                        });
+                    else if (eventType.Length < 3 || eventType.Length > 50)
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. The event type must be between 3 and 50 characters."
+                        });
+                    else if (eventType.Any(c => !char.IsLetter(c) || char.IsDigit(c)))
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. The event type must contain only letters."
+                        });
+
+                    var eventTypeEntity = await _context.EventTypes.FirstOrDefaultAsync(x => x.Name == eventType.Trim());
                     if (eventTypeEntity == null)
                     {
                         var newEventType = new EventType { Name = eventType.Trim() };
@@ -214,14 +234,15 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile updated for user: {0}", user.UserName);
             return Ok(new
             {
-                Message = "Client profile updated successfully",
+                Message = "Organizer profile updated successfully",
                 User = new
                 {
                     user.UserName,
                     user.Email,
                     user.PhoneNumber,
-                    user.BirthDate,
-                    user.Gender
+                    organizer.Description,
+                    organizer.Location,
+                    organizer.EventTypes
                 }
             });
         }
