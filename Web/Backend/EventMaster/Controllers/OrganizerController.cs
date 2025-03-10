@@ -233,7 +233,7 @@ namespace EventMaster.Controllers
                             Type = "BadRequest",
                             Message = "Invalid event type data. The event type must be between 3 and 50 characters."
                         });
-                    else if (eventType.Any(c => !char.IsLetter(c) || char.IsDigit(c)))
+                    else if (eventType.All(c => !char.IsLetter(c)))
                         return BadRequest(new
                         {
                             Type = "BadRequest",
