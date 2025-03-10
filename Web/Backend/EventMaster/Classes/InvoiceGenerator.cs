@@ -11,11 +11,14 @@ using iText.Layout;
 using iText.Layout.Borders;
 using iText.Layout.Element;
 using iText.Layout.Properties;
+using Microsoft.AspNetCore.Http.HttpResults;
+using System.Globalization;
 
 namespace EventMaster.Classes
 {
     public class InvoiceGenerator
     {
+
         public byte[] GenerateInvoice(Event @event)
         {
             using (MemoryStream ms = new())
@@ -35,11 +38,11 @@ namespace EventMaster.Classes
 
                 // Fonts
                 // Font size's exchange rate: 1pt => here: 1.5pt
-                PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.UTF8);
-                PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.UTF8);
-                PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.UTF8);
-                PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.UTF8);
-                PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.UTF8);
+                PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
 
                 // Logo
                 string logoPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Images", "only_logo.png");
@@ -50,7 +53,8 @@ namespace EventMaster.Classes
                 logo.SetFixedPosition(25.2f, customSize.GetHeight() - 242.8f - 19.5f);
                 document.Add(logo);
 
-                // Company title
+                #region Header
+                // Add Header
                 Text companyTitleName = new Text("EventMaster\n")
                     .SetFont(quickSandBold)
                     .SetFontSize(38)
@@ -68,15 +72,215 @@ namespace EventMaster.Classes
                     .SetSpacingRatio(1)
                     .SetMultipliedLeading(0.9f)
                     .SetPadding(0)
-                    .SetMargin(0);
+                    .SetMargins(0, 0, 52, 0);
                 companyTitle.Add(companyTitleName);
                 companyTitle.Add(companySecondaryTitle);
-
                 document.Add(companyTitle);
+
+                Text invoiceTitle = new Text("E-SZÁMLA\n")
+                    .SetFont(quickSandSemiBold)
+                    .SetFontSize(51.5f)
+                    .SetTextAlignment(TextAlignment.RIGHT);
+                Text invoiceSerial = new Text("#E-EV-" + @event.Id.ToString("D5"))
+                    .SetFont(quickSand)
+                    .SetFontSize(34f)
+                    .SetTextAlignment(TextAlignment.RIGHT);
+
+                Paragraph invoiceTitleParagraph = new Paragraph()
+                    .SetTextAlignment(TextAlignment.RIGHT)
+                    .SetCharacterSpacing(2f)
+                    .SetSpacingRatio(1)
+                    .SetMultipliedLeading(0.8f)
+                    .SetPadding(0)
+                    .SetMargins(0, 0, 10, 0);
+                invoiceTitleParagraph.Add(invoiceTitle);
+                invoiceTitleParagraph.Add(invoiceSerial);
+                document.Add(invoiceTitleParagraph);
+
+                // Horizontal line
+                LineSeparator line = new(new SolidLine(3));
+                line.SetMarginBottom(20);
+                document.Add(line);
+                #endregion
+
+
+
+                document.Add(CreateHeaderTable(@event));
+
+                #region EventName
+
+                // Event name
+                Text eventNameTitle = new Text("Esemény neve:\n")
+                    .SetFont(quickSandMedium)
+                    .SetFontSize(16.5f)
+                    .SetTextAlignment(TextAlignment.CENTER);
+
+                Text eventNameValue = new Text(@event.Name)
+                    .SetFont(quickSandBold)
+                    .SetFontSize(25.5f)
+                    .SetTextAlignment(TextAlignment.CENTER)
+                    .SetFontColor(new DeviceRgb(38, 85, 118));
+
+                Paragraph eventName = new Paragraph()
+                    .Add(eventNameTitle)
+                    .Add(eventNameValue)
+                    .SetCharacterSpacing(2f)
+                    .SetMargins(40, 0, 20, 0)
+                    .SetMultipliedLeading(0.9f)
+                    .SetTextAlignment(TextAlignment.CENTER);
+
+                document.Add(eventName);
+                #endregion
+
+                #region Items
+                // Items
+                Table itemsTable = new(UnitValue.CreatePercentArray([4, 2, 1, 2, 2]));
+                itemsTable.SetWidth(UnitValue.CreatePercentValue(100));
+                itemsTable.SetFixedLayout();
+
+                float itemRowHeight = 46.5f;
+
+                // Header
+                string[] headerStrings = ["MEGNEVEZÉS", "NETTÓ ÁR", "ÁFA", "ÁFAÉRTÉK", "BRUTTÓ ÁR"];
+
+                foreach (string headerString in headerStrings)
+                {
+                    itemsTable.AddHeaderCell(
+                        new Cell()
+                            .Add(new Paragraph(headerString)
+                            .SetFont(quickSandSemiBold)
+                            .SetFontSize(15f)
+                            .SetTextAlignment(headerString == "MEGNEVEZÉS" ? TextAlignment.LEFT : TextAlignment.RIGHT))
+                            .SetPaddings(5, 0, 5, 0)
+                            .SetBorder(Border.NO_BORDER)
+                            .SetBorderBottom(new SolidBorder(3))
+                            .SetBorderTop(new SolidBorder(1))
+                        );
+                }
+
+                // Items data
+                for (int eventServiceIndex = 0; eventServiceIndex < @event.EventServices.Count; eventServiceIndex++)
+                {
+                    EventService service = @event.EventServices.ToList()[eventServiceIndex];
+
+                    itemsTable.AddCell(
+                        new Cell()
+                            .Add(new Paragraph(service.Service.Name)
+                            .SetFont(quickSandBold)
+                            .SetFontSize(15f)
+                            .SetTextAlignment(TextAlignment.LEFT))
+                            .SetMinHeight(35.5f)
+                            .SetPaddings(7, 0, 7, 0)
+                            .SetBorder(Border.NO_BORDER)
+                            .SetBorderBottom(new SolidBorder(eventServiceIndex == @event.EventServices.Count - 1 ? 3 : 1))
+                        );
+                    int price = service.Price ?? throw new InvalidDataException("Price must be set for all services.");
+
+                    int[] priceValues = [Convert.ToInt32(Math.Round(price / 1.27)), 27, Convert.ToInt32(Math.Round(price - (price / 1.27))), price];
+
+                    for (int priceValueIndex = 0; priceValueIndex < priceValues.Length; priceValueIndex++)
+                    {
+                        itemsTable.AddCell(
+                            new Cell()
+                                .Add(new Paragraph(priceValueIndex == 1 ? 
+                                    priceValues[priceValueIndex] + "%" : 
+                                    priceValues[priceValueIndex].ToString("C0", new CultureInfo("hu-HU")))
+                                .SetFont(quickSand)
+                                .SetFontSize(15f)
+                                .SetTextAlignment(TextAlignment.RIGHT))
+                                .SetMinHeight(35.5f)
+                                .SetPaddings(7, 0, 7, 0)
+                                .SetBorder(Border.NO_BORDER)
+                                .SetBorderBottom(new SolidBorder(eventServiceIndex == @event.EventServices.Count - 1 ? 3 : 1))
+                            );
+                    }
+                }
+                document.Add(itemsTable);
+
+                #endregion
 
                 document.Close();
                 return ms.ToArray();
             }
+        }
+        private static Cell CreateHeaderCell(string text, float height, PdfFont font, int rowSpan = 1, int colspan = 1, int paragraphType = 0)
+        {
+            Paragraph p0 = new Paragraph(text.ToUpper())
+                .SetFont(font)
+                .SetFontSize(19.5f)
+                .SetMultipliedLeading(0.8f)
+                .SetFontColor(new DeviceRgb(38, 85, 118));
+
+            Paragraph p1 = new Paragraph(text)
+                .SetFont(font)
+                .SetMultipliedLeading(1.2f)
+                .SetFontSize(15f);
+
+            Cell cell = new Cell(rowSpan, colspan)
+                    .Add(paragraphType == 0 ? p0 : p1)
+                    .SetTextAlignment(paragraphType == 1 ? TextAlignment.RIGHT : TextAlignment.LEFT)
+                    .SetVerticalAlignment(VerticalAlignment.TOP)
+                    .SetBorder(Border.NO_BORDER)
+                    .SetMinHeight(height);
+            return cell;
+        }
+
+        private Table CreateHeaderTable(Event @event)
+        {
+            // Invoice details
+            Billing billing = @event.Client.Billing;
+            string billingAddress = $"{billing.Zip} {billing.City}, \n{billing.Address}";
+
+            PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.CP1250);
+            PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.CP1250);
+            PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.CP1250);
+            PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
+            PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
+
+            int[] invoiceDetailsTitles = [0, 2, 6, 11];
+            string[] invoiceDetailsValues = ["Vevő", billing.Name, "Számla Kibocsátó", "EventMaster GmbH.", billingAddress, "86150 Augsburg, \nRathaus Platz 2.", "Fizetés", "Bank\nSzámlaszám\nAdószám", "OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", "Mód\nTeljesítés dátuma", $"Átutalás\n{@event.PayDate.ToLongDateString()}", "Dátum", @event.PayDate.ToLongDateString()];
+            Table table = new(UnitValue.CreatePercentArray([10, 10, 1, 10, 10]));
+            table.SetWidth(UnitValue.CreatePercentValue(100));
+
+            table.SetFixedLayout();
+
+            // Define row heights
+            float normalRowHeight = 30f;
+            float higherRowHeight = 50f;
+            float spaceRowHeight = 10f;
+
+            // Row 1
+            table.AddCell(CreateHeaderCell("Vevő", normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
+            table.AddCell(CreateHeaderCell(billing.Name, normalRowHeight, quickSand, paragraphType: 1));
+            table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 7, 1));
+            table.AddCell(CreateHeaderCell("Számla\nKibocsátó", normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
+            table.AddCell(CreateHeaderCell("EventMaster GmbH.", normalRowHeight, quickSand, paragraphType: 1));
+
+            // Row 2
+            table.AddCell(CreateHeaderCell(billingAddress, higherRowHeight, quickSand, paragraphType: 1));
+            table.AddCell(CreateHeaderCell("86150 Augsburg, \nRathaus Platz 2.", higherRowHeight, quickSand, paragraphType: 1));
+
+            // Row 3
+            table.AddCell(CreateHeaderCell("", spaceRowHeight, quickSandSemiBold, 1, 5));
+
+            // Row 4
+            table.AddCell(CreateHeaderCell("Fizetés", normalRowHeight, quickSandSemiBold, 1, 2));
+            table.AddCell(CreateHeaderCell("Bank\nSzámlaszám\nAdószám", normalRowHeight + higherRowHeight, quickSand, 2, 1, 2));
+            table.AddCell(CreateHeaderCell("OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", normalRowHeight + higherRowHeight, quickSand, 2, 1, 1));
+
+            // Row 5
+            table.AddCell(CreateHeaderCell("Mód\nTeljesítés dátuma", higherRowHeight, quickSand, 1, 1, 2));
+            table.AddCell(CreateHeaderCell($"Átutalás\n{@event.PayDate.ToShortDateString()}", higherRowHeight, quickSand, 1, 1, 1));
+
+            // Row 6
+            table.AddCell(CreateHeaderCell("", spaceRowHeight, quickSandSemiBold, 1, 5));
+
+            // Row 7
+            table.AddCell(CreateHeaderCell("Dátum", normalRowHeight, quickSandSemiBold));
+            table.AddCell(CreateHeaderCell(@event.PayDate.ToShortDateString(), normalRowHeight, quickSand, 1, 1, 1));
+            table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 1, 2));
+
+            return table;
         }
     }
 }

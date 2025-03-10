@@ -538,10 +538,7 @@ namespace EventMaster.Controllers
 
             // Generate PDF
             var invoiceGenerator = new InvoiceGenerator();
-            var pdf = invoiceGenerator.GenerateInvoice(new()
-            {
-                ClientId = userId
-            });
+            var pdf = invoiceGenerator.GenerateInvoice(@event);
             if (pdf == null)
                 return StatusCode(500, new
                 {

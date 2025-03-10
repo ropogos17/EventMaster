@@ -891,6 +891,12 @@ namespace EventMaster.Controllers
             public int Price { get; set; }
         }
 
+        public class OfferEventServiceDataDto
+        {
+            public int EventServiceId { get; set; }
+            public int Price { get; set; }
+        }
+
         [HttpPost("events/{eventId}/add-offer")]
         public async Task<IActionResult> AddOffer(int eventId, [FromBody] OfferDataDto offerData)
         {
