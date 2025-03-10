@@ -28,6 +28,15 @@ type ServiceCardProps = {
   addCard?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
   removeCard?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
   paidEvent?: () => void | null;
+  serviceStyles?: {
+    width?: string;
+    height?: string;
+    borderWidth?: string;
+    margin?: string;
+    padding?: string;
+    fontSize?: string;
+    border?: string;
+  } | null;
   editPrice?: boolean | false;
   onChange?: (
     event?: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -41,6 +50,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
     value,
     status,
     giftList,
+    serviceStyles,
     addCard,
     removeCard,
     paidEvent,
@@ -54,8 +64,16 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
         ? "var(--white)"
         : "var(--black)",
   };
+  const propStyles = serviceStyles
+    ? Object.fromEntries(
+        Object.entries(serviceStyles).filter(([_, value]) => !!value),
+      )
+    : {};
   return (
-    <div className={serviceCardStyles.card} style={styles}>
+    <div
+      className={serviceCardStyles.card}
+      style={{ ...styles, ...propStyles }}
+    >
       {(!!paidEvent || title) && (
         <h3>
           {paidEvent ? (

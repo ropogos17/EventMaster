@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom";
 import { fetchUserProfile, logout } from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
+import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
 
 type BasicDataValidationType = {
   name?: string;
@@ -1014,12 +1015,12 @@ const MyAccount = () => {
             <div className={styles["coupon-list"]}>
               {detailedUserData?.coupons?.map((coupon) => (
                 <div className={styles["coupon-item"]}>
-                  <span className={styles["name"]}>{coupon.name}</span> -
-                  {coupon.value ? (
-                    <span className={styles["value"]}> {coupon.value} Ft</span>
-                  ) : (
-                    <span className={styles["value"]}> kupon</span>
-                  )}
+                  <ServiceCard
+                    status={"New"}
+                    title={coupon.name}
+                    value={coupon.value ? `${coupon.value} Ft` : "kupon"}
+                    serviceStyles={{ margin: "0px" }}
+                  />
                 </div>
               ))}
             </div>
