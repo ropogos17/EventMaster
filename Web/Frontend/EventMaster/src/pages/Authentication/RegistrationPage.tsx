@@ -14,6 +14,7 @@ import {
   fetchUserProfile,
   login as userLogin,
 } from "../../../store/user/slice.ts";
+import { enqueueSnackbar } from "notistack";
 
 type ValidationErrorType = {
   name?: string;
@@ -110,31 +111,38 @@ const RegistrationPage = () => {
           case "EmailError":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              email: "Az alábbi e-mail címmel már regisztráltak!",
+              email: e?.response?.data?.message,
             }));
             break;
           case "InvalidError":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              accountType: "Ilyen szerepkör nem létezik!",
+              accountType: e?.response?.data?.message,
             }));
             break;
           case "UserSpaceError":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              name: "A név nem tartalmazhat két szóközt!",
+              name: e?.response?.data?.message,
             }));
             break;
         }
       } else {
         console.log(e);
-        alert("Egyéb hiba történt!");
+        enqueueSnackbar("Egyéb hiba történt!", {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
       }
     }
   };
 
   return (
     <>
+      <div
+        className={"layer"}
+        style={{ backgroundColor: "var(--dark-blue)" }}
+      ></div>
       <div className={styles["upper-triangle-container"]}>
         <div className={styles["upper-triangle"]}></div>
       </div>
@@ -197,11 +205,11 @@ const RegistrationPage = () => {
               name={"accountType"}
               options={[
                 {
-                  id: "client",
+                  id: "Client",
                   value: "Ügyfél",
                 },
                 {
-                  id: "organizer",
+                  id: "Organizer",
                   value: "Szervező",
                 },
               ]}

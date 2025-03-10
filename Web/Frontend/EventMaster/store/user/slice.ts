@@ -10,7 +10,8 @@ type Billing = {
   address?: string;
 };
 
-type User = {
+export type User = {
+  address?: string;
   billing?: Billing;
   birthDate?: Date;
   email: string;
@@ -21,30 +22,110 @@ type User = {
   phoneNumber: string;
   userName: string;
   role: string;
-  gender?: string;
+  gender?: number;
+};
+
+export type DetailedUserDataType = {
+  data: {
+    userName?: string;
+    email?: string;
+    phoneNumber?: string;
+    eventTypes?: {
+      id: number;
+      name: string;
+    }[];
+    location?: string;
+    birthDate?: Date;
+    gender?: number;
+  };
+  roles?: string[];
+  security: {
+    lastPasswordChange?: Date;
+    twoFactorEnabled?: boolean;
+    twoFa?: {
+      mobileApp?: boolean;
+      smsAuth?: boolean;
+      authenticator?: boolean;
+    };
+  };
+  billing?: Billing;
+  coupons?: {
+    name?: string;
+    value?: number;
+  }[];
+  otherInfos?: {
+    registrated: Date;
+    allSpends?: number;
+    allEvents?: string;
+    eventTypes?: {
+      name?: string;
+    }[];
+    reviewsCount?: number;
+    messagesCount?: number;
+    chatsCount?: number;
+    favouriteService?: string;
+    mostExpensiveEvent?: string;
+  };
 };
 
 type UserState = {
   user: User | null;
+  detailedUserData: DetailedUserDataType | null;
   accessToken: string | null;
 };
 
 const initialState: UserState = {
   user: null,
+  detailedUserData: null,
   accessToken: null,
 };
 
 export const fetchUserProfile = createAsyncThunk(
   "user/fetchUserProfile",
   async (accessToken: string, { dispatch }) => {
-    const res = await axiosInstance.get("/api/user/profile", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
+    try {
+      const res = await axiosInstance.get("/api/user/profile", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
 
-    dispatch(setUser({ ...res?.data?.user, role: res?.data.role[0] }));
-    return { status: res.status, data: res.data };
+      dispatch(setUser({ ...res?.data?.user, role: res?.data.roles[0] }));
+      return { status: res.status, data: res.data };
+    } catch (e) {
+      console.error(e);
+    }
+  },
+);
+
+export const fetchDetailedUserData = createAsyncThunk(
+  "user/fetchDetailedUserData",
+  async (
+    { accessToken, role }: { accessToken: string; role: string },
+    { dispatch },
+  ) => {
+    try {
+      let res = null;
+      if (role === "Client") {
+        res = await axiosInstance.get("/api/client/profile", {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+        dispatch(setDetailedUserData(res?.data?.client));
+      } else if (role === "Organizer") {
+        res = await axiosInstance.get("/api/organizer/profile", {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+        dispatch(setDetailedUserData(res?.data?.organizer));
+      } else {
+        return "Invalid role";
+      }
+    } catch (e) {
+      console.error(e);
+    }
   },
 );
 
@@ -58,12 +139,20 @@ export const userSlice = createSlice({
     setUser: (state, action: PayloadAction<User>) => {
       state.user = action.payload;
     },
+    setDetailedUserData: (
+      state,
+      action: PayloadAction<DetailedUserDataType>,
+    ) => {
+      state.detailedUserData = action.payload;
+    },
     logout: (state) => {
       state.user = null;
       state.accessToken = null;
+      state.detailedUserData = null;
     },
   },
 });
 
-export const { login, setUser, logout } = userSlice.actions;
+export const { login, setUser, setDetailedUserData, logout } =
+  userSlice.actions;
 export default userSlice.reducer;

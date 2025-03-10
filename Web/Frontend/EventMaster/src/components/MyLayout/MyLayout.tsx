@@ -3,7 +3,13 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch } from "../../../store/hooks.ts";
-import { fetchUserProfile, login } from "../../../store/user/slice.ts";
+import {
+  fetchDetailedUserData,
+  fetchUserProfile,
+  login,
+} from "../../../store/user/slice.ts";
+import Header from "../Header/Header.tsx";
+import { fetchEventTypes } from "../../../store/events/slice.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -27,8 +33,15 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         const userRes = await dispatch(
           fetchUserProfile(res?.data?.accessToken),
         ).unwrap();
+        dispatch(
+          fetchDetailedUserData({
+            accessToken: res?.data?.accessToken,
+            role: userRes?.data?.roles[0],
+          }),
+        );
+        dispatch(fetchEventTypes(res?.data?.accessToken));
         if (
-          userRes.status === 200 &&
+          userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")
         ) {
           navigate("/");
@@ -41,7 +54,14 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
     }
   };
 
-  return <>{children}</>;
+  return (
+    <>
+      {pathname !== "/auth/login" && pathname !== "/auth/register" && (
+        <Header />
+      )}
+      {children}
+    </>
+  );
 };
 
 export default MyLayout;

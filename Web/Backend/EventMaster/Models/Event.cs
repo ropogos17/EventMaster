@@ -19,6 +19,7 @@ namespace EventMaster.Models
         public bool IsPaid { get; set; } = false;
         public bool IsContractSigned { get; set; } = false;
         public bool IsDeleted { get; set; } = false;
+        public bool RequestedCancel { get; set; } = false;
         public DateTime? RequestedCancelAt { get; set; } = null;
         public int? LocationId { get; set; } = null;
         public required string ClientId { get; set; }

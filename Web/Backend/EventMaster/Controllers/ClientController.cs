@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using NuGet.Packaging;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text.RegularExpressions;
 
 namespace EventMaster.Controllers
 {
@@ -38,11 +39,29 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Billing)
+                .Include(u => u.Coupons)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .Include(u => u.Reviews)
+                .Include(u => u.Chats)
+                .ThenInclude(c => c.Messages)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             bool eventsIsNullOrZero = user.Events == null || user.Events.Count == 0;
             bool chatsIsNullOrZero = user.Chats == null || user.Chats.Count == 0;
@@ -75,29 +94,44 @@ namespace EventMaster.Controllers
                 otherInfos = new
                 {
                     registrated = user.CreatedAt,
-                    allSpends = eventsIsNullOrZero ? null : 
-                            user.Events.SelectMany(e => e.EventServices).Sum(t => t.Price),
+                    allSpends = eventsIsNullOrZero ? null :
+                            user.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Sum(t => t.Price) - user.Events?.Where(e => e.IsPaid).SelectMany(e => e.EventServices).Where(s => s.IsCoupon).Sum(t => t.Price),
                     allEvents = user.Events?.Count ?? 0,
-                    eventTypes = eventsIsNullOrZero ? null : 
-                            user.Events.Select(e => e.EventType).Distinct(),
+                    eventTypes = eventsIsNullOrZero ? null :
+                            user.Events?.Select(e => e.EventType).Distinct(),
                     reviewsCount = user.Reviews?.Count ?? 0,
-                    messagesCount = chatsIsNullOrZero ? (int?)null : 
+                    messagesCount = chatsIsNullOrZero ? (int?)null :
                             user.Chats!.SelectMany(c => c.Messages).Count(),
                     chatsCount = user.Chats?.Count ?? 0,
-                    favouriteService = eventsIsNullOrZero ? null : 
-                            user.Events.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
-                    mostExpensiveEvent = eventsIsNullOrZero ? null : 
-                            user.Events.OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
+                    favouriteService = eventsIsNullOrZero ? null :
+                            user.Events?.SelectMany(e => e.EventServices).Select(s => s.Service).GroupBy(s => s.Name).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key,
+                    mostExpensiveEvent = eventsIsNullOrZero ? null :
+                            user.Events?.Where(e => e.IsPaid).OrderByDescending(e => e.EventServices.Sum(s => s.Price)).FirstOrDefault(),
                 },
 
             };
 
             _logger.LogInformation("Client profile requested for user: {0}", user.UserName);
-            return Ok(clientProfile);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Client profile found",
+                Client = clientProfile
+            });
         }
 
+        public class UpdateClientDto
+        {
+            public string? UserName { get; set; }
+            public string? Email { get; set; }
+            public string? PhoneNumber { get; set; }
+            public DateTime? BirthDate { get; set; }
+            public int? Gender { get; set; }
+        }
+
+
         [HttpPut("profile")]
-        public async Task<IActionResult> UpdateClientProfile([FromBody] (string? UserName, string? Email, string? PhoneNumber, DateTime? BirthDate, int? Gender) updateClientDto)
+        public async Task<IActionResult> UpdateClientProfile([FromBody] UpdateClientDto updateClientDto)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -105,6 +139,17 @@ namespace EventMaster.Controllers
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound("The user was not found.");
+            if (updateClientDto.Email != null && await _userManager.FindByEmailAsync(updateClientDto.Email) != null && user.Id != userId)
+                return BadRequest(new { Type = "EmailError", Message = "Email is already taken." });
+            if (updateClientDto.UserName != null && await _userManager.FindByNameAsync(updateClientDto.UserName) != null && user.Id != userId)
+                return BadRequest(new { Type = "UsernameError", Message = "Username is already taken." });
+            if (updateClientDto.BirthDate != null && updateClientDto.BirthDate.Value > DateTime.Now && DateTime.Now.Subtract(updateClientDto.BirthDate.Value).TotalDays < 6574)
+                return BadRequest(new { Type = "InvalidBirthDateError", Message = "Invalid birth date. The user must be at least 18 years old." });
+            if (updateClientDto.PhoneNumber != null && !Regex.IsMatch(updateClientDto.PhoneNumber, @"^\+[1-9]\d{6,14}$"))
+                return BadRequest(new { Type = "InvalidPhoneNumberError", Message = "Invalid phone number format." });
+            if (updateClientDto.PhoneNumber != null && await _userManager.Users.AnyAsync(u => u.PhoneNumber == updateClientDto.PhoneNumber) && user.Id != userId)
+                return BadRequest(new { Type = "PhoneNumberTakenError", Message = "Phone number is already taken." });
+
 
             user.UserName = updateClientDto.UserName ?? user.UserName;
             user.Email = updateClientDto.Email ?? user.Email;
@@ -116,6 +161,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile updated for user: {0}", user.UserName);
             return Ok(new
             {
+                Type = "Success",
                 Message = "Client profile updated successfully",
                 User = new
                 {
@@ -133,17 +179,39 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             if (user.Events == null || user.Events.Count == 0)
-                return NotFound("The user has no events.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user has no events."
+                });
 
             if (user.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
-                return UnprocessableEntity("Invalid event data. Check database.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "Invalid event data. Check database."
+                });
 
             var events = new
             {
@@ -186,7 +254,7 @@ namespace EventMaster.Controllers
                             @event.Organizer.Id,
                             @event.Organizer.User.UserName
                         },
-                        AllPrice = @event.EventServices.Sum(s => s.Price),
+                        AllPrice = @event.EventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                         @event.IsPaid
                     },
                     @event.Description,
@@ -217,17 +285,40 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventType)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var @event = user.Events.FirstOrDefault(e => e.Id == eventId && !e.IsDeleted);
             if (@event == null)
-                return NotFound("The event was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
             _logger.LogInformation("Client event requested for user: {0}", user.UserName);
-            return Ok(@event);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event found",
+                Event = @event
+            });
         }
 
         [HttpGet("coupons")]
@@ -235,11 +326,21 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Coupons)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var coupons = user.Coupons.Select(c => new
             {
@@ -248,13 +349,18 @@ namespace EventMaster.Controllers
                 c.Value
             });
             _logger.LogInformation("Client coupons requested for user: {0}", user.UserName);
-            return Ok(coupons);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Coupons found",
+                Coupons = coupons
+            });
         }
 
         public class NewEventData
         {
             [Required]
-            public int EventTypeId { get; set; }
+            public string EventType { get; set; }
             [Required]
             public string Name { get; set; }
             public string? Description { get; set; }
@@ -272,22 +378,58 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Coupons)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+
+            if (newEventData.Date <= DateTime.Now)
+                return BadRequest(new
+                {
+                    Type = "InvalidDate",
+                    Message = "Date must be in the future."
+                });
 
             newEventData.Name = newEventData.Name.Trim();
             newEventData.Description = newEventData.Description?.Trim();
             newEventData.PreferedCity = newEventData.PreferedCity.Trim();
 
-            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || newEventData.EventTypeId < 0 || newEventData.Services.Count == 0 || newEventData.Date == null)
-                return BadRequest("Invalid data. Please provide all required fields.");
+            if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || string.IsNullOrEmpty(newEventData.EventType) || newEventData.Services.Count == 0 || newEventData.Date == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidData",
+                    Message = "Invalid data. Please provide all required fields."
+                });
+
+            var eventTypes = await _context.EventTypes.ToListAsync();
+            var eventType = eventTypes.FirstOrDefault(e => e.Name.ToLower() == newEventData.EventType.ToLower());
+            if (eventType == null)
+            {
+                eventType = new EventType
+                {
+                    Name = newEventData.EventType
+                };
+                _context.EventTypes.Add(eventType);
+                await _context.SaveChangesAsync();
+            }
 
             Event newEvent = new Event
             {
-                EventTypeId = newEventData.EventTypeId,
+                EventTypeId = eventType.Id,
                 Name = newEventData.Name,
                 Description = newEventData.Description,
                 Date = newEventData.Date,
@@ -313,7 +455,11 @@ namespace EventMaster.Controllers
                 }
 
                 if (newService == null)
-                    return BadRequest("Error adding service.");
+                    return BadRequest(new
+                    {
+                        Type = "InvalidService",
+                        Message = "Error adding service."
+                    });
 
                 newEvent.EventServices.Add(new EventService
                 {
@@ -325,7 +471,11 @@ namespace EventMaster.Controllers
             {
                 Coupon? coupon = user.Coupons.FirstOrDefault(s => s.Id == couponId);
                 if (coupon == null)
-                    return BadRequest("Invalid coupon id.");
+                    return BadRequest(new
+                    {
+                        Type = "InvalidCoupon",
+                        Message = "Invalid coupon id."
+                    });
 
                 Service? couponService = _context.Services.FirstOrDefault(s => s.Name == coupon.Name);
                 if (couponService == null)
@@ -340,7 +490,11 @@ namespace EventMaster.Controllers
                 }
 
                 if (couponService == null)
-                    return BadRequest("Error adding coupon.");
+                    return BadRequest(new
+                    {
+                        Type = "InvalidService",
+                        Message = "Error adding coupon service."
+                    });
 
                 newEvent.EventServices.Add(new EventService
                 {
@@ -353,30 +507,28 @@ namespace EventMaster.Controllers
             _context.Events.Add(newEvent);
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client event added for user: {0}", user.UserName);
-            Event? addedEvent = await _context.Events
-                .Include(e => e.EventType)
-                .FirstOrDefaultAsync(e => e.Name == newEventData.Name && e.ClientId == user.Id);
 
             return Ok(new
             {
+                Type = "Success",
                 Message = "Client event added successfully",
                 Event = new
                 {
-                    addedEvent.Id,
-                    addedEvent.Name,
-                    addedEvent.Description,
-                    addedEvent.EventType,
-                    addedEvent.Date,
-                    addedEvent.PreferredCity,
-                    addedEvent.PreferredCapacity,
-                    EventServices = addedEvent.EventServices.Select(x => new
+                    newEvent.Id,
+                    newEvent.Name,
+                    newEvent.Description,
+                    newEvent.EventType,
+                    newEvent.Date,
+                    newEvent.PreferredCity,
+                    newEvent.PreferredCapacity,
+                    EventServices = newEvent.EventServices.Select(x => new
                     {
                         x.Id,
                         x.Service.Name,
                         x.IsCoupon,
                         x.IsGift
                     }),
-                    Coupons = addedEvent.EventServices?
+                    Coupons = newEvent.EventServices?
                     .Where(s => s != null && s.Service != null && s.IsCoupon)
                     .Select(s => s.Service.Name)
                     .ToList() ?? []
@@ -391,20 +543,44 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .ThenInclude(s => s.EventService)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .ThenInclude(o => o.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
 
             if (@event == null)
-                return NotFound("The event was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
             if (@event.IsContractSigned || @event.OrganizerId != null)
-                return UnprocessableEntity("The contract is already signed.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The contract is already signed."
+                });
 
             _logger.LogInformation("Client event offers requested for user: {0}", user.UserName);
             return Ok(new
@@ -422,7 +598,7 @@ namespace EventMaster.Controllers
                         o.Organizer.User.UserName,
                         Avatar = Url.Action("GetOrganzierAvatar", "Client", new { organizerId = o.Organizer.Id }, Request.Scheme)
                     },
-                    AllCost = o.OfferEventServices.Sum(s => s.Price),
+                    AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                     Services = o.OfferEventServices.Select(s => new
                     {
                         s.Id,
@@ -439,28 +615,55 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpPost("event/{eventId}/acceptoffer/{offerId}")]
+        [HttpPost("event/{eventId}/accept-offer/{offerId}")]
         public async Task<IActionResult> AcceptClientEventOffer(int eventId, int offerId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Offers)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .Include(e => e.EventServices)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferGifts)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
-                return NotFound("The event was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
             if (@event.IsContractSigned || @event.OrganizerId != null)
-                return UnprocessableEntity("The contract is already signed.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The contract is already signed."
+                });
 
             var offer = @event.Offers.FirstOrDefault(o => o.Id == offerId);
             if (offer == null)
-                return NotFound("The offer was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The offer was not found."
+                });
 
             @event.IsContractSigned = true;
             @event.OrganizerId = offer.OrganizerId;
@@ -473,7 +676,11 @@ namespace EventMaster.Controllers
             {
                 var eventService = eventServices.FirstOrDefault(s => s.Id == offerService.EventServiceId);
                 if (eventService == null)
-                    return UnprocessableEntity("Invalid offer service.");
+                    return UnprocessableEntity(new
+                    {
+                        Type = "UnprocessableEntity",
+                        Message = "The offer service is not found."
+                    });
                 eventServices[eventServices.IndexOf(eventService)].Price = offerService.Price;
                 eventServices[eventServices.IndexOf(eventService)].EventState = new();
             }
@@ -489,7 +696,11 @@ namespace EventMaster.Controllers
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
-            return Ok("Offer accepted successfully");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Offer accepted successfully"
+            });
         }
 
         [HttpDelete("event/{eventId}")]
@@ -497,28 +708,50 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var @event = await _context.Events
                 .Include(e => e.EventServices)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
-                return NotFound("The event was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
 
             //TODO: Find a correct way to cancel the event that is already signed
             if (@event.IsContractSigned || @event.OrganizerId != null)
-                return UnprocessableEntity("The contract is already signed.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The contract is already signed."
+                });
 
             @event.IsDeleted = true;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Client event deleted for user: {0}", user.UserName);
-            return Ok("Event deleted successfully");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Event deleted successfully"
+            });
         }
 
         [HttpPost("event/{eventId}/review")]
@@ -526,33 +759,67 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
 
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Reviews)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
             var @event = await _context.Events
                 .Include(e => e.Organizer)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
-                return NotFound("The event was not found.");
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
 
             // This comes first because the OrganizerId is required for the review
             if (!@event.IsContractSigned || @event.OrganizerId == null)
-                return UnprocessableEntity("The contract is not signed yet.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The contract is not signed yet. Use the delete api."
+                });
 
             if (_context.Reviews.Any(r => r.ClientId == user.Id && (r.EventId == eventId || r.OrganizerId == @event.OrganizerId)))
-                return UnprocessableEntity("The review is already added.");
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The review is already added."
+                });
 
             if (reviewData.Rating < 1 || reviewData.Rating > 5)
-                return BadRequest("Rating must be between 1 and 5.");
+                return BadRequest(new
+                {
+                    Type = "InvalidRating",
+                    Message = "Rating must be between 1 and 5."
+                });
 
             if (string.IsNullOrEmpty(reviewData.Comment))
-                return BadRequest("Comment is required.");
+                return BadRequest(new
+                {
+                    Type = "InvalidComment",
+                    Message = "Comment is required."
+                });
 
             if (reviewData.Comment.Length > 500)
-                return BadRequest("Comment must be less or equal to 500 characters.");
+                return BadRequest(new
+                {
+                    Type = "InvalidComment",
+                    Message = "Comment must be less than 500 characters."
+                });
 
             Review newReview = new()
             {
@@ -566,9 +833,71 @@ namespace EventMaster.Controllers
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Client event review added for user: {0}", user.UserName);
-            return Ok("Review added successfully");
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Review added successfully"
+            });
         }
 
-    }
+        [HttpPut("event/{eventId}/cancel")]
+        public async Task<IActionResult> RequestCancelClientEvent(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _context.Users
+                .Include(u => u.Events)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
 
+            var @event = await _context.Events
+                .Include(e => e.Organizer)
+                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
+            if (@event == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            if (!@event.IsContractSigned || @event.OrganizerId == null)
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The contract is not signed yet. Use the delete api."
+                });
+            if (@event.RequestedCancel)
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The cancel request is already sent."
+                });
+            if (@event.RequestedCancelAt != null && DateTime.Now.Subtract(@event.RequestedCancelAt.Value).TotalDays < 3)
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The cancel request is already sent and not expired yet."
+                });
+
+            @event.RequestedCancel = true;
+            @event.RequestedCancelAt = DateTime.Now;
+            _context.Entry(@event).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Client event cancel request sent for user: {0}", user.UserName);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Cancel request sent successfully"
+            });
+        }
+    }
 }

@@ -58,6 +58,10 @@ const LoginPage = () => {
 
   return (
     <>
+      <div
+        className={"layer"}
+        style={{ backgroundColor: "var(--dark-blue)" }}
+      ></div>
       <div className={styles["upper-triangle-container"]}>
         <div className={styles["upper-triangle"]}></div>
       </div>

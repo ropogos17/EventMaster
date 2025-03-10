@@ -97,7 +97,7 @@ namespace EventMaster.Controllers
             registerDto.Email = registerDto.Email.Trim();
             registerDto.Password = registerDto.Password.Trim();
 
-            if (!await _roleManager.RoleExistsAsync(registerDto.Role))
+            if (!await _roleManager.RoleExistsAsync(registerDto.Role) || registerDto.Role == "Admin" || registerDto.Role == "SuperAdmin")
             {
                 return BadRequest(new
                 {
@@ -134,21 +134,31 @@ namespace EventMaster.Controllers
 
             if (result.Succeeded)
             {
-                var userProfile = new TwoFA
+                var twoFaUser = new TwoFA
                 {
                     UserId = user.Id
                 };
-                _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
-                _context.TwoFAs.Add(userProfile);
+                user.TwoFA = twoFaUser;
 
                 var billing = new Billing
                 {
                     UserId = user.Id,
                     Name = user.UserName
                 };
-                _context.Billings.Add(billing);
+                user.Billing = billing;
 
+                if (registerDto.Role == "Organizer")
+                {
+                    var organizer = new Organizer
+                    {
+                        UserId = user.Id
+                    };
+                    user.Organizer = organizer;
+                }
+
+                _userManager.AddToRoleAsync(user, registerDto.Role).Wait();
                 await _context.SaveChangesAsync();
+                await _userManager.UpdateAsync(user);
 
                 var newUserSession = await _tokenService.CreateUserSessionAsync(user);
                 var token = _tokenService.GenerateAccessToken(user);
@@ -170,9 +180,25 @@ namespace EventMaster.Controllers
             var refreshToken = Request.Cookies["jwt"];
             if (!string.IsNullOrEmpty(refreshToken))
             {
-                await _tokenService.RevokeUserSession(refreshToken);
+                try
+                {
+                    await _tokenService.RevokeUserSession(refreshToken);
+                    Response.Cookies.Delete("jwt");
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "Error",
+                        ex.Message
+                    });
+                }
             }
-            Response.Cookies.Delete("jwt");
+
+            if (User.Identity == null || User.Identity.IsAuthenticated)
+            {
+                await _signInManager.SignOutAsync();
+            }
             return Ok(new
             {
                 Type = "Success",
@@ -237,12 +263,15 @@ namespace EventMaster.Controllers
     // DTOs (Data Transfer Objects)
     public class LoginDto
     {
+        [Required]
         public string Email { get; set; }
+        [Required]
         public string Password { get; set; }
     }
 
     public class RegisterDto
     {
+        [Required]
         public string Username { get; set; }
         [Required]
         [EmailAddress]
