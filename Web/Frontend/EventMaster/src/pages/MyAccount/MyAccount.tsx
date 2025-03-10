@@ -54,6 +54,7 @@ const MyAccount = () => {
     useState<BillingDataValidationType | null>(null);
   const [changePasswordErrors, setChangePasswordErrors] =
     useState<ChangePasswordValidationType | null>(null);
+  const otherInfos = detailedUserData?.otherInfos;
 
   useEffect(() => {
     if (user?.hasAvatar) {
@@ -1030,6 +1031,62 @@ const MyAccount = () => {
         <div className={styles["section-title"]}>
           <h2 className={styles["section-title-text"]}>Egyéb információk</h2>
           <div className={styles["line"]}></div>
+        </div>
+        <div className={styles["items"]}>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Regisztrált: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.registrated
+                ? new Date(otherInfos?.registrated)?.toLocaleDateString()
+                : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Összes költés: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.allSpends ? otherInfos?.allSpends + " Ft" : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Összes rendezvény: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.allEvents ? otherInfos?.allEvents + " db" : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Szervezett rendezvények: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.eventTypes ? otherInfos?.eventTypes.join(", ") : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Értékelések száma: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.reviewsCount
+                ? otherInfos?.reviewsCount + " db"
+                : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Váltott üzenetek száma: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.chatsCount ? otherInfos?.chatsCount + " db" : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>
+              {user?.role === "Client" ? (
+                <>Legkedveltebb szolgáltatás: </>
+              ) : (
+                <>Legnépszerűbb szolgáltatás: </>
+              )}
+            </span>
+            <span className={styles["value"]}>
+              {otherInfos?.mostExpensiveEvent
+                ? otherInfos?.mostExpensiveEvent
+                : "-"}
+            </span>
+          </div>
         </div>
       </div>
     </div>

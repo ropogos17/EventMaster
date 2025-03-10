@@ -46,11 +46,12 @@ export type DetailedUserDataType = {
   billing?: Billing;
   coupons?: {
     name?: string;
-    value?: string;
+    value?: number;
   }[];
   otherInfos?: {
-    registrated?: Date;
+    registrated: Date;
     allSpends?: number;
+    allEvents?: string;
     eventTypes?: {
       name?: string;
     }[];

@@ -147,6 +147,17 @@ body{
     .other-informations{
         margin: 1.5rem 0;
         width: 90%;
+
+        .items{
+
+            .item {
+                margin: 0.7rem 0;
+
+                .name{
+                    font-weight: bold;
+                }
+            }
+        }
     }
 
     .modal-container{
