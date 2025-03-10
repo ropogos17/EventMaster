@@ -160,7 +160,10 @@ namespace EventMaster.Controllers
                     Type = "Unauthorized",
                     Message = "The account is logged out."
                 });
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Organizer!)
+                .ThenInclude(o => o.EventTypes)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -175,7 +178,9 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user is not an organizer."
                 });
-            var organizer = await _context.Organizers.FindAsync(organizerId);
+            var organizer = await _context.Organizers
+                .Include(o => o.EventTypes)
+                .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
@@ -183,30 +188,52 @@ namespace EventMaster.Controllers
                     Message = "The organizer was not found."
                 });
 
-            user.UserName = updateOrganizerDto.UserName?.Trim() ?? user.UserName;
-            user.Email = updateOrganizerDto.Email?.Trim() ?? user.Email;
-            user.PhoneNumber = updateOrganizerDto.PhoneNumber?.Trim() ?? user.PhoneNumber;
-            organizer.Description = updateOrganizerDto.Description?.Trim() ?? organizer.Description;
-            organizer.Location = updateOrganizerDto.Location?.Trim() ?? organizer.Location;
             if (updateOrganizerDto.EventTypes != null)
             {
                 if (organizer.EventTypes == null)
                     organizer.EventTypes = [];
                 else
                     organizer.EventTypes.Clear();
+
+                _context.Entry(organizer).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
                 foreach (var eventType in updateOrganizerDto.EventTypes.Where(e => e != null))
                 {
-                    var eventTypeEntity = await _context.EventTypes.FindAsync(eventType.Trim());
+                    if (string.IsNullOrWhiteSpace(eventType))
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. Please provide all required fields."
+                        });
+                    else if (eventType.Length < 3 || eventType.Length > 50)
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. The event type must be between 3 and 50 characters."
+                        });
+                    else if (eventType.Any(c => !char.IsLetter(c) || char.IsDigit(c)))
+                        return BadRequest(new
+                        {
+                            Type = "BadRequest",
+                            Message = "Invalid event type data. The event type must contain only letters."
+                        });
+
+                    var eventTypeEntity = await _context.EventTypes.FirstOrDefaultAsync(x => x.Name == eventType.Trim());
                     if (eventTypeEntity == null)
                     {
                         var newEventType = new EventType { Name = eventType.Trim() };
                         await _context.EventTypes.AddAsync(newEventType);
                         eventTypeEntity = newEventType;
                     }
-
                     organizer.EventTypes.Add(eventTypeEntity);
                 }
             }
+
+            user.UserName = updateOrganizerDto.UserName?.Trim() ?? user.UserName;
+            user.Email = updateOrganizerDto.Email?.Trim() ?? user.Email;
+            user.PhoneNumber = updateOrganizerDto.PhoneNumber?.Trim() ?? user.PhoneNumber;
+            organizer.Description = updateOrganizerDto.Description?.Trim() ?? organizer.Description;
+            organizer.Location = updateOrganizerDto.Location?.Trim() ?? organizer.Location;
             _context.Entry(organizer).State = EntityState.Modified;
             await _context.SaveChangesAsync();
 
@@ -214,14 +241,15 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile updated for user: {0}", user.UserName);
             return Ok(new
             {
-                Message = "Client profile updated successfully",
+                Message = "Organizer profile updated successfully",
                 User = new
                 {
                     user.UserName,
                     user.Email,
                     user.PhoneNumber,
-                    user.BirthDate,
-                    user.Gender
+                    organizer.Description,
+                    organizer.Location,
+                    organizer.EventTypes
                 }
             });
         }

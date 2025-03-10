@@ -303,10 +303,10 @@ namespace EventMaster.Controllers
             _context.Entry(user!.Billing).State = EntityState.Modified;
 
             await _context.SaveChangesAsync();
-            _logger.LogInformation("Client billing updated for user: {0}", user.UserName);
+            _logger.LogInformation("Billing updated for user: {0}", user.UserName);
             return Ok(new
             {
-                Message = "Client billing updated successfully",
+                Message = "Billing updated successfully",
                 Billing = new
                 {
                     user.Billing.Name,
