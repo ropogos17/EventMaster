@@ -1,4 +1,5 @@
 ﻿using EventMaster.Models;
+using iText.Commons.Actions;
 using iText.IO.Font;
 using iText.IO.Font.Constants;
 using iText.IO.Image;
@@ -6,7 +7,9 @@ using iText.Kernel.Colors;
 using iText.Kernel.Font;
 using iText.Kernel.Geom;
 using iText.Kernel.Pdf;
+using iText.Kernel.Pdf.Canvas;
 using iText.Kernel.Pdf.Canvas.Draw;
+using iText.Kernel.Pdf.Event;
 using iText.Layout;
 using iText.Layout.Borders;
 using iText.Layout.Element;
@@ -44,6 +47,9 @@ namespace EventMaster.Classes
                 PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
                 PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
 
+                // Add footer
+                pdf.AddEventHandler(PdfDocumentEvent.END_PAGE, new FooterEventHandler(document, quickSand));
+
                 // Logo
                 string logoPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Images", "only_logo.png");
                 ImageData imageData = ImageDataFactory.Create(logoPath);
@@ -72,7 +78,7 @@ namespace EventMaster.Classes
                     .SetSpacingRatio(1)
                     .SetMultipliedLeading(0.9f)
                     .SetPadding(0)
-                    .SetMargins(0, 0, 52, 0);
+                    .SetMargins(0, 0, 40, 0);
                 companyTitle.Add(companyTitleName);
                 companyTitle.Add(companySecondaryTitle);
                 document.Add(companyTitle);
@@ -196,7 +202,51 @@ namespace EventMaster.Classes
                     }
                 }
                 document.Add(itemsTable);
+                #endregion
 
+                #region Summary
+                // Summary
+                Table summaryTable = new(UnitValue.CreatePercentArray([499, 196, 305]));
+                summaryTable.SetWidth(UnitValue.CreatePercentValue(100));
+                summaryTable.SetFixedLayout();
+
+                float summaryRowHeight = 77.8f;
+
+                Cell comment = new Cell()
+                    .SetMaxWidth(316.95f)
+                    .Add(new Paragraph("Megjegyzés: -")
+                    .SetFont(quickSand)
+                    .SetFontSize(16.5f)
+                    .SetTextAlignment(TextAlignment.LEFT))
+                    .SetVerticalAlignment(VerticalAlignment.MIDDLE)
+                    .SetMinHeight(summaryRowHeight)
+                    .SetBorder(Border.NO_BORDER);
+                summaryTable.AddCell(comment);
+
+                Cell summaryTitleCell = new Cell()
+                    .SetMaxWidth(124.5f)
+                    .Add(new Paragraph("ÖSSZESEN:")
+                    .SetFont(quickSandSemiBold)
+                    .SetFontColor(new DeviceRgb(38, 85, 118))
+                    .SetFontSize(21f)
+                    .SetTextAlignment(TextAlignment.RIGHT))
+                    .SetVerticalAlignment(VerticalAlignment.MIDDLE)
+                    .SetMinHeight(summaryRowHeight)
+                    .SetBorder(Border.NO_BORDER);
+                summaryTable.AddCell(summaryTitleCell);
+
+                Cell summaryValueCell = new Cell()
+                    .SetMaxWidth(193.75f)
+                    .Add(new Paragraph(@event.EventServices.Sum(es => es.Price).Value.ToString("C0", new CultureInfo("hu-HU")))
+                    .SetFont(quickSandSemiBold)
+                    .SetFontSize(21f)
+                    .SetTextAlignment(TextAlignment.RIGHT))
+                    .SetVerticalAlignment(VerticalAlignment.MIDDLE)
+                    .SetMinHeight(summaryRowHeight)
+                    .SetBorder(Border.NO_BORDER);
+                summaryTable.AddCell(summaryValueCell);
+
+                document.Add(summaryTable);
                 #endregion
 
                 document.Close();
@@ -231,11 +281,8 @@ namespace EventMaster.Classes
             Billing billing = @event.Client.Billing;
             string billingAddress = $"{billing.Zip} {billing.City}, \n{billing.Address}";
 
-            PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.CP1250);
             PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.CP1250);
-            PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.CP1250);
             PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
-            PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
 
             int[] invoiceDetailsTitles = [0, 2, 6, 11];
             string[] invoiceDetailsValues = ["Vevő", billing.Name, "Számla Kibocsátó", "EventMaster GmbH.", billingAddress, "86150 Augsburg, \nRathaus Platz 2.", "Fizetés", "Bank\nSzámlaszám\nAdószám", "OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", "Mód\nTeljesítés dátuma", $"Átutalás\n{@event.PayDate.ToLongDateString()}", "Dátum", @event.PayDate.ToLongDateString()];
@@ -281,6 +328,105 @@ namespace EventMaster.Classes
             table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 1, 2));
 
             return table;
+        }
+    }
+
+    public class FooterEventHandler : AbstractPdfDocumentEventHandler
+    {
+        private Document document;
+        private PdfFont font;
+
+        public FooterEventHandler(Document document, PdfFont font)
+        {
+            this.document = document;
+            this.font = font;
+        }
+
+        //protected override void OnAcceptedEvent(AbstractPdfDocumentEvent @event)
+        //{
+        //    PdfDocumentEvent docEvent = (PdfDocumentEvent)@event;
+        //    PdfDocument pdf = docEvent.GetDocument();
+        //    PdfPage page = docEvent.GetPage();
+        //    Rectangle pageSize = page.GetPageSize();
+
+        //    int currentPage = pdf.GetPageNumber(page);
+        //    int totalPages = pdf.GetNumberOfPages();
+
+        //    Table footerTable = new Table([1, 2, 1])
+        //        .SetHeight(50.9f)
+        //        .SetFixedPosition(79.4f, 30, 635.2f)
+        //        .SetFont(font)
+        //        .SetFontSize(17.4f)
+        //        .SetBorder(Border.NO_BORDER)
+        //        .SetBorderTop(new SolidBorder(3));
+
+        //    Cell leftCell = new Cell()
+        //        .SetMaxWidth(158.8f)
+        //        .SetBorder(Border.NO_BORDER);
+        //    footerTable.AddCell(leftCell);
+
+        //    Cell centerCell = new Cell()
+        //        .SetMaxWidth(317.6f)
+        //        .Add(new Paragraph("© EventMaster GmbH. 2025")
+        //            .SetTextAlignment(TextAlignment.CENTER)
+        //            .SetMargin(0)
+        //            .SetVerticalAlignment(VerticalAlignment.MIDDLE))
+        //        .SetBorder(Border.NO_BORDER);
+        //    footerTable.AddCell(centerCell);
+
+        //    Cell rightCell = new Cell()
+        //        .SetMaxWidth(158.8f)
+        //        .Add(new Paragraph($"Oldal {currentPage}/{totalPages}")
+        //            .SetTextAlignment(TextAlignment.RIGHT)
+        //            .SetMargin(0)
+        //            .SetVerticalAlignment(VerticalAlignment.MIDDLE))
+        //        .SetBorder(Border.NO_BORDER);
+        //    footerTable.AddCell(rightCell);
+
+        //    document.Add(footerTable);
+        //}
+
+        protected override void OnAcceptedEvent(AbstractPdfDocumentEvent @event)
+        {
+            PdfDocumentEvent docEvent = (PdfDocumentEvent)@event;
+            PdfDocument pdf = docEvent.GetDocument();
+            PdfPage page = docEvent.GetPage();
+            Rectangle pageSize = page.GetPageSize();
+            PdfCanvas canvas = new(page);
+
+            // Get font for text
+            float footerY = pageSize.GetBottom() + 79.4f;
+            float textY = footerY - 30;
+
+            // Draw line
+            canvas.SaveState()
+                .SetStrokeColor(color: new DeviceRgb(38, 85, 118))
+                .SetLineWidth(3f)
+                .MoveTo(pageSize.GetLeft() + 79.4, footerY)
+                .LineTo(pageSize.GetRight() - 79.4, footerY)
+                .Stroke()
+                .RestoreState();
+
+            // Draw page numbers on left
+            int currentPage = pdf.GetPageNumber(page);
+            int totalPages = pdf.GetNumberOfPages();
+            String pageText = $"Oldal {currentPage}/{totalPages}";
+            float pageTextWidth = font.GetWidth(pageText, 17.4f);
+            canvas.BeginText()
+                .SetFontAndSize(font, 17.4f)
+                .MoveText(pageSize.GetWidth() - 79.4f - pageTextWidth, textY)
+                .ShowText(pageText)
+                .EndText();
+
+            // Draw copyright in center
+            String copyrightText = "© EventMaster GmbH. 2025";
+            float textWidth = font.GetWidth(copyrightText, 17.4f);
+            float centerX = (pageSize.GetWidth() - textWidth) / 2;
+            canvas.BeginText()
+                .SetFontAndSize(font, 17.4f)
+                .MoveText(centerX, textY)
+                .ShowText(copyrightText)
+                .EndText();
         }
     }
 }

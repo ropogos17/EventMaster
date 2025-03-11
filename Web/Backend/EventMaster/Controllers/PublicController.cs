@@ -38,6 +38,11 @@ namespace EventMaster.Controllers
         public async Task<IActionResult> GetOrganizers()
         {
             var organizers = await _context.Users
+                .Include(u => u.Organizer)
+                .Include(u => u.Organizer!.Events)
+                .Include(u => u.Organizer!.EventTypes)
+                .Include(u => u.Organizer!.User)
+                .Include(u => u.Organizer!.User!.Reviews)
                 .Where(u => u.Organizer != null && u.Organizer.User != null && !u.Organizer.User.IsDeleted)
                 .Select(u => u.Organizer).ToListAsync();
             if (organizers == null || organizers.Count == 0)
@@ -57,7 +62,7 @@ namespace EventMaster.Controllers
                         o.User.UserName,
                         AvatarUrl = o.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "", new { userId = o.User.Id }, Request.Scheme) : null,
                         o.Description,
-                        o.Events?.Count,
+                        AllEvents = o.Events?.Count,
                         EventTypes = o.EventTypes?.Select(e => e.Name),
                         Contact = new
                         {
@@ -68,11 +73,11 @@ namespace EventMaster.Controllers
                         Reviews = new
                         {
                             rating,
-                            Rating = allReviews?.Select(r => new
+                            Ratings = allReviews?.Select(r => new
                             {
                                 r.Id,
                                 r.Client?.UserName,
-                                r.Rating,
+                                RatingValue = r.Rating,
                                 r.Comment,
                                 r.CreatedAt
                             })
