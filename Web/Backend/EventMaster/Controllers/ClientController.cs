@@ -440,6 +440,28 @@ namespace EventMaster.Controllers
                 EventServices = [],
             };
 
+            // Add place as a service
+            Service? placeService = _context.Services.FirstOrDefault(s => s.Name == "place");
+            if (placeService == null) {
+                _context.Services.Add(new Service
+                {
+                    Name = "place"
+                });
+                await _context.SaveChangesAsync();
+                placeService = _context.Services.FirstOrDefault(s => s.Name == "place");
+            }
+            if (placeService == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidService",
+                    Message = "Error adding place service."
+                });
+            newEvent.EventServices.Add(new EventService
+            {
+                Service = placeService
+            });
+
+            // Add services
             foreach (var service in newEventData.Services)
             {
                 Service? newService = _context.Services.FirstOrDefault(s => s.Name == service);

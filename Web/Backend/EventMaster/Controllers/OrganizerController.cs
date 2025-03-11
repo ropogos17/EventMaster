@@ -937,16 +937,21 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user is not an organizer."
                 });
-            var organizer = await _context.Organizers.Include(o => o.EventTypes)
-                .Include(o => o.User).FirstOrDefaultAsync(o => o.Id == organizerId);
+            var organizer = await _context.Organizers
+                .Include(o => o.EventTypes)
+                .Include(o => o.User)
+                .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.Include(e => e.EventType).Include(e => e.Offers)
-                .Include(e => e.EventServices).FirstOrDefaultAsync(e => e.Id == eventId);
+            var @event = await _context.Events
+                .Include(e => e.EventType)
+                .Include(e => e.Offers)
+                .Include(e => e.EventServices)
+                .FirstOrDefaultAsync(e => e.Id == eventId);
             if (@event == null || @event.OrganizerId != null || @event.IsDeleted
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
