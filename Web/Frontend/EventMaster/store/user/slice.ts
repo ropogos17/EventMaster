@@ -28,6 +28,7 @@ export type User = {
 export type DetailedUserDataType = {
   data: {
     userName?: string;
+    description?: string;
     email?: string;
     phoneNumber?: string;
     eventTypes?: {

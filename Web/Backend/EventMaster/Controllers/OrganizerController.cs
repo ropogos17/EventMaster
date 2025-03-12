@@ -100,6 +100,7 @@ namespace EventMaster.Controllers
                 userName = user.UserName,
                 email = user.Email,
                 phoneNumber = user.PhoneNumber,
+                organizer.Description,
                 organizer.Location,
                 organizer.EventTypes
             };

@@ -24,6 +24,7 @@ import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
 import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
 import { fetchEventTypes } from "../../../store/events/slice.ts";
+import Textarea from "../../components/Textarea/Textarea.tsx";
 
 type BasicDataValidationType = {
   name?: string;
@@ -32,6 +33,7 @@ type BasicDataValidationType = {
   birthDate?: string;
   gender?: string;
   address?: string;
+  description?: string;
   eventTypes?: string;
 };
 
@@ -142,14 +144,14 @@ const MyAccount = () => {
     e.preventDefault();
     setBasicDataErrors(null);
     const formData = new FormData(e.currentTarget);
-    const { name, email, phone, birthDate, gender, address } =
+    const { name, email, phone, birthDate, gender, description, address } =
       Object.fromEntries(formData.entries()) as Record<string, string>;
 
     const requiredFields =
       role === "Client"
         ? [name, email, phone, birthDate, gender]
         : role === "Organizer"
-          ? [name, email, phone, address]
+          ? [name, email, phone, description, address]
           : [name, email, phone];
 
     // Checking empty fields
@@ -254,6 +256,9 @@ const MyAccount = () => {
                 ...(name !== user?.userName ? { UserName: name } : {}),
                 ...(email !== user?.email ? { Email: email } : {}),
                 ...(phone !== user?.phoneNumber ? { PhoneNumber: phone } : {}),
+                ...(description !== detailedUserData?.data?.description
+                  ? { Description: description }
+                  : {}),
                 ...(address !== user?.address ? { Location: address } : {}),
                 EventTypes: organizerEventTypes,
               },
@@ -498,11 +503,20 @@ const MyAccount = () => {
         navigate("/auth/login");
       }
     } catch (e) {
-      if (axios.isAxiosError(e) && (e?.status === 401 || e?.status === 404)) {
-        enqueueSnackbar("Kérem jelentkezzen be!", {
-          variant: "error",
-          autoHideDuration: 5000,
-        });
+      if (axios.isAxiosError(e)) {
+        if (e?.status === 401 || e?.status === 404) {
+          enqueueSnackbar("Kérem jelentkezzen be!", {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
+          return;
+        } else if (e?.status === 400) {
+          enqueueSnackbar(e?.response?.data?.message, {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
+          return;
+        }
       } else {
         enqueueSnackbar("Hiba történt a törlés során!", {
           variant: "error",
@@ -839,6 +853,29 @@ const MyAccount = () => {
           <>
             <div className={styles["form-group"]}>
               <label htmlFor="address" className={styles["form-label"]}>
+                Leírás
+              </label>
+              <Textarea
+                name={"description"}
+                id={"description"}
+                defaultValue={detailedUserData?.data?.description}
+                onChange={() => {}}
+                required={true}
+                styles={{
+                  border: basicDataErrors?.description
+                    ? "3px solid var(--red)"
+                    : "2px solid var(--dark-blue)",
+                }}
+                placeholder={"Leírás..."}
+              />
+              {basicDataErrors?.description && (
+                <span className={styles["danger-text"]}>
+                  {basicDataErrors?.description}
+                </span>
+              )}
+            </div>
+            <div className={styles["form-group"]}>
+              <label htmlFor="address" className={styles["form-label"]}>
                 Székhely
               </label>
               <Input
@@ -1071,7 +1108,7 @@ const MyAccount = () => {
           >
             Kétlépcsős azonosítás bekapcsolása
           </Button>
-          <span>SMS kód, Autentikátor, Mobil app</span>
+          <span>SMS kód, Autentikátor</span>
         </div>
         <div className={styles["secure-group"]}>
           <Button
