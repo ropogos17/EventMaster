@@ -17,7 +17,9 @@ dialog.modal{
         margin: 15px 10px;
 
         .back-icon{
-            height: 22px;
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
         }
 
         .title{

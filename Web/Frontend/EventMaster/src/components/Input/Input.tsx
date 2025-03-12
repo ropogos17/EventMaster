@@ -17,6 +17,9 @@ type InputProps = {
   placeholder?: string;
   defaultValue?: string | number | Date;
   required?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
   onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
@@ -29,6 +32,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       defaultValue,
       styles,
       placeholder,
+      min = 0,
+      max = 0,
+      step = 0,
       required = false,
       onChange,
     },
@@ -45,6 +51,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         id={id || ""}
         type={type}
         name={name}
+        min={min}
+        max={max}
+        step={step}
         ref={ref}
         defaultValue={
           defaultValue instanceof Date

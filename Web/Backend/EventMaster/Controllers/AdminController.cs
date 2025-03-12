@@ -432,5 +432,45 @@ namespace EventMaster.Controllers
                 Message = "Coupon added successfully"
             });
         }
+
+        [HttpDelete("user/{id}/remove-coupon/{couponId}")]
+        public async Task<IActionResult> RemoveCoupon(string id, int couponId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var couponUser = await _context.Users.Include(u => u.Coupons).FirstOrDefaultAsync(u => u.Id == id);
+            if (couponUser == null || couponUser.IsDeleted || !_userManager.IsInRoleAsync(couponUser, "Client").Result)
+                return BadRequest(new
+                {
+                    Type = "InvalidId",
+                    Message = "User not found"
+                });
+            var coupon = await _context.Set<Coupon>().FirstOrDefaultAsync(c => c.Id == couponId && c.ClientId == id);
+            if (coupon == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidId",
+                    Message = "Coupon not found"
+                });
+            _context.Set<Coupon>().Remove(coupon);
+            await _context.SaveChangesAsync();
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Coupon removed successfully"
+            });
+        }
     }
 }

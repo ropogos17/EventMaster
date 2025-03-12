@@ -8,10 +8,19 @@ type ModalProps = {
   title: string;
   type: string;
   modalRef: React.RefObject<HTMLDialogElement>;
+  titleFontSize?: string;
+  backButtonFontSize?: string;
   children?: React.ReactNode;
 };
 
-const Modal: React.FC<ModalProps> = ({ title, type, modalRef, children }) => {
+const Modal: React.FC<ModalProps> = ({
+  title,
+  type,
+  modalRef,
+  titleFontSize = "1.2rem",
+  backButtonFontSize = "1.5rem",
+  children,
+}) => {
   return (
     <dialog
       ref={modalRef}
@@ -34,11 +43,14 @@ const Modal: React.FC<ModalProps> = ({ title, type, modalRef, children }) => {
               type === "pendingEvent"
                 ? "var(--dark-green)"
                 : "var(--dark-blue)",
+            fontSize: backButtonFontSize,
           }}
           onClick={() => modalRef.current?.close()}
         />
         <div className={styles["title"]}>
-          <Title styles={{ margin: "0px", fontSize: "18px" }}>{title}</Title>
+          <Title styles={{ margin: "0px", fontSize: titleFontSize }}>
+            {title}
+          </Title>
         </div>
       </header>
       {children}

@@ -82,7 +82,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
           <Link to={"/about"} onClick={() => setShowMobileMenu(false)}>
             Rólunk
           </Link>
-          <Link to={"/about"} onClick={() => setShowMobileMenu(false)}>
+          <Link to={"/organizers"} onClick={() => setShowMobileMenu(false)}>
             Szervezők
           </Link>
           <Link to={"/contact"} onClick={() => setShowMobileMenu(false)}>

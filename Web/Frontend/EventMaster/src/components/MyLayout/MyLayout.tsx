@@ -10,6 +10,8 @@ import {
 } from "../../../store/user/slice.ts";
 import Header from "../Header/Header.tsx";
 import { fetchEventTypes } from "../../../store/events/slice.ts";
+import Footer from "../Footer/Footer.tsx";
+import { fetchOrganizers } from "../../../store/organizers/slice.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -22,6 +24,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    dispatch(fetchOrganizers());
     refreshToken();
   }, []);
 
@@ -48,7 +51,11 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         }
       }
     } catch (e) {
-      if (axios.isAxiosError(e) && pathname !== "/") {
+      if (
+        axios.isAxiosError(e) &&
+        pathname !== "/" &&
+        pathname !== "/organizers"
+      ) {
         navigate("/auth/login");
       }
     }
@@ -60,6 +67,9 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         <Header />
       )}
       {children}
+      {pathname !== "/auth/login" &&
+        pathname !== "/auth/register" &&
+        pathname !== "/" && <Footer />}
     </>
   );
 };

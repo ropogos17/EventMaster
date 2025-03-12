@@ -1,0 +1,23 @@
+.review{
+    background-color: var(--sky-blue);
+    color: var(--white);
+    border-radius: 5px;
+    padding: 1rem;
+    margin-top: 1rem;
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+        margin-bottom: 1rem;
+
+        .review-username {
+            font-size: 1.2rem;
+        }
+
+    }
+
+    .review-text{
+        display: inline-block;
+    }
+}

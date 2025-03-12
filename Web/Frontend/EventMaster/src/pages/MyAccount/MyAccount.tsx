@@ -15,7 +15,11 @@ import Input from "../../components/Input/Input.tsx";
 import axios from "axios";
 import Select from "../../components/Select/Select.tsx";
 import { useNavigate } from "react-router-dom";
-import { fetchUserProfile, logout } from "../../../store/user/slice.ts";
+import {
+  fetchDetailedUserData,
+  fetchUserProfile,
+  logout,
+} from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
 import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
@@ -264,6 +268,7 @@ const MyAccount = () => {
             if (res.status === 200) {
               if (accessToken) {
                 dispatch(fetchUserProfile(accessToken));
+                dispatch(fetchDetailedUserData({ role, accessToken }));
                 dispatch(fetchEventTypes(accessToken));
               }
               enqueueSnackbar("Sikeres mentés!", {
