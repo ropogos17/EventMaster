@@ -3,6 +3,7 @@
     flex-direction: column;
     align-items: center;
     margin-bottom: 1rem;
+    min-height: calc(100vh - 65px - 30px - 1rem);
 
     .search-label{
         color: var(--dark-blue);
@@ -69,24 +70,7 @@
             flex-direction: column;
             margin-top: 1rem;
             gap: 1.5rem;
-
-            .info{
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                margin-bottom: 0.8rem;
-
-                .contact-link{
-                    color: var(--black);
-                }
-            }
         }
-    }
-
-    .map{
-        display: flex;
-        justify-content: center;
-        margin: 1.5rem 0;
     }
 
     .avg-review{

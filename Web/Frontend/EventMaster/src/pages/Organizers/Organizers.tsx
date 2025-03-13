@@ -3,12 +3,7 @@ import Title from "../../components/Title/Title.tsx";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import Select from "../../components/Select/Select.tsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faEnvelope,
-  faLocationDot,
-  faPhone,
-  faSliders,
-} from "@fortawesome/free-solid-svg-icons";
+import { faSliders } from "@fortawesome/free-solid-svg-icons";
 import Input from "../../components/Input/Input.tsx";
 import { useEffect, useRef, useState } from "react";
 import ShortInfoCard from "../../components/ShortInfoCard/ShortInfoCard.tsx";
@@ -16,6 +11,7 @@ import { fetchOrganizers, Organizer } from "../../../store/organizers/slice.ts";
 import Modal from "../../components/Modal/Modal.tsx";
 import RatingStars from "../../components/RatingStars/RatingStars.tsx";
 import ReviewCard from "../../components/ReviewCard/ReviewCard.tsx";
+import ContactInfos from "../../components/ContactInfos/ContactInfos.tsx";
 
 const Organizers = () => {
   const { organizers } = useAppSelector((state) => state.organizers);
@@ -30,7 +26,6 @@ const Organizers = () => {
   const [chosenOrganizer, setChosenOrganizer] = useState<Organizer | null>(
     null,
   );
-  const [coordinates, setCoordinates] = useState<[number, number] | null>(null);
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   const dispatch = useAppDispatch();
@@ -38,12 +33,6 @@ const Organizers = () => {
   useEffect(() => {
     dispatch(fetchOrganizers());
   }, []);
-
-  useEffect(() => {
-    if (chosenOrganizer) {
-      getCoordinates();
-    }
-  }, [chosenOrganizer]);
 
   const getReviewText = (rating: number) => {
     if (rating >= 1.0 && rating < 2.0) {
@@ -58,36 +47,6 @@ const Organizers = () => {
       return "Kiváló";
     } else {
       return "Nincs értékelés";
-    }
-  };
-
-  const getCoordinates = async () => {
-    try {
-      if (!!chosenOrganizer?.contact?.location === false) {
-        return;
-      }
-      const encodedAddress = encodeURIComponent(
-        chosenOrganizer?.contact?.location,
-      );
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodedAddress}&format=json&limit=1`,
-        {
-          headers: {
-            "User-Agent": "YourAppName/1.0", // Required by Nominatim's usage policy
-          },
-        },
-      );
-
-      const data = await response.json();
-
-      if (data && data.length > 0) {
-        console.log(data);
-        setCoordinates([parseFloat(data[0].lat), parseFloat(data[0].lon)]);
-      } else {
-        return;
-      }
-    } catch (err) {
-      console.error(err);
     }
   };
 
@@ -149,42 +108,9 @@ const Organizers = () => {
 
           <div className={styles["contact"]}>
             <h2 className={styles["subtitle"]}>Kapcsolat</h2>
-            <div className={styles["contact-infos"]}>
-              <div className={styles["info"]}>
-                <FontAwesomeIcon icon={faEnvelope} />
-                <a
-                  href={`mailto:${chosenOrganizer?.contact?.email}`}
-                  className={styles["contact-link"]}
-                >
-                  {chosenOrganizer?.contact?.email || ""}
-                </a>
-              </div>
-              <div className={styles["info"]}>
-                <FontAwesomeIcon icon={faPhone} />
-                <a
-                  href={`tel:${chosenOrganizer?.contact?.phoneNumber}`}
-                  className={styles["contact-link"]}
-                >
-                  {chosenOrganizer?.contact?.phoneNumber || ""}
-                </a>
-              </div>
-              <div className={styles["info"]}>
-                <FontAwesomeIcon icon={faLocationDot} />
-                <span>{chosenOrganizer?.contact?.location || "-"}</span>
-              </div>
-            </div>
+            <ContactInfos chosenOrganizer={chosenOrganizer} />
           </div>
         </div>
-
-        {!!coordinates && (
-          <div className={styles["map"]}>
-            <iframe
-              width={"95%"}
-              height={200}
-              src={`https://www.openstreetmap.org/export/embed.html?bbox=${coordinates[1] - 0.01},${coordinates[0] - 0.01},${coordinates[1] + 0.01},${coordinates[0] + 0.01}&layer=mapnik&marker=${coordinates[0]},${coordinates[1]}`}
-            ></iframe>
-          </div>
-        )}
 
         <div className={styles["avg-review"]}>
           <h2>Értékelés</h2>

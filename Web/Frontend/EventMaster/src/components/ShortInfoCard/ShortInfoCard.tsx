@@ -26,14 +26,14 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
   modalRef,
   setChosenOrganizer,
 }) => {
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { accessToken } = useAppSelector((state) => state.user);
   const [avatar, setAvatar] = useState<string | null>(null);
 
   useEffect(() => {
-    if (type === "dark" && user?.hasAvatar) {
+    if (type === "dark" && organizer?.avatarUrl) {
       fetchAvatar();
     }
-  }, [user]);
+  }, [organizer]);
 
   const fetchAvatar = async () => {
     const res = await axiosInstance.get("/api/user/avatar", {

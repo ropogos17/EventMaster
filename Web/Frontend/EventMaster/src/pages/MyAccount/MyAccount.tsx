@@ -852,7 +852,7 @@ const MyAccount = () => {
         ) : user?.role === "Organizer" ? (
           <>
             <div className={styles["form-group"]}>
-              <label htmlFor="address" className={styles["form-label"]}>
+              <label htmlFor="description" className={styles["form-label"]}>
                 Leírás
               </label>
               <Textarea

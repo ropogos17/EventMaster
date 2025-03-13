@@ -60,7 +60,7 @@ namespace EventMaster.Controllers
                         o!.Id,
                         Rating = rating,
                         o.User.UserName,
-                        AvatarUrl = o.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "", new { userId = o.User.Id }, Request.Scheme) : null,
+                        AvatarUrl = o.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "Public", new { organizerId = o.Id }) : null,
                         o.Description,
                         AllEvents = o.Events?.Count,
                         EventTypes = o.EventTypes?.Select(e => e.Name),
