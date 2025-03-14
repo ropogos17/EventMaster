@@ -491,8 +491,14 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The event was not found."
                 });
-            @event.IsPaid = !@event.IsPaid;
-            @event.PayDate = @event.IsPaid ? DateTime.Now : default;
+            if (@event.IsPaid || @event.PayDate != null)
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "The event is already paid."
+                });
+            @event.IsPaid = true;
+            @event.PayDate = DateTime.Now;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             _logger.LogInformation("Event paid for organizer: {0}", user.UserName);

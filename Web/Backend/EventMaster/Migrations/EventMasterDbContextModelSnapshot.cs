@@ -125,7 +125,7 @@ namespace EventMaster.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Date")
+                    b.Property<DateTime?>("Date")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
@@ -154,7 +154,7 @@ namespace EventMaster.Migrations
                     b.Property<int?>("OrganizerId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("PayDate")
+                    b.Property<DateTime?>("PayDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PreferredCapacity")

@@ -24,6 +24,11 @@ namespace EventMaster.Classes
 
         public byte[] GenerateInvoice(Event @event)
         {
+            if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
+            {
+                throw new ArgumentNullException(nameof(@event));
+            }
+
             using (MemoryStream ms = new())
             {
                 // Initialize PDF document
@@ -277,6 +282,12 @@ namespace EventMaster.Classes
 
         private Table CreateHeaderTable(Event @event)
         {
+            if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
+            {
+                throw new ArgumentNullException(nameof(@event));
+            }
+            DateTime payDate = @event.PayDate.Value;
+
             // Invoice details
             Billing billing = @event.Client.Billing;
             string billingAddress = $"{billing.Zip} {billing.City}, \n{billing.Address}";
@@ -285,7 +296,7 @@ namespace EventMaster.Classes
             PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
 
             int[] invoiceDetailsTitles = [0, 2, 6, 11];
-            string[] invoiceDetailsValues = ["Vevő", billing.Name, "Számla Kibocsátó", "EventMaster GmbH.", billingAddress, "86150 Augsburg, \nRathaus Platz 2.", "Fizetés", "Bank\nSzámlaszám\nAdószám", "OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", "Mód\nTeljesítés dátuma", $"Átutalás\n{@event.PayDate.ToLongDateString()}", "Dátum", @event.PayDate.ToLongDateString()];
+            string[] invoiceDetailsValues = ["Vevő", billing.Name, "Számla Kibocsátó", "EventMaster GmbH.", billingAddress, "86150 Augsburg, \nRathaus Platz 2.", "Fizetés", "Bank\nSzámlaszám\nAdószám", "OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", "Mód\nTeljesítés dátuma", $"Átutalás\n{payDate.ToLongDateString()}", "Dátum", payDate.ToLongDateString()];
             Table table = new(UnitValue.CreatePercentArray([10, 10, 1, 10, 10]));
             table.SetWidth(UnitValue.CreatePercentValue(100));
 
@@ -317,14 +328,14 @@ namespace EventMaster.Classes
 
             // Row 5
             table.AddCell(CreateHeaderCell("Mód\nTeljesítés dátuma", higherRowHeight, quickSand, 1, 1, 2));
-            table.AddCell(CreateHeaderCell($"Átutalás\n{@event.PayDate.ToShortDateString()}", higherRowHeight, quickSand, 1, 1, 1));
+            table.AddCell(CreateHeaderCell($"Átutalás\n{payDate.ToShortDateString()}", higherRowHeight, quickSand, 1, 1, 1));
 
             // Row 6
             table.AddCell(CreateHeaderCell("", spaceRowHeight, quickSandSemiBold, 1, 5));
 
             // Row 7
             table.AddCell(CreateHeaderCell("Dátum", normalRowHeight, quickSandSemiBold));
-            table.AddCell(CreateHeaderCell(@event.PayDate.ToShortDateString(), normalRowHeight, quickSand, 1, 1, 1));
+            table.AddCell(CreateHeaderCell(payDate.ToShortDateString(), normalRowHeight, quickSand, 1, 1, 1));
             table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 1, 2));
 
             return table;

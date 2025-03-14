@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
-    [Migration("20250308135806_mssql.local_migration_379")]
-    partial class mssqllocal_migration_379
+    [Migration("20250314164841_mssql.local_migration_422")]
+    partial class mssqllocal_migration_422
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -128,7 +128,7 @@ namespace EventMaster.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("Date")
+                    b.Property<DateTime?>("Date")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
@@ -157,7 +157,7 @@ namespace EventMaster.Migrations
                     b.Property<int?>("OrganizerId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("PayDate")
+                    b.Property<DateTime?>("PayDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PreferredCapacity")

@@ -59,7 +59,11 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
-            var users = await _userManager.Users.ToListAsync();
+            var users = await _context.Users
+                .Include(u => u.Coupons)
+                .Include(u => u.Billing)
+                .Include(u => u.Organizer)
+                .ToListAsync();
             return Ok(new
             {
                 Type = "Success",
@@ -67,6 +71,13 @@ namespace EventMaster.Controllers
                 Users = users.Select(u => new
                 {
                     UserData = u,
+                    u.Coupons,
+                    OrganizerData = u.Organizer == null ? null : new
+                    {
+                        u.Organizer?.Id,
+                        u.Organizer?.Location,
+                        u.Organizer?.Description,
+                    },
                     Roles = _userManager.GetRolesAsync(u).Result
                 })
             });
@@ -90,7 +101,11 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
-            var returnUser = await _userManager.FindByIdAsync(id);
+            var returnUser = await _context.Users
+                .Include(u => u.Coupons)
+                .Include(u => u.Billing)
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == id);
             if (returnUser == null)
                 return BadRequest(new
                 {
@@ -104,7 +119,13 @@ namespace EventMaster.Controllers
                 User = new
                 {
                     User = returnUser,
-                    //UserData = 
+                    returnUser.Coupons,
+                    OrganizerData = returnUser.Organizer == null ? null : new
+                    {
+                        returnUser.Organizer?.Id,
+                        returnUser.Organizer?.Location,
+                        returnUser.Organizer?.Description,
+                    },
                     Roles = _userManager.GetRolesAsync(returnUser).Result
                 }
             });

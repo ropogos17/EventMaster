@@ -11,9 +11,9 @@ namespace EventMaster.Models
         public int Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; } = "";
-        public DateTime Date { get; set; }
+        public DateTime? Date { get; set; } = null;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
-        public DateTime PayDate { get; set; }
+        public DateTime? PayDate { get; set; } = null;
         public string PreferredCity { get; set; }
         public int PreferredCapacity { get; set; }
         public bool IsPaid { get; set; } = false;

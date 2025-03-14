@@ -50,6 +50,7 @@ namespace EventMaster.Controllers
                 .Include(u => u.Coupons)
                 .Include(u => u.Events)
                 .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
                 .Include(u => u.Events)
                 .ThenInclude(e => e.EventType)
                 .Include(u => u.Reviews)
@@ -251,7 +252,7 @@ namespace EventMaster.Controllers
                         @event.Date,
                         Organizer = new
                         {
-                            @event.Organizer.Id,
+                            @event.Organizer!.Id,
                             @event.Organizer.User.UserName
                         },
                         AllPrice = @event.EventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
@@ -920,6 +921,70 @@ namespace EventMaster.Controllers
                 Type = "Success",
                 Message = "Cancel request sent successfully"
             });
+        }
+
+        [HttpGet("events/{eventId}/generate-pdf")]
+        public async Task<IActionResult> GenerateEventPdf(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _context.Users.Include(u => u.Organizer).FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .ThenInclude(u => u.Billing)
+                .Include(e => e.Location)
+                .Include(e => e.Organizer)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(es => es.Service)
+                .Include(e => e.EventServices)
+                .ThenInclude(es => es.EventState)
+                .FirstOrDefaultAsync(e => e.Id == eventId);
+            if (@event == null || @event.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            if (@event.ClientId != userId)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "You are not authorized to generate a PDF for this event."
+                });
+            if (!@event.IsPaid)
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "The event is not paid yet."
+                });
+            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
+            var pdfFileName = "Event-" + eventId + ".pdf";
+
+            // Generate PDF
+            var invoiceGenerator = new InvoiceGenerator();
+            var pdf = invoiceGenerator.GenerateInvoice(@event);
+            if (pdf == null)
+                return StatusCode(500, new
+                {
+                    Type = "InternalServerError",
+                    Message = "Error while generating PDF."
+                });
+            if (!Directory.Exists(pdfPath))
+                Directory.CreateDirectory(pdfPath);
+            System.IO.File.WriteAllBytes(Path.Combine(pdfPath, pdfFileName), pdf);
+            return PhysicalFile(Path.Combine(pdfPath, pdfFileName), "application/pdf", pdfFileName);
         }
     }
 }
