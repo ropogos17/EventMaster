@@ -68,6 +68,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         onChange={onChange}
         onKeyDown={(e) => {
           if (e.key === "Enter" && onKeyDown) {
+            e.preventDefault();
             onKeyDown(e);
           }
         }}

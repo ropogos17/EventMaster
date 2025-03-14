@@ -243,7 +243,9 @@ const NewEvent = () => {
   const addService = (newService: string | null) => {
     if (
       newService &&
-      !chosenTemplate?.services?.includes(newService) &&
+      !chosenTemplate?.services?.find(
+        (s) => s.toLowerCase() === newService.toLowerCase(),
+      ) &&
       newService?.trim().length !== 0
     ) {
       setChosenTemplate((prevState) => {
