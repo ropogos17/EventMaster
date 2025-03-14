@@ -21,6 +21,7 @@ type InputProps = {
   max?: number;
   step?: number;
   onChange: (event?: React.ChangeEvent<HTMLInputElement>) => void;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
 };
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -37,6 +38,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       step = 0,
       required = false,
       onChange,
+      onKeyDown,
     },
     ref,
   ) => {
@@ -64,6 +66,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         }
         placeholder={placeholder}
         onChange={onChange}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && onKeyDown) {
+            onKeyDown(e);
+          }
+        }}
         style={propStyles}
         className={inputStyles.input}
         required={required}

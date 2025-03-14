@@ -1,0 +1,29 @@
+.new-event-card {
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem;
+    border: 2px solid var(--white);
+    border-radius: 5px;
+
+    .content{
+        width: 85%;
+
+        .name{
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .description{
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            line-height: 1.5;
+            text-align: justify;
+        }
+    }
+
+    .arrow{
+       font-size: 3rem;
+    }
+}

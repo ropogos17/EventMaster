@@ -51,6 +51,7 @@ export type DetailedUserDataType = {
   };
   billing?: Billing;
   coupons?: {
+    id: number;
     name?: string;
     value?: number;
   }[];

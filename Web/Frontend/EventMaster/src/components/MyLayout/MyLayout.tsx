@@ -64,9 +64,9 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
 
   return (
     <>
-      {pathname !== "/auth/login" && pathname !== "/auth/register" && (
-        <Header />
-      )}
+      {pathname !== "/auth/login" &&
+        pathname !== "/auth/register" &&
+        pathname !== "/newEvent" && <Header />}
       {children}
       {pathname !== "/auth/login" &&
         pathname !== "/auth/register" &&

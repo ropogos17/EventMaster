@@ -1,0 +1,82 @@
+.container{
+    min-height: calc(100vh - 30px - 4rem);
+    margin: 4rem auto;
+    width: 90%;
+
+    .danger-text{
+        color: var(--red);
+    }
+
+    .hamburger-icon{
+        position: absolute;
+        top: 1rem;
+        right: .5rem;
+    }
+
+    .title{
+        margin-top: 2rem;
+    }
+
+    .templates {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .new-event-form{
+        margin-top: 2rem;
+
+        .form-group{
+            display: flex;
+            flex-direction: column;
+            margin: 1.4rem 0;
+
+            &.form-group-location{
+                margin: 2rem 0;
+            }
+
+            .form-label {
+                color: white;
+                font-size: 1rem;
+                font-weight: bold;
+                margin-bottom: 0.5rem;
+            }
+
+            .form-label-title {
+                color: white;
+                font-size: 1.2rem;
+                font-weight: bold;
+                margin-bottom: 0.5rem;
+            }
+
+            .appointment{
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+
+                .appointment-icon{
+                    color: #fff;
+                    font-size: 1.5rem;
+                }
+            }
+
+            .location-field{
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+
+                .form-label{
+                    margin: 0;
+                }
+            }
+
+            &.form-buttons{
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 1rem;
+            }
+        }
+    }
+}

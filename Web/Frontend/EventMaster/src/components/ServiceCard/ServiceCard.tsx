@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef, useState } from "react";
 import serviceCardStyles from "./ServiceCard.module.css";
 import Input from "../Input/Input.tsx";
 import Select from "../Select/Select.tsx";
@@ -15,7 +15,7 @@ const cardStatus: Record<string, string> = {
   Default: "var(--dark-green)",
   Success: "var(--bright-green)",
   Pending: "var(--yellow)",
-  Failed: "var(--red)C4C",
+  Failed: "var(--red)",
   New: "var(--cyan)",
 };
 
@@ -25,8 +25,8 @@ type ServiceCardProps = {
   value?: string | null;
   status: string | "Default";
   giftList?: string[] | null;
-  addCard?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
-  removeCard?: (event?: React.MouseEvent<HTMLButtonElement>) => void;
+  addCard?: (newItem: string | null) => void;
+  removeCard?: (removeItem: string | null) => void;
   paidEvent?: () => void | null;
   serviceStyles?: {
     width?: string;
@@ -38,12 +38,14 @@ type ServiceCardProps = {
     border?: string;
   } | null;
   editPrice?: boolean | false;
-  onChange?: (
-    event?: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ) => void | null;
 };
 
 const ServiceCard: React.FC<ServiceCardProps> = (props) => {
+  const [inputValue, setInputValue] = useState<string | null>(null);
+  const newServiceRef = useRef<HTMLInputElement | null>(null);
+  const priceRef = useRef<HTMLInputElement | null>(null);
+  const selectRef = useRef<HTMLSelectElement | null>(null);
+
   const {
     title,
     id,
@@ -55,7 +57,6 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
     removeCard,
     paidEvent,
     editPrice,
-    onChange,
   } = props;
   const styles = {
     backgroundColor: cardStatus[status],
@@ -83,34 +84,62 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
           )}
         </h3>
       )}
-      {giftList && !!onChange && (
+      {giftList && (
         <>
           <Select
             name={"serviceCoupon"}
+            ref={selectRef}
+            placeholder={"Kupon kiválasztása..."}
             options={giftList.map((item) => ({ id: item, value: item }))}
-            onChange={onChange}
+            onChange={(e) => {
+              if (e) setInputValue(e.target.value);
+            }}
             styles={{ border: "none", padding: "3px 8px" }}
           />
         </>
       )}
-      {!title && !giftList && !!onChange && (
+      {!title && !giftList && (
         <Input
           name={"serviceName"}
           type="text"
+          ref={newServiceRef}
           placeholder={status === "New" ? "Új kívánság..." : "Új ajándék..."}
-          onChange={onChange}
+          onKeyDown={() => {
+            if (newServiceRef?.current) {
+              newServiceRef.current.value = "";
+            }
+            if (addCard) {
+              addCard(inputValue || "");
+              setInputValue(null);
+            }
+          }}
+          onChange={(e) => {
+            if (e) setInputValue(e.target.value);
+          }}
           styles={{ border: "none", padding: "3px 8px" }}
         />
       )}
       <div className={serviceCardStyles["right-value"]}>
         {!!value && <h4 className={serviceCardStyles.value}>{value}</h4>}
-        {editPrice && !!onChange && (
+        {editPrice && (
           <>
             <Input
               name={`price-${id}`}
               type="number"
               placeholder={"Ár..."}
-              onChange={onChange}
+              ref={priceRef}
+              onChange={(e) => {
+                if (e) setInputValue(e.target.value);
+              }}
+              onKeyDown={() => {
+                if (priceRef?.current) {
+                  priceRef.current.value = "";
+                }
+                if (addCard) {
+                  addCard(inputValue || "");
+                  setInputValue(null);
+                }
+              }}
               styles={{ border: "none", padding: "3px 8px", width: "40%" }}
             />
             <span className={serviceCardStyles.value}>Ft</span>
@@ -118,9 +147,25 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
         )}
         {(!!addCard || !!removeCard) && (
           <Button
-            buttonEvent={addCard || removeCard || (() => {})}
+            buttonEvent={() => {
+              if (newServiceRef?.current) {
+                newServiceRef.current.value = "";
+              }
+              if (priceRef?.current) {
+                priceRef.current.value = "";
+              }
+              if (selectRef?.current) {
+                selectRef.current.value = "";
+              }
+              if (addCard) {
+                setInputValue(null);
+                addCard(inputValue || "");
+              } else if (removeCard) {
+                removeCard(title || "");
+              }
+            }}
             styles={{
-              backgroundColor: addCard ? "var(--cyan)" : "var(--red)C4C",
+              backgroundColor: addCard ? "var(--dark-green)" : "var(--red)",
               borderRadius: "50%",
               color: "var(--white)",
               width: "22px",

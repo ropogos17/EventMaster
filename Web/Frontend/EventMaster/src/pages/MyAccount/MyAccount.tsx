@@ -1273,7 +1273,7 @@ const MyAccount = () => {
             <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
             <div className={styles["line"]}></div>
           </div>
-          {!detailedUserData?.coupons ? (
+          {!detailedUserData?.coupons?.length ? (
             <span className={styles["no-coupon"]}>
               Jelenleg még nincs kedvezményed!
             </span>
