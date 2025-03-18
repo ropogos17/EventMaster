@@ -38,7 +38,6 @@ namespace EventMaster.Models
         [ForeignKey("EventTypeId")]
         public virtual EventType EventType { get; set; }
 
-        [JsonIgnore]
         public virtual ICollection<EventService> EventServices { get; set; }
         [JsonIgnore]
         public virtual ICollection<Offer> Offers { get; set; }

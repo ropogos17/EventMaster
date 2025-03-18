@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 using SixLabors.ImageSharp;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.Tracing;
 using System.IO;
 using System.Security.Claims;
 using static iText.Kernel.Pdf.Colorspace.PdfPattern;
@@ -460,7 +461,7 @@ namespace EventMaster.Controllers
         [HttpGet("event-types")]
         public async Task<IActionResult> GetEventTypes()
         {
-            var eventTypes = await _context.EventTypes.ToListAsync();
+            var eventTypes = await _context.EventTypes.Include(et => et.Events).ToListAsync();
             if (eventTypes == null || eventTypes.Count == 0)
                 return NotFound(new
                 {
@@ -471,7 +472,12 @@ namespace EventMaster.Controllers
             {
                 Type = "Success",
                 Message = "Event types successfully retrieved",
-                EventTypes = eventTypes
+                EventTypes = eventTypes.Select(et => new
+                {
+                    et.Id,
+                    et.Name,
+                    EventCount = et.Events != null ? et.Events.Count : 0
+                })
             });
         }
 

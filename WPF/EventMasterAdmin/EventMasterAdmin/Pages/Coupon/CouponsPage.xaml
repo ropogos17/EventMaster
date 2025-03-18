@@ -1,0 +1,182 @@
+﻿<local:CustomPage x:Class="EventMasterAdmin.CouponsPage"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                  xmlns:local="clr-namespace:EventMasterAdmin"
+                  xmlns:controls="clr-namespace:EventMasterAdmin.Controls"
+                  xmlns:models="clr-namespace:EventMasterAdmin.Models"
+                  mc:Ignorable="d"
+                  Title="EditComputer"
+                  d:DesignHeight="750"
+                  d:DesignWidth="1200"
+                  ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+                  ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <local:BoolToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
+        <local:CouponNameToColorConverter x:Key="CouponNameToColorConverter"/>
+    </Page.Resources>
+    <StackPanel Margin="48 0">
+        <StackPanel Margin="0 0 0 20">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="10" Grid.Column="1">
+                    <ui:TextBox x:Name="tbFilter"
+                        TextChanged="tbFilter_TextChanged"
+                        VerticalAlignment="Center"
+                        PlaceholderText="{local:Translate FilterPlaceholder}"
+                        Icon="{ui:SymbolIcon Search20}"
+                        Width="200"
+                        Margin="0 0 4 0"/>
+                    <Menu FontSize="14">
+                    <ui:MenuItem x:Name="MenuItemStatus"
+                                 Icon="{ui:SymbolIcon DocumentQuestionMark24}"
+                                 StaysOpenOnClick="True">
+                        <ui:MenuItem Header="{local:Translate All}"
+                                     Icon="{ui:SymbolIcon Document16}"
+                                     Tag="0"
+                                     FontWeight="Bold"
+                                     StaysOpenOnClick="True"
+                                     Click="MenuItemStatus_Click" />
+                        <ui:MenuItem Header="{local:Translate CouponsPage.IsEditing}"
+                                     Icon="{ui:SymbolIcon DocumentEdit16}"
+                                     Tag="1"
+                                     StaysOpenOnClick="True"
+                                     Click="MenuItemStatus_Click" />
+                        <ui:MenuItem Header="{local:Translate CouponsPage.IsCompleted}"
+                                     Icon="{ui:SymbolIcon DocumentCheckmark24}"
+                                     Tag="2"
+                                     StaysOpenOnClick="True"
+                                     Click="MenuItemStatus_Click" />
+                    </ui:MenuItem>
+                    <ui:MenuItem x:Name="MenuItemSort"
+                         Icon="{ui:SymbolIcon ArrowSort20}">
+                            <ui:MenuItem Header="{local:Translate Name}"
+                                         Click="MenuItemSort_Click"
+                             Icon="{ui:SymbolIcon Tag20}"
+                             Tag="0"
+                             FontWeight="Bold"
+                             StaysOpenOnClick="True"/>
+                            <ui:MenuItem Header="{local:Translate Value}"
+                             Icon="{ui:SymbolIcon NumberSymbol24}"
+                                         Click="MenuItemSort_Click"
+                             Tag="1"
+                             StaysOpenOnClick="True"/>
+                            <Separator />
+                            <ui:MenuItem x:Name="MenuItemSortOrder"
+                             Header="{local:Translate Descending}"
+                             IsCheckable="True"
+                                         Click="MenuItemSortOrder_Click"
+                             StaysOpenOnClick="True"/>
+                        </ui:MenuItem>
+                        <Separator />
+                        <ui:MenuItem Header="{local:Translate New}"
+                                        Click="MenuItemNew_Click"
+                         Icon="{ui:SymbolIcon Add20}"/>
+                    </Menu>
+                </StackPanel>
+            <ScrollViewer MaxHeight="450" Padding="10 0">
+                <ItemsControl x:Name="icCoupons"
+                      Focusable="False"
+                      Padding="0 0 5 0"
+                      ItemsSource="{Binding Coupons, RelativeSource={RelativeSource AncestorType=local:CouponsPage}}"
+                      >
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:CouponExtended}">
+                            <ui:CardAction
+                                   Padding="16 0"
+                                   Height="48"
+                                   IsChevronVisible="False"
+                                   Background="{Binding Coupon.Name, Converter={StaticResource CouponNameToColorConverter}}"
+                                   Margin="0 0 0 8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:TextBlock Grid.Column="0"
+                                          Margin="0"
+                                          FontTypography="BodyStrong"
+                                          Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                          Text="{Binding Coupon.Name}"
+                                          VerticalAlignment="Center"
+                                          Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}}"
+                                          TextWrapping="WrapWithOverflow" />
+                                    <ui:TextBox Grid.Column="0"
+                                                HorizontalAlignment="Left"
+                                          Margin="0"
+                                                MinWidth="200"
+                                                MaxWidth="200"
+                                          Text="{Binding Coupon.Name, UpdateSourceTrigger=PropertyChanged}"
+                                          VerticalAlignment="Center"
+                                          Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}, ConverterParameter=inverse}"
+                                          TextWrapping="WrapWithOverflow" />
+                                    <ui:TextBlock Grid.Column="1"
+                                          Margin="0"
+                                          FontTypography="Body"
+                                          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                          Text="{Binding Coupon.ValueString}"
+                                          VerticalAlignment="Center"
+                                          Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}}"
+                                          TextWrapping="WrapWithOverflow" />
+                                    <ui:NumberBox Grid.Column="1"
+                                                HorizontalAlignment="Left"
+                                          Margin="0"
+                                                MinWidth="150"
+                                                MaxWidth="150"
+                                          Value="{Binding Coupon.Value, UpdateSourceTrigger=PropertyChanged}"
+                                          VerticalAlignment="Center"
+                                          Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}, ConverterParameter=inverse}"
+                                          TextWrapping="WrapWithOverflow" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <ui:Button x:Name="btnEditCoupon"
+                                           Appearance="Transparent"
+                                           Icon="{ui:SymbolIcon Edit24}"
+                                           Margin="0 0 4 0"
+                                           Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}}"
+                                           Click="btnEditCoupon_Click" />
+                                        <ui:Button x:Name="btnDeleteCoupon"
+                                           Appearance="Transparent"
+                                           Icon="{ui:SymbolIcon Delete24}"
+                                           Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}}"
+                                           Click="btnDeleteCoupon_Click" />
+                                        <ui:Button x:Name="btnSaveCoupon"
+                                           Appearance="Transparent"
+                                           Icon="{ui:SymbolIcon Save24}"
+                                           Visibility="{Binding IsEditMode, Converter={StaticResource BoolToInverseVisibilityConverter}, ConverterParameter=inverse}"
+                                           Click="btnSaveCoupon_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </ui:CardAction>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <controls:EmptyStatus Title="{local:Translate DashboardPage.Empty.Title}"
+                      Icon="TextBulletListDismiss20">
+                <controls:EmptyStatus.Style>
+                    <Style TargetType="controls:EmptyStatus">
+                        <Setter Value="{local:Translate CouponsPage.Empty.FilterText}" Property="Description"/>
+                        <Style.Triggers>
+                            <DataTrigger Value="True" Binding="{Binding HasItems, ElementName=icCoupons}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Value="" Binding="{Binding Text, ElementName=tbFilter}">
+                                <Setter Value="{local:Translate CouponsPage.Empty.EmptyText}" Property="Description" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </controls:EmptyStatus.Style>
+            </controls:EmptyStatus>
+        </StackPanel>
+
+        <ui:Button
+            x:Name="btnSave"
+            Appearance="Primary"
+            HorizontalAlignment="Right"
+            MinWidth="300"
+            IsEnabled="False"
+            Content="{local:Translate Save}"
+            Click="btnSave_Click" />
+    </StackPanel>
+</local:CustomPage>

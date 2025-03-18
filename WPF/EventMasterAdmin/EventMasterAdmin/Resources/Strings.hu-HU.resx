@@ -1,0 +1,564 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Settings.Darkmode.Title" xml:space="preserve">
+    <value>Sötét mód</value>
+  </data>
+  <data name="Settings.Language.English" xml:space="preserve">
+    <value>Angol</value>
+  </data>
+  <data name="Settings.Language.Hungarian" xml:space="preserve">
+    <value>Magyar</value>
+  </data>
+  <data name="Settings.Language.Title" xml:space="preserve">
+    <value>Nyelv</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="Window.Title" xml:space="preserve">
+    <value>EventMaster - Admin felület</value>
+  </data>
+  <data name="Menu.Logs" xml:space="preserve">
+    <value>Naplózás</value>
+  </data>
+  <data name="Menu.Settings" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="Menu.Profile" xml:space="preserve">
+    <value>Profil</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Bezárás</value>
+  </data>
+  <data name="LoginPage.Title" xml:space="preserve">
+    <value>Bejelentkezés</value>
+  </data>
+  <data name="LoginPage.TitleSentence" xml:space="preserve">
+    <value>Kérem, jelentkezzen be!</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>Új</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Hozzáadás</value>
+  </data>
+  <data name="Errors.Error" xml:space="preserve">
+    <value>Hiba!</value>
+  </data>
+  <data name="Errors.MissingFields" xml:space="preserve">
+    <value>Az összes mező kitöltése kötelező!</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Szerkesztés</value>
+  </data>
+  <data name="Ban" xml:space="preserve">
+    <value>Kitiltás</value>
+  </data>
+  <data name="UserDetailsPage.Empty.Title" xml:space="preserve">
+    <value>Nincsenek események</value>
+  </data>
+  <data name="UserDetailsPage.Empty.Description" xml:space="preserve">
+    <value>Ennek a felhasználónak nincsenek eseményei.</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Aktív</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inaktív</value>
+  </data>
+  <data name="UserDetailsPage.DeleteSuccess.Text" xml:space="preserve">
+    <value>sikeresen törölve.</value>
+  </data>
+  <data name="FilterPlaceholder" xml:space="preserve">
+    <value>Szűrés...</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Csökkenő</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Exportálás</value>
+  </data>
+  <data name="DashboardPage.Empty.Title" xml:space="preserve">
+    <value>Hoppá!</value>
+  </data>
+  <data name="DashboardPage.Empty.EmptyText" xml:space="preserve">
+    <value>Jelenleg nincsenek regisztrált felhasználók.</value>
+  </data>
+  <data name="DashboardPage.Empty.FilterText" xml:space="preserve">
+    <value>Nincsenek ennek a szűrőnek megfelelő felhasználók.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Mégse</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Siker!</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Mentés</value>
+  </data>
+  <data name="ModifyProgramPage.Title" xml:space="preserve">
+    <value>{0} szerkesztése</value>
+  </data>
+  <data name="ModifyProgramPage.Success.Text" xml:space="preserve">
+    <value>sikeresen módosítva.</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Összes</value>
+  </data>
+  <data name="Logs.Empty" xml:space="preserve">
+    <value>Nincs megjeleníthető napló</value>
+  </data>
+  <data name="Logs.Empty.Text" xml:space="preserve">
+    <value>Nincsenek ennek a szűrőnek megfelelő naplófájlok.</value>
+  </data>
+  <data name="Logs.AllTypes" xml:space="preserve">
+    <value>Minden típus</value>
+  </data>
+  <data name="Logs.AllDetails" xml:space="preserve">
+    <value>Minden részlet</value>
+  </data>
+  <data name="Logs.ExpandAll" xml:space="preserve">
+    <value>Összes nyitása</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Folytatás</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Törlés</value>
+  </data>
+  <data name="LogType.OpenApplication" xml:space="preserve">
+    <value>Alkalmazás megnyitás</value>
+  </data>
+  <data name="LogType.CloseApplication" xml:space="preserve">
+    <value>Alkalmazás bezárás</value>
+  </data>
+  <data name="LogType.ExportUsersCSV" xml:space="preserve">
+    <value>CSV exportálás</value>
+  </data>
+  <data name="LogDetail.Path" xml:space="preserve">
+    <value>Elérési út</value>
+  </data>
+  <data name="LogDetail.EventsCount" xml:space="preserve">
+    <value>Események száma</value>
+  </data>
+  <data name="LogDetail.ResponseStatus" xml:space="preserve">
+    <value>Válasz státusza</value>
+  </data>
+  <data name="LogDetail.NewEventTypeName" xml:space="preserve">
+    <value>Új eseménytípus neve</value>
+  </data>
+  <data name="LogDetail.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="LogDetail.UsersCount" xml:space="preserve">
+    <value>Felhasználók száma</value>
+  </data>
+  <data name="LogDetail.CouponsCount" xml:space="preserve">
+    <value>Kuponok száma</value>
+  </data>
+  <data name="LogDetail.EventTypesCount" xml:space="preserve">
+    <value>Eseménytípusok száma</value>
+  </data>
+  <data name="LogDetail.UserId" xml:space="preserve">
+    <value>Felhasználói azonosító</value>
+  </data>
+  <data name="LogDetail.RolesCount" xml:space="preserve">
+    <value>Szerepkörök száma</value>
+  </data>
+  <data name="LogDetail.Role" xml:space="preserve">
+    <value>Szerepkör</value>
+  </data>
+  <data name="LogDetail.OldEventTypeName" xml:space="preserve">
+    <value>Régi eseménytípus neve</value>
+  </data>
+  <data name="LogDetail.EventTypeName" xml:space="preserve">
+    <value>Eseménytípus neve</value>
+  </data>
+  <data name="Export.Success.Title" xml:space="preserve">
+    <value>Exportálás sikeres</value>
+  </data>
+  <data name="Export.Success.Text" xml:space="preserve">
+    <value>Fájl elmentve a '{0}' elérési útra.</value>
+  </data>
+  <data name="Logs.CollapseAll" xml:space="preserve">
+    <value>Összecsuk</value>
+  </data>
+  <data name="LoginPage.Email" xml:space="preserve">
+    <value>Email cím</value>
+  </data>
+  <data name="LoginPage.Password" xml:space="preserve">
+    <value>Jelszó</value>
+  </data>
+  <data name="LoadingPage.Loading" xml:space="preserve">
+    <value>Tölt... Kérem, várjon.</value>
+  </data>
+  <data name="LoadingPage.Error" xml:space="preserve">
+    <value>Sikertelen hitelesítés! Vissza a bejelentkezéshez.</value>
+  </data>
+  <data name="LoginPage.Retry" xml:space="preserve">
+    <value>Újratölt</value>
+  </data>
+  <data name="ProfilePage.Logout" xml:space="preserve">
+    <value>Kijelentkezés</value>
+  </data>
+  <data name="ProfilePage.Name" xml:space="preserve">
+    <value>Felhasználónév</value>
+  </data>
+  <data name="ProfilePage.Email" xml:space="preserve">
+    <value>Email cím</value>
+  </data>
+  <data name="ProfilePage.Phone" xml:space="preserve">
+    <value>Telefonszám</value>
+  </data>
+  <data name="ProfilePage.CreatedAt" xml:space="preserve">
+    <value>Regisztrált ekkor</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Nincs megadva</value>
+  </data>
+  <data name="Menu.Dashboard" xml:space="preserve">
+    <value>Kezelőfelület</value>
+  </data>
+  <data name="ProfilePage.Deleted" xml:space="preserve">
+    <value>Kitiltott</value>
+  </data>
+  <data name="ProfilePage.Active" xml:space="preserve">
+    <value>Aktív</value>
+  </data>
+  <data name="ProfilePage.EventsCount" xml:space="preserve">
+    <value>Események száma</value>
+  </data>
+  <data name="Events" xml:space="preserve">
+    <value>Események</value>
+  </data>
+  <data name="Event.IsContractSigned" xml:space="preserve">
+    <value>Szerződtetve</value>
+  </data>
+  <data name="Event.IsNotContractSigned" xml:space="preserve">
+    <value>Nincs szerződtetve</value>
+  </data>
+  <data name="Event.Paid" xml:space="preserve">
+    <value>Fizetve</value>
+  </data>
+  <data name="Event.NotPaid" xml:space="preserve">
+    <value>Megrendelve</value>
+  </data>
+  <data name="Alert" xml:space="preserve">
+    <value>Figyelmeztetés</value>
+  </data>
+  <data name="Alerts.User.HasActiveEvents" xml:space="preserve">
+    <value>{0} felhasználónak aktív eseményei vannak, amelyek szintén törlődnek! Szeretné így is folytatni?</value>
+  </data>
+  <data name="Errors.RestoreError" xml:space="preserve">
+    <value>Hiba történt {0} felhasználó kitiltásának feloldásakor</value>
+  </data>
+  <data name="Success.Restored" xml:space="preserve">
+    <value>{0} sikeresen visszaállítva!</value>
+  </data>
+  <data name="Errors.DeleteError" xml:space="preserve">
+    <value>Hiba történt, {0} felhasználó nem került kitiltásra.</value>
+  </data>
+  <data name="Success.Deleted" xml:space="preserve">
+    <value>{0} felhasználó sikeresen kitiltva!</value>
+  </data>
+  <data name="Unban" xml:space="preserve">
+    <value>Visszaállítás</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Szerepkör</value>
+  </data>
+  <data name="EventTypesPage.Sort.Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="EventTypesPage.Sort.Requested" xml:space="preserve">
+    <value>Elvárt folyamatok</value>
+  </data>
+  <data name="EventTypesPage.Empty.Title" xml:space="preserve">
+    <value>Nincsenek eseménytípusok</value>
+  </data>
+  <data name="EventTypesPage.Empty.FilterText" xml:space="preserve">
+    <value>Nincsenek ennek a szűrőnek megfelelő eseménytípusok.</value>
+  </data>
+  <data name="EventTypesPage.Empty.EmptyText" xml:space="preserve">
+    <value>Hozz létre az Új gomb segítségével!</value>
+  </data>
+  <data name="CouponsPage.Empty.EmptyText" xml:space="preserve">
+    <value>Adj hozzá az Új gomb segítségével!</value>
+  </data>
+  <data name="Errors.EventTypeLoadError" xml:space="preserve">
+    <value>Nem sikerült betölteni az eseménytípusokat.</value>
+  </data>
+  <data name="Menu.EventTypes" xml:space="preserve">
+    <value>Eseménytípusok</value>
+  </data>
+  <data name="DashboardPage.Sort.Email" xml:space="preserve">
+    <value>E-Mail</value>
+  </data>
+  <data name="DashboardPage.Sort.CreatedAt" xml:space="preserve">
+    <value>Regisztráció dátuma</value>
+  </data>
+  <data name="DashboardPage.Sort.EventCount" xml:space="preserve">
+    <value>Események száma</value>
+  </data>
+  <data name="Export.ExportedAt" xml:space="preserve">
+    <value>Exportálva ekkor: {0}</value>
+  </data>
+  <data name="Export.ExportedBy" xml:space="preserve">
+    <value>Exportálva {0} felhasználó által</value>
+  </data>
+  <data name="Export.Users" xml:space="preserve">
+    <value>Felhasználók</value>
+  </data>
+  <data name="AddEventType.Success.Text" xml:space="preserve">
+    <value>A(z) {0} sikeresen hozzáadva!</value>
+  </data>
+  <data name="AddEventType.Error.Text" xml:space="preserve">
+    <value>Hiba történt a(z) {0} eseménytípus hozzáadásakor.</value>
+  </data>
+  <data name="AddEventTypePage.Name.Title" xml:space="preserve">
+    <value>Új eseménytípus neve</value>
+  </data>
+  <data name="AddEventTypePage.Example" xml:space="preserve">
+    <value>pl. Esküvő</value>
+  </data>
+  <data name="EventTypesPage.EventCount" xml:space="preserve">
+    <value>{0} db esemény</value>
+  </data>
+  <data name="EventTypesPage.Sort.EventCount" xml:space="preserve">
+    <value>Események száma</value>
+  </data>
+  <data name="ModifyEventTypesPage.Title" xml:space="preserve">
+    <value>{0} szerkesztése</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Frissítés</value>
+  </data>
+  <data name="ModifyEventType.Success.Text" xml:space="preserve">
+    <value>A(z) {0} sikeresen módosítva!</value>
+  </data>
+  <data name="ModifyEventType.Error.Text" xml:space="preserve">
+    <value>Hiba történt a(z) {0} eseménytípus módosításakor.</value>
+  </data>
+  <data name="DeleteEventType.DeleteMessage" xml:space="preserve">
+    <value>Az eseménytípus törléséhez helyettesíteni kell azt egy meglévővel!</value>
+  </data>
+  <data name="Success.EventTypeDeleted" xml:space="preserve">
+    <value>Sikeresen törölve lett az eseménytípus.</value>
+  </data>
+  <data name="Errors.EventTypeDeleteError" xml:space="preserve">
+    <value>Az eseménytípus törlése meghiúsult.</value>
+  </data>
+  <data name="Errors.OneEventTypeDeleteError" xml:space="preserve">
+    <value>Nem törölhető a(z) {0}, mert ez az egyetlen eseménytípus, és vannak eseményei.</value>
+  </data>
+  <data name="ModifyUserPage.Title" xml:space="preserve">
+    <value>{0} szerkesztése</value>
+  </data>
+  <data name="CouponsPage.Title" xml:space="preserve">
+    <value>{0} kuponjai</value>
+  </data>
+  <data name="ModifyUserPage.Success.Text" xml:space="preserve">
+    <value> adatai sikeresen módosítva.</value>
+  </data>
+  <data name="Coupons" xml:space="preserve">
+    <value>Kuponok</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Érték</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Név</value>
+  </data>
+  <data name="CouponsPage.Empty.FilterText" xml:space="preserve">
+    <value>Nincsenek ennek a szűrőnek megfelelő kuponok.</value>
+  </data>
+  <data name="CouponsPage.IsEditModeError" xml:space="preserve">
+    <value>Véglegesítse az összes módosítást!</value>
+  </data>
+  <data name="CouponsPage.UpdateError" xml:space="preserve">
+    <value>Hiba lépett fel a kuponok frissítése során.</value>
+  </data>
+  <data name="CouponsPage.UpdateSuccess" xml:space="preserve">
+    <value>A kuponok sikeresen frissültek.</value>
+  </data>
+  <data name="CouponsPage.IsEditing" xml:space="preserve">
+    <value>Szerkesztés alatt</value>
+  </data>
+  <data name="CouponsPage.IsCompleted" xml:space="preserve">
+    <value>Véglegesítve</value>
+  </data>
+  <data name="Errors.GreaterThanZero" xml:space="preserve">
+    <value>A megadott érték nem lehet kisebb 0-nál.</value>
+  </data>
+  <data name="Export.Error.Text" xml:space="preserve">
+    <value>Hiba történt a felhasználók exportálása közben.</value>
+  </data>
+  <data name="LogType.Login" xml:space="preserve">
+    <value>Bejelentkezés</value>
+  </data>
+  <data name="LogType.Logout" xml:space="preserve">
+    <value>Kijelentkezés</value>
+  </data>
+  <data name="LogType.RefeshToken" xml:space="preserve">
+    <value>Token frissítése</value>
+  </data>
+  <data name="LogType.GetUserProfile" xml:space="preserve">
+    <value>Felhasználói profil lekérése</value>
+  </data>
+  <data name="LogType.GetUsers" xml:space="preserve">
+    <value>Az összes felhasználó adatainak lekérése</value>
+  </data>
+  <data name="LogType.GetUser" xml:space="preserve">
+    <value>Egy felhasználó adatainak lekérése</value>
+  </data>
+  <data name="LogType.GetUserEvents" xml:space="preserve">
+    <value>Egy felhasználó eseményeinek lekérése</value>
+  </data>
+  <data name="LogType.DeleteUser" xml:space="preserve">
+    <value>Felhasználó törlése</value>
+  </data>
+  <data name="LogType.GetRoles" xml:space="preserve">
+    <value>Szerepkörök lekérése</value>
+  </data>
+  <data name="LogType.ChangeUserRole" xml:space="preserve">
+    <value>Szerepkör módosítása</value>
+  </data>
+  <data name="LogType.GetEventTypes" xml:space="preserve">
+    <value>Eseménytípusok lekérése</value>
+  </data>
+  <data name="LogType.AddEventType" xml:space="preserve">
+    <value>Eseménytípus hozzáadása</value>
+  </data>
+  <data name="LogType.RestoreUser" xml:space="preserve">
+    <value>Felhasználó visszaállítása</value>
+  </data>
+  <data name="LogType.ModifyEventType" xml:space="preserve">
+    <value>Eseménytípus módosítása</value>
+  </data>
+  <data name="LogType.RemoveEventType" xml:space="preserve">
+    <value>Eseménytípus eltávolítása</value>
+  </data>
+  <data name="LogType.UpdateUserCoupons" xml:space="preserve">
+    <value>Felhasználói kuponok frissítése</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Hiba</value>
+  </data>
+</root>

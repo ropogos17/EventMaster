@@ -1,0 +1,180 @@
+﻿<local:CustomPage x:Class="EventMasterAdmin.UserDetailsPage"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                  xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+                  xmlns:local="clr-namespace:EventMasterAdmin"
+                  xmlns:controls="clr-namespace:EventMasterAdmin.Controls" 
+                  xmlns:local1="clr-namespace:EventMasterAdmin.Models"
+                  mc:Ignorable="d"
+                  Title="UserDetailsPage"
+                  ui:NavigationView.HeaderContent="temp"
+                  d:DesignHeight="750"
+                  d:DesignWidth="1200"
+                  ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+                  ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+    <Page.Resources>
+        <local:DateTimeConverter x:Key="dateTimeConverter"/>
+        <local:ContractSignedConverter x:Key="contractSignedConverter"/>
+        <local:IsPaidConverter x:Key="isPaidConverter"/>
+    </Page.Resources>
+    <local:CustomPage.HeaderControls>
+        <Menu FontSize="14">
+            <ui:MenuItem x:Name="menuCouponsPage"
+                         Header="{local:Translate Coupons}"
+                         Icon="{ui:SymbolIcon ShoppingBagPercent24}"
+                         Visibility="Collapsed"
+                         Click="Coupons_OnClick"/>
+            <ui:MenuItem Header="{local:Translate Edit}"
+                         Icon="{ui:SymbolIcon Edit20}"
+                         Click="Edit_OnClick"/>
+            <ui:MenuItem Header="{local:Translate Ban}"
+                         Icon="{ui:SymbolIcon Delete24}"
+                         x:Name="BanButton"
+                         Visibility="Collapsed"
+                         Click="Delete_OnClick"/>
+            <ui:MenuItem Header="{local:Translate Unban}"
+                         Icon="{ui:SymbolIcon ArrowUndo24}"
+                         x:Name="UnbanButton"
+                         Visibility="Collapsed"
+                         Click="Delete_OnClick"/>
+        </Menu>
+    </local:CustomPage.HeaderControls>
+    <StackPanel Margin="48 0">
+        <Grid Margin="0 0 0 12"
+              DataContext="{ Binding User, RelativeSource={RelativeSource AncestorType=local:UserDetailsPage}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Margin="5 0">
+                <controls:CustomCard Title="{local:Translate ProfilePage.Name}"
+                             Icon="{ui:SymbolIcon PersonAdd24}"
+                                     Background="#55008CFF"
+                             Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbName" FontSize="16" Text="{Binding UserName}"/>
+                </controls:CustomCard>
+                <controls:CustomCard Title="{local:Translate ProfilePage.Email}"
+                             Icon="{ui:SymbolIcon Mail24}"
+                             Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbEmail" FontSize="16" Text="{Binding Email}"/>
+                </controls:CustomCard>
+                <controls:CustomCard Title="{local:Translate ProfilePage.Phone}"
+                         Icon="{ui:SymbolIcon Phone24}"
+                         Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbPhone" FontSize="16"/>
+                </controls:CustomCard>
+            </StackPanel>
+            <StackPanel Margin="5 0" Grid.Column="1">
+                <controls:CustomCard Title="{local:Translate Role}"
+                         Icon="{ui:SymbolIcon PeopleAdd24}"
+                         Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbRole" FontSize="16" Text="{Binding Role}"/>
+                </controls:CustomCard>
+                <controls:CustomCard Title="{local:Translate ProfilePage.CreatedAt}"
+                         Icon="{ui:SymbolIcon CalendarLtr24}"
+                         Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbCreatedAt" FontSize="16" Text="{Binding CreatedAt, Converter={StaticResource dateTimeConverter}}"/>
+                </controls:CustomCard>
+                <controls:CustomCard Title="{local:Translate ProfilePage.EventsCount}"
+                         Icon="{ui:SymbolIcon TextNumberListLtr20}"
+                         Margin="0 0 0 12">
+                    <ui:TextBlock x:Name="tbEventsCount" FontSize="16"/>
+                </controls:CustomCard>
+            </StackPanel>
+
+        </Grid>
+
+        <ui:TextBlock
+            Margin="0 0 0 10"
+            FontTypography="Subtitle"
+            Text="{local:Translate Events}" />
+        <ItemsControl x:Name="icUserEvents"
+                      ItemsSource="{Binding User.Events, RelativeSource={RelativeSource AncestorType=local:UserDetailsPage}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type local1:Event}">
+                    <ui:CardAction
+                        Margin="0 0 0 8"
+                        Padding="20,10,20,10"
+                        Icon="{ui:SymbolIcon ContentView24}"
+                        IsChevronVisible="False">
+                        <ui:CardAction.Style>
+                            <Style TargetType="{x:Type ui:CardAction}" BasedOn="{StaticResource {x:Type ui:CardAction}}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDeleted}" Value="True">
+                                        <Setter Property="Background" Value="#33F44336" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ui:CardAction.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/>
+                                <RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <ui:TextBlock
+                                Margin="0"
+                                FontTypography="BodyStrong"
+                                Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+                                Text="{Binding Name}" />
+                            <ui:TextBlock Grid.Row="1"
+                                VerticalAlignment="Center"
+                                Margin="0"
+                                FontTypography="Body"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding Date, Converter={StaticResource dateTimeConverter}}" />
+                            <ui:TextBlock Grid.Column="1"
+                                Margin="0"
+                                FontTypography="Body"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding Client.UserName}" />
+                            <ui:TextBlock Grid.Column="1"
+                                Grid.Row="1"
+                                Margin="0"
+                                FontTypography="Body"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding Organizer.UserName}" />
+                            <ui:TextBlock Grid.Column="2"
+                                          Grid.RowSpan="2"
+                                          VerticalAlignment="Center"
+                                          Margin="0"
+                                FontTypography="Body"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding EventType.Name}" />
+                            <ui:TextBlock Grid.Column="3"
+                                          Grid.RowSpan="2"
+                                            VerticalAlignment="Center"
+                                          Margin="0"
+                                FontTypography="Body"
+                                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                Text="{Binding Location}" />
+                        </Grid>
+                    </ui:CardAction>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <controls:EmptyStatus Title="{local:Translate UserDetailsPage.Empty.Title}"
+                              Description="{local:Translate UserDetailsPage.Empty.Description}"
+                              Icon="TextBulletListDismiss20"
+                              Margin="0 96 0 0">
+            <controls:EmptyStatus.Style>
+                <Style TargetType="controls:EmptyStatus">
+                    <Style.Triggers>
+                        <DataTrigger Value="True" Binding="{Binding HasItems, ElementName=icUserEvents}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </controls:EmptyStatus.Style>
+        </controls:EmptyStatus>
+    </StackPanel>
+</local:CustomPage>

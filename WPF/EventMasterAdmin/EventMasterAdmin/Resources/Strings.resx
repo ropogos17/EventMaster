@@ -1,0 +1,564 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Settings.Darkmode.Title" xml:space="preserve">
+    <value>Dark mode</value>
+  </data>
+  <data name="Settings.Language.English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Settings.Language.Hungarian" xml:space="preserve">
+    <value>Hungarian</value>
+  </data>
+  <data name="Settings.Language.Title" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Settings.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Window.Title" xml:space="preserve">
+    <value>EventMaster - Admin dashboard</value>
+  </data>
+  <data name="Menu.Logs" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="Menu.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Menu.Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="LoginPage.Title" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="LoginPage.TitleSentence" xml:space="preserve">
+    <value>Please login first!</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Errors.Error" xml:space="preserve">
+    <value>Error!</value>
+  </data>
+  <data name="Errors.MissingFields" xml:space="preserve">
+    <value>You must fill out all fields!</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Ban" xml:space="preserve">
+    <value>Ban</value>
+  </data>
+  <data name="UserDetailsPage.Empty.Title" xml:space="preserve">
+    <value>No events</value>
+  </data>
+  <data name="UserDetailsPage.Empty.Description" xml:space="preserve">
+    <value>This user doesn't have events.</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="UserDetailsPage.DeleteSuccess.Text" xml:space="preserve">
+    <value>successfully deleted.</value>
+  </data>
+  <data name="FilterPlaceholder" xml:space="preserve">
+    <value>Filter...</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="DashboardPage.Empty.Title" xml:space="preserve">
+    <value>Ooops!</value>
+  </data>
+  <data name="DashboardPage.Empty.EmptyText" xml:space="preserve">
+    <value>There are no registered users.</value>
+  </data>
+  <data name="DashboardPage.Empty.FilterText" xml:space="preserve">
+    <value>There are no users matching this filter.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Success" xml:space="preserve">
+    <value>Success!</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ModifyProgramPage.Title" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="ModifyProgramPage.Success.Text" xml:space="preserve">
+    <value>successfully modified.</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Logs.Empty" xml:space="preserve">
+    <value>No logs to show</value>
+  </data>
+  <data name="Logs.Empty.Text" xml:space="preserve">
+    <value>There are no logs matching this filter.</value>
+  </data>
+  <data name="Logs.AllTypes" xml:space="preserve">
+    <value>All log types</value>
+  </data>
+  <data name="Logs.AllDetails" xml:space="preserve">
+    <value>All log details</value>
+  </data>
+  <data name="Logs.ExpandAll" xml:space="preserve">
+    <value>Expand all</value>
+  </data>
+  <data name="Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="LogType.OpenApplication" xml:space="preserve">
+    <value>Open application</value>
+  </data>
+  <data name="LogType.CloseApplication" xml:space="preserve">
+    <value>Close application</value>
+  </data>
+  <data name="LogType.ExportUsersCSV" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="LogDetail.Path" xml:space="preserve">
+    <value>Path</value>
+  </data>
+  <data name="LogDetail.EventsCount" xml:space="preserve">
+    <value>Events count</value>
+  </data>
+  <data name="LogDetail.ResponseStatus" xml:space="preserve">
+    <value>Response status</value>
+  </data>
+  <data name="LogDetail.NewEventTypeName" xml:space="preserve">
+    <value>New event type name</value>
+  </data>
+  <data name="LogDetail.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="LogDetail.UsersCount" xml:space="preserve">
+    <value>Computer</value>
+  </data>
+  <data name="LogDetail.CouponsCount" xml:space="preserve">
+    <value>Coupons count</value>
+  </data>
+  <data name="LogDetail.EventTypesCount" xml:space="preserve">
+    <value>Event types count</value>
+  </data>
+  <data name="LogDetail.UserId" xml:space="preserve">
+    <value>User id</value>
+  </data>
+  <data name="LogDetail.RolesCount" xml:space="preserve">
+    <value>Roles count</value>
+  </data>
+  <data name="LogDetail.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="LogDetail.OldEventTypeName" xml:space="preserve">
+    <value>Old event type name</value>
+  </data>
+  <data name="LogDetail.EventTypeName" xml:space="preserve">
+    <value>Event type name</value>
+  </data>
+  <data name="Export.Success.Title" xml:space="preserve">
+    <value>Export complete</value>
+  </data>
+  <data name="Export.Success.Text" xml:space="preserve">
+    <value>File saved to '{0}'.</value>
+  </data>
+  <data name="Logs.CollapseAll" xml:space="preserve">
+    <value>Collapse all</value>
+  </data>
+  <data name="LoginPage.Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="LoginPage.Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="LoadingPage.Loading" xml:space="preserve">
+    <value>Loading... Please wait.</value>
+  </data>
+  <data name="LoadingPage.Error" xml:space="preserve">
+    <value>Authorization failed! Returned to login.</value>
+  </data>
+  <data name="LoginPage.Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="ProfilePage.Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="ProfilePage.Name" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="ProfilePage.Email" xml:space="preserve">
+    <value>Email address</value>
+  </data>
+  <data name="ProfilePage.Phone" xml:space="preserve">
+    <value>Phone Number</value>
+  </data>
+  <data name="ProfilePage.CreatedAt" xml:space="preserve">
+    <value>Registrated since</value>
+  </data>
+  <data name="NotSet" xml:space="preserve">
+    <value>Not set</value>
+  </data>
+  <data name="Menu.Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="ProfilePage.Deleted" xml:space="preserve">
+    <value>Banned</value>
+  </data>
+  <data name="ProfilePage.Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ProfilePage.EventsCount" xml:space="preserve">
+    <value>Events Count</value>
+  </data>
+  <data name="Events" xml:space="preserve">
+    <value>Events</value>
+  </data>
+  <data name="Event.IsContractSigned" xml:space="preserve">
+    <value>Contracted</value>
+  </data>
+  <data name="Event.IsNotContractSigned" xml:space="preserve">
+    <value>Not Contracted</value>
+  </data>
+  <data name="Event.Paid" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Event.NotPaid" xml:space="preserve">
+    <value>Not Paid</value>
+  </data>
+  <data name="Alert" xml:space="preserve">
+    <value>Alert</value>
+  </data>
+  <data name="Alerts.User.HasActiveEvents" xml:space="preserve">
+    <value>{0} user has active events, which will be also deleted! Would you like to continue anyway?</value>
+  </data>
+  <data name="Errors.RestoreError" xml:space="preserve">
+    <value>An error occured while unbanning {0}</value>
+  </data>
+  <data name="Success.Restored" xml:space="preserve">
+    <value>{0} successfully unbanned!</value>
+  </data>
+  <data name="Errors.DeleteError" xml:space="preserve">
+    <value>An unexpected error occured while banning {0} user.</value>
+  </data>
+  <data name="Success.Deleted" xml:space="preserve">
+    <value>{0} user successfully banned!</value>
+  </data>
+  <data name="Unban" xml:space="preserve">
+    <value>Unban</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="EventTypesPage.Sort.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="EventTypesPage.Sort.Requested" xml:space="preserve">
+    <value>Requested processes</value>
+  </data>
+  <data name="EventTypesPage.Empty.Title" xml:space="preserve">
+    <value>No types of event</value>
+  </data>
+  <data name="EventTypesPage.Empty.FilterText" xml:space="preserve">
+    <value>There are no types of events matching this filter.</value>
+  </data>
+  <data name="EventTypesPage.Empty.EmptyText" xml:space="preserve">
+    <value>Create some with the New button!</value>
+  </data>
+  <data name="CouponsPage.Empty.EmptyText" xml:space="preserve">
+    <value>Add some with the New button!</value>
+  </data>
+  <data name="Errors.EventTypeLoadError" xml:space="preserve">
+    <value>Failed to load event types.</value>
+  </data>
+  <data name="Menu.EventTypes" xml:space="preserve">
+    <value>Event types</value>
+  </data>
+  <data name="DashboardPage.Sort.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="DashboardPage.Sort.CreatedAt" xml:space="preserve">
+    <value>Registration date</value>
+  </data>
+  <data name="DashboardPage.Sort.EventCount" xml:space="preserve">
+    <value>Events Count</value>
+  </data>
+  <data name="Export.ExportedAt" xml:space="preserve">
+    <value>Exported at: {0}</value>
+  </data>
+  <data name="Export.ExportedBy" xml:space="preserve">
+    <value>Exported by {0} user</value>
+  </data>
+  <data name="Export.Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="AddEventType.Success.Text" xml:space="preserve">
+    <value>{0} successfully added!</value>
+  </data>
+  <data name="AddEventType.Error.Text" xml:space="preserve">
+    <value>An error occured while adding the event type: {0}</value>
+  </data>
+  <data name="AddEventTypePage.Name.Title" xml:space="preserve">
+    <value>New event type name</value>
+  </data>
+  <data name="AddEventTypePage.Example" xml:space="preserve">
+    <value>ex. Wedding</value>
+  </data>
+  <data name="EventTypesPage.EventCount" xml:space="preserve">
+    <value>{0} event(s)</value>
+  </data>
+  <data name="EventTypesPage.Sort.EventCount" xml:space="preserve">
+    <value>Number of events</value>
+  </data>
+  <data name="ModifyEventTypesPage.Title" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="ModifyEventType.Success.Text" xml:space="preserve">
+    <value>{0} successfully modified!</value>
+  </data>
+  <data name="ModifyEventType.Error.Text" xml:space="preserve">
+    <value>An error occured while modifying the event type: {0}</value>
+  </data>
+  <data name="DeleteEventType.DeleteMessage" xml:space="preserve">
+    <value>To delete the event type, you must specify an existing replacement.</value>
+  </data>
+  <data name="Success.EventTypeDeleted" xml:space="preserve">
+    <value>Event type successfully deleted.</value>
+  </data>
+  <data name="Errors.EventTypeDeleteError" xml:space="preserve">
+    <value>Failed to delete the event type.</value>
+  </data>
+  <data name="Errors.OneEventTypeDeleteError" xml:space="preserve">
+    <value>Cannot delete {0}, because it is the only remaining and it has events.</value>
+  </data>
+  <data name="ModifyUserPage.Title" xml:space="preserve">
+    <value>Edit {0}</value>
+  </data>
+  <data name="CouponsPage.Title" xml:space="preserve">
+    <value>Coupons of {0}</value>
+  </data>
+  <data name="ModifyUserPage.Success.Text" xml:space="preserve">
+    <value>'s data successfully modified.</value>
+  </data>
+  <data name="Coupons" xml:space="preserve">
+    <value>Coupons</value>
+  </data>
+  <data name="Value" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CouponsPage.Empty.FilterText" xml:space="preserve">
+    <value>There are no coupons matching this filter.</value>
+  </data>
+  <data name="CouponsPage.IsEditModeError" xml:space="preserve">
+    <value>Please save the changes before saving.</value>
+  </data>
+  <data name="CouponsPage.UpdateError" xml:space="preserve">
+    <value>An error occurred while updating the coupons.</value>
+  </data>
+  <data name="CouponsPage.UpdateSuccess" xml:space="preserve">
+    <value>Coupons updated successfully.</value>
+  </data>
+  <data name="CouponsPage.IsEditing" xml:space="preserve">
+    <value>Editing</value>
+  </data>
+  <data name="CouponsPage.IsCompleted" xml:space="preserve">
+    <value>Finalized</value>
+  </data>
+  <data name="Errors.GreaterThanZero" xml:space="preserve">
+    <value>Value must not be smaller than 0.</value>
+  </data>
+  <data name="Export.Error.Text" xml:space="preserve">
+    <value>An error occured while exporting the users.</value>
+  </data>
+  <data name="LogType.Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="LogType.Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="LogType.RefeshToken" xml:space="preserve">
+    <value>Refesh token</value>
+  </data>
+  <data name="LogType.GetUserProfile" xml:space="preserve">
+    <value>Get user's profile</value>
+  </data>
+  <data name="LogType.GetUsers" xml:space="preserve">
+    <value>Get all users' data</value>
+  </data>
+  <data name="LogType.GetUser" xml:space="preserve">
+    <value>Get one user's data</value>
+  </data>
+  <data name="LogType.GetUserEvents" xml:space="preserve">
+    <value>Get one user events</value>
+  </data>
+  <data name="LogType.DeleteUser" xml:space="preserve">
+    <value>Delete user</value>
+  </data>
+  <data name="LogType.GetRoles" xml:space="preserve">
+    <value>Get roles</value>
+  </data>
+  <data name="LogType.ChangeUserRole" xml:space="preserve">
+    <value>Change user's role</value>
+  </data>
+  <data name="LogType.GetEventTypes" xml:space="preserve">
+    <value>Get event types</value>
+  </data>
+  <data name="LogType.AddEventType" xml:space="preserve">
+    <value>Add event type</value>
+  </data>
+  <data name="LogType.RestoreUser" xml:space="preserve">
+    <value>Restore user</value>
+  </data>
+  <data name="LogType.ModifyEventType" xml:space="preserve">
+    <value>Modify event type</value>
+  </data>
+  <data name="LogType.RemoveEventType" xml:space="preserve">
+    <value>Remove event type</value>
+  </data>
+  <data name="LogType.UpdateUserCoupons" xml:space="preserve">
+    <value>Update user coupons</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+</root>

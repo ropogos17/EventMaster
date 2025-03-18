@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace EventMaster.Controllers
@@ -301,19 +302,23 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user is not an organizer."
                 });
-            var organizer = await _context.Organizers.FindAsync(organizerId);
+            var organizer = await _context.Organizers
+                .Include(o => o.Events)
+                .ThenInclude(e => e.EventType)
+                .Include(o => o.Events)
+                .ThenInclude(e => e.Client)
+                .Include(o => o.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(o => o.Events)
+                .ThenInclude(e => e.Location)
+                .Include(o => o.EventTypes)
+                .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The organizer was not found."
-                });
-
-            if (organizer.Events == null || organizer.Events.Count == 0)
-                return NotFound(new
-                {
-                    Type = "NotFound",
-                    Message = "The organizer has no events."
                 });
 
             if (organizer.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
@@ -324,6 +329,11 @@ namespace EventMaster.Controllers
                 });
 
             var allOrganizerEvents = await _context.Events
+                .Include(e => e.EventType)
+                .Include(e => e.Client)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
                 .Where(e => !e.IsDeleted && (
                 (e.OrganizerId == organizerId && e.IsContractSigned)
                     || (organizer.EventTypes != null
@@ -332,9 +342,9 @@ namespace EventMaster.Controllers
                         && !e.IsContractSigned)))
                 .ToListAsync();
 
-            var events = new
+            var Pendingevents = allOrganizerEvents.Where(e => !e.IsContractSigned && e.OrganizerId == null).Select(e =>
             {
-                PendingEvents = allOrganizerEvents.Where(e => !e.IsContractSigned && e.OrganizerId == null).Select(e => new
+                var pendingEvent = new
                 {
                     e.Id,
                     e.Name,
@@ -351,7 +361,14 @@ namespace EventMaster.Controllers
                     e.Date,
                     e.PreferredCity,
                     e.PreferredCapacity,
-                }),
+                };
+
+                return pendingEvent;
+            });
+
+            var events = new
+            {
+                Pendingevents,
                 SignedEvents = allOrganizerEvents.Where(e => e.IsContractSigned && e.OrganizerId == organizerId).Select(e => new
                 {
                     e.Id,
@@ -908,8 +925,10 @@ namespace EventMaster.Controllers
 
         public class OfferDataDto
         {
-            public DateTime Date { get; set; }
+            public DateTime? Date { get; set; }
+            [Required]
             public int LocationId { get; set; }
+            [Required]
             public List<OfferEventServiceDataDto> OfferEventServices { get; set; }
             public List<string> OfferGifts { get; set; } = [];
         }
@@ -972,6 +991,18 @@ namespace EventMaster.Controllers
                     Type = "BadRequest",
                     Message = "Invalid offer data. Please provide at least one service data."
                 });
+            if (offerData.OfferEventServices.Any(s => s.Price < 0))
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid offer data. The price must be greater than or equal to zero."
+                });
+            if (offerData.Date < DateTime.Now)
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid offer data. The date must be greater than or equal to the current date."
+                });
 
             //try
             //{
@@ -991,10 +1022,18 @@ namespace EventMaster.Controllers
                     await _context.Services.AddAsync(newService);
                 }
             }
+            Location? location = await _context.Locations.FindAsync(offerData.LocationId);
+            if (location == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The location was not found."
+                });
+
             var offer = new Offer
             {
-                EventDate = offerData.Date,
-                Location = await _context.Locations.FindAsync(offerData.LocationId) ?? throw new InvalidDataException("Location not found"),
+                EventDate = offerData.Date ?? @event.Date ?? throw new InvalidOperationException("Event date cannot be null"),
+                Location = location,
                 Organizer = organizer,
                 Event = @event,
                 OfferEventServices = offerData.OfferEventServices.Select(s => new OfferEventService

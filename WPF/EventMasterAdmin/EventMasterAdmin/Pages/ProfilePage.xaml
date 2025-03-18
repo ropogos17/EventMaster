@@ -1,0 +1,61 @@
+﻿<local:CustomPage x:Class="EventMasterAdmin.ProfilePage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:local="clr-namespace:EventMasterAdmin"
+      xmlns:controls="clr-namespace:EventMasterAdmin.Controls" 
+      xmlns:local1="clr-namespace:EventMasterAdmin.Models"
+      mc:Ignorable="d"
+      Title="Computers"
+      d:DesignHeight="750"
+      d:DesignWidth="1200"
+      ui:Design.Background="{DynamicResource ApplicationBackgroundBrush}"
+      ui:Design.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+
+    <local:CustomPage.HeaderControls>
+        <Menu FontSize="14">
+            <ui:MenuItem Header="{local:Translate ProfilePage.Logout}"
+                         Click="Logout_Click"
+                         x:Name="LogoutButton"
+                         Icon="{ui:SymbolIcon ArrowExit20}"/>
+            <ui:ProgressRing 
+                x:Name="ProgressRing"
+                IsIndeterminate="True"
+                Visibility="Collapsed"
+                Width="30"
+                Height="30"
+                Margin="0 0 30 0"
+                HorizontalAlignment="Right"/>
+        </Menu>
+    </local:CustomPage.HeaderControls>
+    <StackPanel Margin="46 0" HorizontalAlignment="Center" VerticalAlignment="Center" MinWidth="600">
+        <controls:CustomCard Title="{local:Translate ProfilePage.Name}"
+                             Background="#55008CFF"
+                                 Icon="{ui:SymbolIcon PersonAdd24}"
+                                 Margin="0 0 0 12">
+            <ui:TextBlock x:Name="tbName" FontSize="16"/>
+        </controls:CustomCard>
+        <controls:CustomCard Title="{local:Translate ProfilePage.Email}"
+                                 Icon="{ui:SymbolIcon Mail24}"
+                                 Margin="0 0 0 12">
+            <ui:TextBlock x:Name="tbEmail" FontSize="16"/>
+        </controls:CustomCard>
+        <controls:CustomCard Title="{local:Translate ProfilePage.Phone}"
+                                 Icon="{ui:SymbolIcon Phone24}"
+                                 Margin="0 0 0 12">
+            <ui:TextBlock x:Name="tbPhone" FontSize="16"/>
+        </controls:CustomCard>
+        <controls:CustomCard Title="{local:Translate Role}"
+                                 Icon="{ui:SymbolIcon PeopleAdd24}"
+                                 Margin="0 0 0 12">
+            <ui:TextBlock x:Name="tbRole" FontSize="16"/>
+        </controls:CustomCard>
+        <controls:CustomCard Title="{local:Translate ProfilePage.CreatedAt}"
+                         Icon="{ui:SymbolIcon CalendarLtr24}"
+                         Margin="0 0 0 12">
+            <ui:TextBlock x:Name="tbCreatedAt" FontSize="16"/>
+        </controls:CustomCard>
+    </StackPanel>
+</local:CustomPage>

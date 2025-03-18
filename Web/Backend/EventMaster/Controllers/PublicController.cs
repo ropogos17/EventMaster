@@ -94,7 +94,17 @@ namespace EventMaster.Controllers
                 .Include(o => o.User)
                 .FirstOrDefaultAsync(o => o.Id == organizerId)?.Result?.User;
             if (organizer == null || organizer.IsDeleted)
-                return NotFound("The organizer was not found.");
+                return NotFound(new
+                {
+                    Type = "Error",
+                    Message = "The organizer was not found."
+                });
+            if (!organizer.HasAvatar)   
+                return NotFound(new
+                {
+                    Type = "Error",
+                    Message = "The organizer has no avatar."
+                });
 
             var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
 
@@ -105,7 +115,11 @@ namespace EventMaster.Controllers
                 organizer.HasAvatar = false;
                 _context.Entry(organizer).State = EntityState.Modified;
                 await _userManager.UpdateAsync(organizer);
-                return NotFound("The user has no avatar.");
+                return NotFound(new
+                {
+                    Type = "Error",
+                    Message = "The organizer's avatar was not found."
+                });
             }
             var filename = organizer.Id + extension;
             var filepath = Path.Combine(uploadsFolder, filename);
