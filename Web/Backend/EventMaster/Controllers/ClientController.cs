@@ -192,6 +192,14 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.Service)
                 .Include(u => u.Events)
                 .ThenInclude(e => e.EventType)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Organizer)
+                .ThenInclude(o => o.User)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .Include(u => u.Events)
+                .ThenInclude(e => e.Location)
                 .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
