@@ -1,5 +1,7 @@
 using EventMaster.Classes;
 using EventMaster.Data;
+using EventMaster.Email.Models;
+using EventMaster.Email.Services;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -107,6 +109,9 @@ builder.Services.AddCors(options =>
                 .AllowCredentials();
         });
 });
+
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+builder.Services.AddScoped<IEmailService, EmailService>();
 
 //builder.Services.AddHttpContextAccessor();
 

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventMaster.Migrations
 {
     /// <inheritdoc />
-    public partial class mssqllocal_migration_517 : Migration
+    public partial class mssqllocal_migration_672 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -230,7 +230,7 @@ namespace EventMaster.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Coupon",
+                name: "Coupons",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -241,9 +241,9 @@ namespace EventMaster.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Coupon", x => x.Id);
+                    table.PrimaryKey("PK_Coupons", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Coupon_AspNetUsers_ClientId",
+                        name: "FK_Coupons_AspNetUsers_ClientId",
                         column: x => x.ClientId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
@@ -479,7 +479,7 @@ namespace EventMaster.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Offer",
+                name: "Offers",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -491,21 +491,21 @@ namespace EventMaster.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Offer", x => x.Id);
+                    table.PrimaryKey("PK_Offers", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Offer_Events_EventId",
+                        name: "FK_Offers_Events_EventId",
                         column: x => x.EventId,
                         principalTable: "Events",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Offer_Locations_LocationId",
+                        name: "FK_Offers_Locations_LocationId",
                         column: x => x.LocationId,
                         principalTable: "Locations",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Offer_Organizers_OrganizerId",
+                        name: "FK_Offers_Organizers_OrganizerId",
                         column: x => x.OrganizerId,
                         principalTable: "Organizers",
                         principalColumn: "Id",
@@ -568,9 +568,9 @@ namespace EventMaster.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_OfferEventService_Offer_OfferId",
+                        name: "FK_OfferEventService_Offers_OfferId",
                         column: x => x.OfferId,
-                        principalTable: "Offer",
+                        principalTable: "Offers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.NoAction);
                 });
@@ -588,9 +588,9 @@ namespace EventMaster.Migrations
                 {
                     table.PrimaryKey("PK_OfferGift", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_OfferGift_Offer_OfferId",
+                        name: "FK_OfferGift_Offers_OfferId",
                         column: x => x.OfferId,
-                        principalTable: "Offer",
+                        principalTable: "Offers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
@@ -672,8 +672,8 @@ namespace EventMaster.Migrations
                 column: "OrganizerId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Coupon_ClientId",
-                table: "Coupon",
+                name: "IX_Coupons_ClientId",
+                table: "Coupons",
                 column: "ClientId");
 
             migrationBuilder.CreateIndex(
@@ -727,21 +727,6 @@ namespace EventMaster.Migrations
                 column: "SenderId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Offer_EventId",
-                table: "Offer",
-                column: "EventId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Offer_LocationId",
-                table: "Offer",
-                column: "LocationId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Offer_OrganizerId",
-                table: "Offer",
-                column: "OrganizerId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_OfferEventService_EventServiceId",
                 table: "OfferEventService",
                 column: "EventServiceId");
@@ -760,6 +745,21 @@ namespace EventMaster.Migrations
                 name: "IX_OfferGift_ServiceId",
                 table: "OfferGift",
                 column: "ServiceId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Offers_EventId",
+                table: "Offers",
+                column: "EventId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Offers_LocationId",
+                table: "Offers",
+                column: "LocationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Offers_OrganizerId",
+                table: "Offers",
+                column: "OrganizerId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Organizers_UserId",
@@ -851,7 +851,7 @@ namespace EventMaster.Migrations
                 name: "Billings");
 
             migrationBuilder.DropTable(
-                name: "Coupon");
+                name: "Coupons");
 
             migrationBuilder.DropTable(
                 name: "EventTypeOrganizer");
@@ -884,7 +884,7 @@ namespace EventMaster.Migrations
                 name: "EventService");
 
             migrationBuilder.DropTable(
-                name: "Offer");
+                name: "Offers");
 
             migrationBuilder.DropTable(
                 name: "EventStates");

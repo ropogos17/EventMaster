@@ -107,7 +107,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("ClientId");
 
-                    b.ToTable("Coupon");
+                    b.ToTable("Coupons");
                 });
 
             modelBuilder.Entity("EventMaster.Models.Event", b =>
@@ -356,7 +356,7 @@ namespace EventMaster.Migrations
 
                     b.HasIndex("OrganizerId");
 
-                    b.ToTable("Offer");
+                    b.ToTable("Offers");
                 });
 
             modelBuilder.Entity("EventMaster.Models.OfferEventService", b =>

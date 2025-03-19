@@ -405,15 +405,60 @@ namespace EventMaster.Controllers
                     Message = "Date must be in the future."
                 });
 
-            newEventData.Name = newEventData.Name.Trim();
+            if (newEventData.PreferedCapacity <= 0)
+                return BadRequest(new
+                {
+                    Type = "InvalidCapacity",
+                    Message = "Capacity must be greater than 0."
+                });
+            if (newEventData.Services.Count == 0)
+                return BadRequest(new
+                {
+                    Type = "InvalidServices",
+                    Message = "At least one service is required."
+                });
+            if (newEventData.CouponIds.Any(c => user.Coupons.All(coupon => coupon.Id != c)))
+                return BadRequest(new
+                {
+                    Type = "InvalidCoupon",
+                    Message = "Invalid coupon id."
+                });
+            if (newEventData.CouponIds.Count != newEventData.CouponIds.Distinct().Count())
+                return BadRequest(new
+                {
+                    Type = "InvalidCoupon",
+                    Message = "Duplicate coupon id."
+                });
+            newEventData.Services = newEventData.Services.Select(s => s.Trim()).Select(s => char.ToUpper(s[0]) + s[1..].ToLower()).ToList();
+            if (newEventData.Services.Select(x => x.ToLower()).Count() != newEventData.Services.Select(x => x.ToLower()).Distinct().Count())
+                return BadRequest(new
+                {
+                    Type = "InvalidService",
+                    Message = "Duplicate service."
+                });
+            if (newEventData.Services.Any(s => s.Length > 50))
+                return BadRequest(new
+                {
+                    Type = "InvalidService",
+                    Message = "Service name must be less than 50 characters."
+                });
+
+            newEventData.Name = char.ToUpper(newEventData.Name[0]) + newEventData.Name[1..].ToLower();
             newEventData.Description = newEventData.Description?.Trim();
-            newEventData.PreferedCity = newEventData.PreferedCity.Trim();
+            newEventData.PreferedCity = char.ToUpper(newEventData.PreferedCity[0]) + newEventData.PreferedCity[1..].ToLower();
 
             if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || string.IsNullOrEmpty(newEventData.EventType) || newEventData.Services.Count == 0 || newEventData.Date == null)
                 return BadRequest(new
                 {
                     Type = "InvalidData",
                     Message = "Invalid data. Please provide all required fields."
+                });
+            var eventNames = user.Events.Select(e => e.Name).ToList();
+            if (eventNames.Contains(newEventData.Name))
+                return BadRequest(new
+                {
+                    Type = "InvalidName",
+                    Message = "Event name is already taken."
                 });
 
             var eventTypes = await _context.EventTypes.ToListAsync();
@@ -522,9 +567,11 @@ namespace EventMaster.Controllers
                 newEvent.EventServices.Add(new EventService
                 {
                     Service = couponService,
-                    Price = 0,
+                    Price = coupon.Value,
                     IsCoupon = true
                 });
+                user.Coupons.Remove(coupon);
+                _context.Entry(user).State = EntityState.Modified;
             }
 
             _context.Events.Add(newEvent);
@@ -590,9 +637,25 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .ThenInclude(s => s.EventService)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.Organizer)
+                .Include(e => e.EventServices)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferGifts)
+                .ThenInclude(g => g.Service)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.Location)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.Organizer)
+                .ThenInclude(o => o.User)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
 
-            if (@event == null)
+            if (@event == null || @event.IsDeleted)
                 return NotFound(new
                 {
                     Type = "NotFound",
@@ -604,36 +667,44 @@ namespace EventMaster.Controllers
                     Type = "UnprocessableEntity",
                     Message = "The contract is already signed."
                 });
-
             _logger.LogInformation("Client event offers requested for user: {0}", user.UserName);
             return Ok(new
             {
                 Type = "Success",
                 Message = "Offers found",
-                Offers = @event.Offers.Select(o => new
+                Offers = @event.Offers.Select(o =>
                 {
-                    o.Id,
-                    o.EventDate,
-                    o.Location,
-                    Organizer = new
+                    List<OfferGift> OfferGifts = o.OfferGifts?.Where(x => x != null).ToList() ?? [];
+                    return new
                     {
-                        o.Organizer.Id,
-                        o.Organizer.User.UserName,
-                        Avatar = Url.Action("GetOrganzierAvatar", "Client", new { organizerId = o.Organizer.Id }, Request.Scheme)
-                    },
-                    AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
-                    Services = o.OfferEventServices.Select(s => new
-                    {
-                        s.Id,
-                        s.Price,
-                        EventService = new
+                        o.Id,
+                        o.EventDate,
+                        o.Location,
+                        Organizer = new
                         {
-                            s.EventService.Id,
-                            s.EventService.Service.Name,
-                            s.EventService.IsCoupon,
-                            s.EventService.IsGift
-                        }
-                    })
+                            o.Organizer.Id,
+                            o.Organizer.User.UserName,
+                            Avatar = Url.Action("GetOrganzierAvatar", "Client", new { organizerId = o.Organizer.Id }, Request.Scheme)
+                        },
+                        AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
+                        Services = o.OfferEventServices.Select(s => new
+                        {
+                            s.Id,
+                            s.Price,
+                            EventService = new
+                            {
+                                s.EventService.Id,
+                                s.EventService.Service.Name,
+                                s.EventService.IsCoupon,
+                                s.EventService.IsGift
+                            }
+                        }),
+                        Gifts = o.OfferGifts?.Where(x => x != null)?.Select(g => new
+                        {
+                            g.Id,
+                            g.Service.Name
+                        })
+                    };
                 })
             });
         }
@@ -904,7 +975,7 @@ namespace EventMaster.Controllers
                     Type = "UnprocessableEntity",
                     Message = "The cancel request is already sent."
                 });
-            if (@event.RequestedCancelAt != null && DateTime.Now.Subtract(@event.RequestedCancelAt.Value).TotalDays < 3)
+            if (@event.RequestedCancelAt != null && DateTime.Now.Subtract(@event.RequestedCancelAt.Value).TotalHours < 1)
                 return UnprocessableEntity(new
                 {
                     Type = "UnprocessableEntity",

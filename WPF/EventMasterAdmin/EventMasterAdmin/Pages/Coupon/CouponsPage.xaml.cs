@@ -245,6 +245,10 @@ namespace EventMasterAdmin
             }
 
             Coupons = Coupons.Where(x => x.Coupon.Id != coupon.Coupon.Id).ToList();
+            if (coupon.Coupon.Id == null || coupon.Coupon.Id == 0)
+            {
+                coupon.Coupon.Id = Coupons.Count == 0 ? 1 : Coupons.Max(x => x.Coupon.Id) + 1;
+            }
             Coupons.Add(coupon);
 
             coupon.IsEditMode = !coupon.IsEditMode;

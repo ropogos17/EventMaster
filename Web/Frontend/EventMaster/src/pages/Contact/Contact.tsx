@@ -5,6 +5,8 @@ import Input from "../../components/Input/Input.tsx";
 import { FormEvent, useState } from "react";
 import Textarea from "../../components/Textarea/Textarea.tsx";
 import Button from "../../components/Button/Button.tsx";
+import { axiosInstance } from "../../utils/axiosInstance.ts";
+import { enqueueSnackbar } from "notistack";
 
 type validationErrors = {
   name?: string;
@@ -17,6 +19,8 @@ const Contact = () => {
     useState<validationErrors | null>(null);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
     const formData = new FormData(e.currentTarget);
     const { name, email, message } = Object.fromEntries(
       formData.entries(),
@@ -46,7 +50,20 @@ const Contact = () => {
       }));
     }
 
-    // TODO: submit
+    if (!!validationErrors === false) {
+      const res = await axiosInstance.post("/api/email", {
+        Name: name,
+        Email: email,
+        Message: message,
+      });
+      if (res.status === 200) {
+        form?.reset();
+        enqueueSnackbar("Üzenet elküldése sikeres!", {
+          variant: "success",
+          autoHideDuration: 5000,
+        });
+      }
+    }
   };
 
   return (
