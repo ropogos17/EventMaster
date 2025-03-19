@@ -74,6 +74,10 @@
                          Icon="{ui:SymbolIcon Add20}"/>
                     </Menu>
                 </StackPanel>
+            <ui:InfoBar x:Name="ibInfoBar" Margin="10 0 15 15" Title="Info" 
+                        IsClosable="False" IsOpen="True"
+                        Severity="Informational"
+                        Message="{local:Translate CouponsPage.Header.Info}" Visibility="Visible"/>
             <ScrollViewer MaxHeight="450" Padding="10 0">
                 <ItemsControl x:Name="icCoupons"
                       Focusable="False"

@@ -1176,7 +1176,7 @@ namespace EventMaster.Controllers
                     {
                         o.Organizer.Id,
                         o.Organizer.User.UserName,
-                        Avatar = Url.Action("GetOrganzierAvatar", "Client", new { organizerId = o.Organizer.Id }, Request.Scheme)
+                        Avatar = Url.Action("GetOrganzierAvatar", "Public", new { organizerId = o.Organizer.Id }, Request.Scheme)
                     },
                     AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                     Services = o.OfferEventServices.Select(s => new

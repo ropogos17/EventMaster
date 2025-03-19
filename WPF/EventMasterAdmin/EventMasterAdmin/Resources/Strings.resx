@@ -561,4 +561,7 @@
   <data name="Error" xml:space="preserve">
     <value>Error</value>
   </data>
+  <data name="CouponsPage.Header.Info" xml:space="preserve">
+    <value>The second parameter, which is a number, represents the value of the coupon in monetary terms, which will be deducted from the final amount at the end. In the case of a service coupon, this field should be left at a value of 0.</value>
+  </data>
 </root>

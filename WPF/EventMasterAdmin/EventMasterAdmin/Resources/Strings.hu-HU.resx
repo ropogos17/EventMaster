@@ -561,4 +561,7 @@
   <data name="Error" xml:space="preserve">
     <value>Hiba</value>
   </data>
+  <data name="CouponsPage.Header.Info" xml:space="preserve">
+    <value>A második, szám paraméter a kupon pénzben kifejezett értékét takarja, ami a végösszegből a végén levonódik. Szolgáltatás kupon esetén ezt a mezőt 0 értéken kell hagyni.</value>
+  </data>
 </root>

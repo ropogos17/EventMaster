@@ -8,6 +8,7 @@ namespace EventMaster.Email.Models
         public string SmtpPassword { get; set; }
         public string SenderEmail { get; set; }
         public string SenderName { get; set; }
+        public string RecipientEmail { get; set; }
         public bool EnableSsl { get; set; } = true;
     }
 }

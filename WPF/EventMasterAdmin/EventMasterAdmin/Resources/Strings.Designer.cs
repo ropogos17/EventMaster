@@ -205,6 +205,15 @@ namespace EventMasterAdmin.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The second parameter, which is a number, represents the value of the coupon in monetary terms, which will be deducted from the final amount at the end. In the case of a service coupon, this field should be left at a value of 0..
+        /// </summary>
+        public static string CouponsPage_Header_Info {
+            get {
+                return ResourceManager.GetString("CouponsPage.Header.Info", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Finalized.
         /// </summary>
         public static string CouponsPage_IsCompleted {

@@ -36,7 +36,7 @@ namespace EventMaster.Email.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending contact form email");
-                return StatusCode(500, new { message = "Failed to send email" });
+                return StatusCode(500, new { message = "Failed to send message. Please try again later." });
             }
         }
     }
