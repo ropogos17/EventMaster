@@ -21,7 +21,7 @@ const cardStatus: Record<string, string> = {
 
 type ServiceCardProps = {
   title?: string | null;
-  id?: string | null;
+  id?: number | null;
   value?: string | null;
   status: string | "Default";
   giftList?: string[] | null;
@@ -128,6 +128,8 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
               type="number"
               placeholder={"Ár..."}
               ref={priceRef}
+              min={0}
+              required={editPrice}
               onChange={(e) => {
                 if (e) setInputValue(e.target.value);
               }}
@@ -140,7 +142,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
                   setInputValue(null);
                 }
               }}
-              styles={{ border: "none", padding: "3px 8px", width: "40%" }}
+              styles={{ border: "none", padding: "3px 8px", width: "100%" }}
             />
             <span className={serviceCardStyles.value}>Ft</span>
           </>
@@ -165,7 +167,12 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
               }
             }}
             styles={{
-              backgroundColor: addCard ? "var(--dark-green)" : "var(--red)",
+              backgroundColor:
+                addCard && status === "New"
+                  ? "var(--dark-green)"
+                  : addCard && status === "Default"
+                    ? "var(--cyan)"
+                    : "var(--red)",
               borderRadius: "50%",
               color: "var(--white)",
               width: "22px",

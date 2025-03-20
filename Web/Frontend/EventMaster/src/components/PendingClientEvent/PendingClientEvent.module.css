@@ -1,0 +1,45 @@
+.container{
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 90%;
+    margin: auto;
+    padding: 1rem 0;
+
+    .item{
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+
+        .item-title{
+            font-size: 1.2rem;
+        }
+    }
+
+    .offer-button{
+        align-self: center;
+    }
+
+    .buttons{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
+.modal-container{
+
+    margin: 1rem;
+
+    .account-delete-danger{
+        font-size: 1.1rem;
+        text-align: center;
+        color: var(--red);
+        margin-bottom: 1rem;
+    }
+}
+
+.modal-buttons{
+    display: flex;
+    justify-content: space-between;
+}

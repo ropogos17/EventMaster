@@ -1,9 +1,25 @@
 .short-info-card{
-    width: 90%;
+    width: 100%;
     padding: 1rem 0.8rem;
     display: flex;
     justify-content: space-between;
     border-radius: 5px;
+
+    &.light{
+        box-shadow: 0 0 10px 3px rgba(0,0,0,0.2);
+
+        .title{
+            font-weight: bold;
+        }
+
+        .children{
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+            color: var(--dark-grey-alt);
+            font-size: 0.8rem;
+        }
+    }
 
     .card-data{
         display: flex;

@@ -34,7 +34,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       styles,
       placeholder,
       min = 0,
-      max = 0,
+      max = 1000000000,
       step = 0,
       required = false,
       onChange,

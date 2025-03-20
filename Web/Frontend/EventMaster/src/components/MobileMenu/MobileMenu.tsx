@@ -10,7 +10,6 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { logout as userLogout } from "../../../store/user/slice.ts";
 
 type MobileMenuProps = {
   setShowMobileMenu: React.Dispatch<SetStateAction<boolean>>;
@@ -33,7 +32,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
       if (res.status === 200) {
         navigate("/auth/login");
         setShowMobileMenu(false);
-        dispatch(userLogout());
+        dispatch({ type: "LOGOUT" });
       }
     } catch (e) {
       console.error(e);
@@ -99,7 +98,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
             <>
               <Button
                 styles={{ width: "80%", fontSize: "1.2rem" }}
-                buttonEvent={() => navigate("/auth/login")}
+                buttonEvent={() => {
+                  setShowMobileMenu(false);
+                  navigate("/auth/login");
+                }}
               >
                 Bejelentkezés
               </Button>
@@ -109,7 +111,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
                   fontSize: "1.2rem",
                   margin: "-1.5rem 0 0 0",
                 }}
-                buttonEvent={() => navigate("/auth/register")}
+                buttonEvent={() => {
+                  setShowMobileMenu(false);
+                  navigate("/auth/register");
+                }}
               >
                 Regisztráció
               </Button>

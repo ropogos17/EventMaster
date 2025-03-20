@@ -1,0 +1,164 @@
+import styles from "./Dashboard.module.css";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  fetchEvents,
+  fetchLocations,
+  PendingEvent,
+  SignedEvent,
+} from "../../../store/events/slice.ts";
+import Title from "../Title/Title.tsx";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faChevronDown,
+  faChevronUp,
+  faCircle,
+  faPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import ShortInfoCard from "../ShortInfoCard/ShortInfoCard.tsx";
+import EventInfoCard from "../EventInfoCard/EventInfoCard.tsx";
+import Modal from "../Modal/Modal.tsx";
+import PendingClientEvent from "../PendingClientEvent/PendingClientEvent.tsx";
+import SendOfferForm from "../SendOfferForm/SendOfferForm.tsx";
+import Button from "../Button/Button.tsx";
+import { useNavigate } from "react-router-dom";
+
+const Dashboard = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { events } = useAppSelector((state) => state.events);
+  const [showPendingEvents, setShowPendingEvents] = useState<boolean>(false);
+  const [showSignedEvents, setShowSignedEvents] = useState<boolean>(false);
+  const [chosenPendingEvent, setChosenPendingEvent] =
+    useState<PendingEvent | null>(null);
+  const [chosenSignedEvent, setChosenSignedEvent] =
+    useState<SignedEvent | null>();
+  const modalRef = useRef<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    if (accessToken) {
+      dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+      dispatch(fetchLocations(accessToken));
+    }
+  }, []);
+
+  return (
+    <div className={styles["container"]}>
+      <div className={styles["title"]}>
+        <Title styles={{ fontSize: "1.8rem" }}>Események</Title>
+
+        {user?.role === "Client" && (
+          <Button
+            buttonEvent={() => navigate("/newEvent")}
+            styles={{
+              backgroundColor: "var(--blue)",
+              borderRadius: "50%",
+              color: "var(--white)",
+              width: "2rem",
+              height: "2rem",
+            }}
+          >
+            <FontAwesomeIcon style={{ fontSize: "1.5rem" }} icon={faPlus} />
+          </Button>
+        )}
+      </div>
+
+      <Modal
+        modalRef={modalRef}
+        title={chosenPendingEvent?.name || chosenSignedEvent?.name || ""}
+        type={chosenPendingEvent ? "pendingEvent" : "bookedEvent"}
+      >
+        {user?.role === "Client" && !!chosenPendingEvent ? (
+          <PendingClientEvent event={chosenPendingEvent} modalRef={modalRef} />
+        ) : user?.role === "Organizer" && !!chosenPendingEvent ? (
+          <SendOfferForm event={chosenPendingEvent} modalRef={modalRef} />
+        ) : (
+          <></>
+        )}
+      </Modal>
+
+      <div
+        className={styles["section-title"]}
+        onClick={() => setShowPendingEvents(!showPendingEvents)}
+      >
+        <h2 className={styles["section-title-text"]}>
+          {user?.role === "Client"
+            ? "Függőben lévő események"
+            : "Beérkezett események"}
+        </h2>
+        <div className={styles["line"]}></div>
+        <FontAwesomeIcon
+          className={styles["section-title-icon"]}
+          icon={showPendingEvents ? faChevronUp : faChevronDown}
+        />
+      </div>
+
+      {showPendingEvents && (
+        <div className={styles["pending-events"]}>
+          {events?.pendingEvents?.length ? (
+            <>
+              {events?.pendingEvents?.map((event) => (
+                <ShortInfoCard
+                  key={event.id}
+                  event={event}
+                  setChosenEvent={setChosenPendingEvent}
+                  type={"light"}
+                  title={event.name}
+                  modalRef={modalRef}
+                >
+                  <>
+                    {event.topData?.name || event?.eventType}{" "}
+                    <FontAwesomeIcon
+                      icon={faCircle}
+                      className={styles["circle-icon"]}
+                    />{" "}
+                    {event.placeAndDate?.date
+                      ? new Date(event.placeAndDate?.date).toLocaleDateString()
+                      : event?.date
+                        ? new Date(event.date).toLocaleDateString()
+                        : ""}
+                  </>
+                </ShortInfoCard>
+              ))}
+            </>
+          ) : (
+            <span className={styles["no-event"]}>
+              Jelenleg nincs megjeleníthető esemény!
+            </span>
+          )}
+        </div>
+      )}
+
+      <div
+        className={styles["section-title"]}
+        onClick={() => setShowSignedEvents(!showSignedEvents)}
+      >
+        <h2 className={styles["section-title-text"]}>Események</h2>
+        <div className={styles["line"]}></div>
+        <FontAwesomeIcon
+          className={styles["section-title-icon"]}
+          icon={showSignedEvents ? faChevronUp : faChevronDown}
+        />
+      </div>
+
+      {showSignedEvents && (
+        <div className={styles["signed-events"]}>
+          {events?.signedEvents?.length ? (
+            <>
+              {events?.signedEvents?.map((event) => (
+                <EventInfoCard key={event.id} event={event} />
+              ))}
+            </>
+          ) : (
+            <span className={styles["no-event"]}>
+              Jelenleg nincs megjeleníthető esemény!
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Dashboard;

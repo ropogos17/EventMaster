@@ -1,0 +1,40 @@
+.title{
+    font-size: 1.3rem;
+}
+
+.danger-text{
+    color: var(--red);
+}
+
+.success-text{
+    color: var(--dark-green);
+    font-weight: bold;
+}
+
+.location{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    .row{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .form-label{
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+    }
+}
+
+.appointment{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1rem;
+
+    .appointment-icon{
+        font-size: 1.5rem;
+    }
+}

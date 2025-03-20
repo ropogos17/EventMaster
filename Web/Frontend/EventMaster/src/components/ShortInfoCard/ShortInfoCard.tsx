@@ -6,25 +6,33 @@ import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { useAppSelector } from "../../../store/hooks.ts";
 import Button from "../Button/Button.tsx";
+import { PendingEvent } from "../../../store/events/slice.ts";
+import { OfferType } from "../../pages/Offers/Offers.tsx";
 
 type ShortInfoCardProps = {
   title: string;
   type: "light" | "dark";
+  offer?: OfferType;
   organizer?: Organizer;
-  // TODO: event?: Event
+  event?: PendingEvent;
   children?: React.ReactNode;
   modalRef: React.RefObject<HTMLDialogElement>;
+  setChosenOffer?: React.Dispatch<SetStateAction<OfferType | null>>;
   setChosenOrganizer?: React.Dispatch<SetStateAction<Organizer | null>>;
-  // TODO: setChosenEvent?: React.Dispatch<SetStateAction<Event | null>>
+  setChosenEvent?: React.Dispatch<SetStateAction<PendingEvent | null>>;
 };
 
 const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
   title,
   type,
   organizer,
+  event,
+  offer,
   children,
   modalRef,
   setChosenOrganizer,
+  setChosenOffer,
+  setChosenEvent,
 }) => {
   const { accessToken } = useAppSelector((state) => state.user);
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -48,7 +56,7 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
 
   return (
     <div
-      className={styles["short-info-card"]}
+      className={`${styles["short-info-card"]} ${type === "light" ? styles["light"] : styles["dark"]}`}
       style={{
         backgroundColor:
           type === "dark" ? "var(--dark-blue)" : "var(--light-green)",
@@ -56,16 +64,20 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
       }}
     >
       <div className={styles["card-data"]}>
-        {type === "dark" && avatar ? (
-          <img
-            src={avatar || ""}
-            alt={"User avatar"}
-            className={styles["avatar-image"]}
-          />
+        {type === "dark" ? (
+          !!avatar || !!offer?.organizer?.avatar ? (
+            <img
+              src={avatar || offer?.organizer?.avatar || ""}
+              alt={"User avatar"}
+              className={styles["avatar-image"]}
+            />
+          ) : (
+            <div className={styles["avatar-placeholder"]}>
+              <FontAwesomeIcon icon={faUser} />
+            </div>
+          )
         ) : (
-          <div className={styles["avatar-placeholder"]}>
-            <FontAwesomeIcon icon={faUser} />
-          </div>
+          <></>
         )}
         <div className={styles["children-data"]}>
           <span className={styles["title"]}>{title}</span>
@@ -77,10 +89,11 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
           modalRef?.current?.showModal();
           if (organizer && !!setChosenOrganizer) {
             setChosenOrganizer(organizer);
+          } else if (event && !!setChosenEvent) {
+            setChosenEvent(event);
+          } else if (offer && !!setChosenOffer) {
+            setChosenOffer(offer);
           }
-          /*TODO: else if(event && !!setChosenEvent){
-            setChosenEvent(event)
-          }*/
         }}
         hasRightArrow={true}
         styles={{

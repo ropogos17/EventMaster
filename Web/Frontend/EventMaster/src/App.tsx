@@ -8,24 +8,31 @@ import MyAccount from "./pages/MyAccount/MyAccount.tsx";
 import Organizers from "./pages/Organizers/Organizers.tsx";
 import Contact from "./pages/Contact/Contact.tsx";
 import NewEvent from "./pages/NewEvent/NewEvent.tsx";
+import Offers from "./pages/Offers/Offers.tsx";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const App = () => {
+  const queryClient = new QueryClient();
+
   return (
-    <BrowserRouter>
-      <MyLayout>
-        <Routes>
-          <Route index element={<HomePage />} />
-          <Route path="/auth">
-            <Route path={"login"} element={<LoginPage />} />
-            <Route path={"register"} element={<RegistrationPage />} />
-          </Route>
-          <Route path={"myaccount"} element={<MyAccount />} />
-          <Route path={"organizers"} element={<Organizers />} />
-          <Route path={"contact"} element={<Contact />} />
-          <Route path={"newEvent"} element={<NewEvent />} />
-        </Routes>
-      </MyLayout>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <MyLayout>
+          <Routes>
+            <Route index element={<HomePage />} />
+            <Route path="/auth">
+              <Route path={"login"} element={<LoginPage />} />
+              <Route path={"register"} element={<RegistrationPage />} />
+            </Route>
+            <Route path={"myaccount"} element={<MyAccount />} />
+            <Route path={"organizers"} element={<Organizers />} />
+            <Route path={"contact"} element={<Contact />} />
+            <Route path={"newEvent"} element={<NewEvent />} />
+            <Route path={"offers/:id"} element={<Offers />} />
+          </Routes>
+        </MyLayout>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 };
 

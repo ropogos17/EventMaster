@@ -149,6 +149,7 @@ const NewEvent = () => {
             autoHideDuration: 5000,
           },
         );
+        return;
       }
 
       const combinedDate = new Date(`${date}T${time}`);
@@ -164,6 +165,7 @@ const NewEvent = () => {
           variant: "error",
           autoHideDuration: 5000,
         });
+        return;
       }
 
       // Check capacity
@@ -172,6 +174,7 @@ const NewEvent = () => {
           ...prevErrors,
           capacity: "A rendezvényen legalább 1 ember részt kell vegyen!",
         }));
+        return;
       }
 
       if (!!errors === false) {

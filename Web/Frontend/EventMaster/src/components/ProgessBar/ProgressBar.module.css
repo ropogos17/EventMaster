@@ -1,12 +1,11 @@
 .progress-bar{
-    width: 80%;
+    width: 100%;
     height: 30px;
     margin: auto;
 
     .progress-value{
         display: flex;
         justify-content: flex-end;
-        color: var(--blue);
         margin-left: 1.3rem;
         font-weight: 700;
     }
@@ -18,7 +17,6 @@
         box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
 
         .progress-line-value{
-            background-color: var(--blue);
             height: 15px;
         }
     }

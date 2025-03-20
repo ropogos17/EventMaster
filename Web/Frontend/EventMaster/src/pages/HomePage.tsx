@@ -1,8 +1,8 @@
-import styles from "./HomePage.module.css";
 import { useAppDispatch, useAppSelector } from "../../store/hooks.ts";
 import { useEffect } from "react";
 import { fetchDetailedUserData } from "../../store/user/slice.ts";
 import { fetchEventTypes } from "../../store/events/slice.ts";
+import Dashboard from "../components/Dashboard/Dashboard.tsx";
 
 const HomePage = () => {
   const { user, accessToken } = useAppSelector((state) => state.user);
@@ -17,11 +17,7 @@ const HomePage = () => {
     }
   }, [user]);
 
-  return (
-    <>
-      <div className={styles.ads}></div>
-    </>
-  );
+  return <>{user ? <Dashboard /> : <></>}</>;
 };
 
 export default HomePage;

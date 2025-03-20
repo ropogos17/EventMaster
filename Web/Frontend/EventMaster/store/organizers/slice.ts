@@ -54,6 +54,9 @@ export const organizersSlice = createSlice({
       state.organizers = action.payload;
     },
   },
+  extraReducers: (builder) => {
+    builder.addCase("LOGOUT", () => initialState);
+  },
 });
 
 export const { setOrganizers } = organizersSlice.actions;

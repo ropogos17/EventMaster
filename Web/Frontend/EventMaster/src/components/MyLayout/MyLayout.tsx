@@ -9,7 +9,11 @@ import {
   login,
 } from "../../../store/user/slice.ts";
 import Header from "../Header/Header.tsx";
-import { fetchEventTypes } from "../../../store/events/slice.ts";
+import {
+  fetchEvents,
+  fetchEventTypes,
+  fetchLocations,
+} from "../../../store/events/slice.ts";
 import Footer from "../Footer/Footer.tsx";
 import { fetchOrganizers } from "../../../store/organizers/slice.ts";
 
@@ -43,6 +47,13 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
           }),
         );
         dispatch(fetchEventTypes(res?.data?.accessToken));
+        dispatch(
+          fetchEvents({
+            accessToken: res?.data?.accessToken,
+            role: userRes?.data?.roles[0],
+          }),
+        );
+        dispatch(fetchLocations(res?.data?.accessToken));
         if (
           userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")

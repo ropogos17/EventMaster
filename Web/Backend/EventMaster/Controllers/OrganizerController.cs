@@ -333,7 +333,9 @@ namespace EventMaster.Controllers
                 .Include(e => e.Client)
                 .Include(e => e.EventServices)
                 .ThenInclude(s => s.Service)
-                .Include(e => e.Location)
+                .Include(e => e.EventServices)
+				.ThenInclude(s => s.EventState)
+				.Include(e => e.Location)
                 .Where(e => !e.IsDeleted && (
                 (e.OrganizerId == organizerId && e.IsContractSigned)
                     || (organizer.EventTypes != null
@@ -342,7 +344,7 @@ namespace EventMaster.Controllers
                         && !e.IsContractSigned)))
                 .ToListAsync();
 
-            var Pendingevents = allOrganizerEvents.Where(e => !e.IsContractSigned && e.OrganizerId == null).Select(e =>
+            var PendingEvents = allOrganizerEvents.Where(e => !e.IsContractSigned && e.OrganizerId == null).Select(e =>
             {
                 var pendingEvent = new
                 {
@@ -368,20 +370,26 @@ namespace EventMaster.Controllers
 
             var events = new
             {
-                Pendingevents,
+                PendingEvents,
                 SignedEvents = allOrganizerEvents.Where(e => e.IsContractSigned && e.OrganizerId == organizerId).Select(e => new
                 {
                     e.Id,
                     e.Name,
                     EventType = e.EventType?.Name,
                     e.Date,
-                    ClientName = e.Client.UserName,
-                    e.Description,
+                    Client = new
+                    {
+						e.Client.Id,
+						e.Client.UserName
+					},
+					AllPrice = e.EventServices.Sum(s => s.Price) - e.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
+					e.Description,
                     e.CreatedAt,
                     e.IsPaid,
                     e.PayDate,
-                    e.RequestedCancelAt,
-                    Services = e.EventServices?.Select(s => new
+					e.RequestedCancel,
+					e.RequestedCancelAt,
+					EventServices = e.EventServices?.Select(s => new
                     {
                         s.Id,
                         s.Service.Name,
@@ -391,7 +399,13 @@ namespace EventMaster.Controllers
                         s.IsGift
                     }),
                     e.Location,
-                })
+					OtherInformation = new
+					{
+						e.CreatedAt,
+						e.PayDate,
+						ClientPhoneNumber = e.Client.PhoneNumber
+					}
+				})
             };
             _logger.LogInformation("Organizer events requested for organizer: {0}", user.UserName);
             return Ok(new
@@ -433,7 +447,15 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .Include(e => e.Location)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || !(@event.OrganizerId == organizerId || organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)) || @event.IsDeleted)
                 return NotFound(new
                 {
@@ -501,7 +523,15 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .Include(e => e.Location)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
                 return NotFound(new
                 {
@@ -579,7 +609,15 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
                 return NotFound(new
                 {
@@ -658,7 +696,15 @@ namespace EventMaster.Controllers
                     Message = "The organizer was not found."
                 });
 
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
                 || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel)
                 return NotFound(new
@@ -731,7 +777,15 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
                 || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel)
                 return NotFound(new
@@ -809,7 +863,15 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The organizer was not found."
                 });
-            var @event = await _context.Events.FindAsync(eventId);
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.EventState)
+                .Include(e => e.Location)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
                 || !@event.IsContractSigned)
                 return NotFound(new
@@ -1154,7 +1216,7 @@ namespace EventMaster.Controllers
                 .ThenInclude(o => o.User)
                 .Include(e => e.EventServices)
                 .ThenInclude(s => s.Service)
-                .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
+                .FirstOrDefaultAsync(e => e.Id == eventId && !e.IsDeleted);
             if (@event == null || @event.OrganizerId != null || @event.IsDeleted
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
@@ -1231,6 +1293,10 @@ namespace EventMaster.Controllers
                     Message = "The organizer was not found."
                 });
             var offer = await _context.Offers
+                .Include(o => o.Organizer)
+                .Include(o => o.OfferEventServices)
+                .ThenInclude(s => s.EventService)
+                .Include(o => o.OfferGifts)
                 .Include(o => o.Event)
                 .FirstOrDefaultAsync(o => o.Id == offerId);
             if (offer == null || offer.OrganizerId != organizerId || offer.Event.OrganizerId != null || offer.Event.IsDeleted || offer.Event.IsContractSigned)
@@ -1239,6 +1305,13 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The offer was not found."
                 });
+
+            // Remove offer event services
+            foreach (var offerEventService in offer.OfferEventServices)
+            {
+                _context.Entry(offerEventService).State = EntityState.Deleted;
+            }
+
             _context.Offers.Remove(offer);
             await _context.SaveChangesAsync();
             _logger.LogInformation("Offer deleted for organizer: {0}", organizer.User.UserName);

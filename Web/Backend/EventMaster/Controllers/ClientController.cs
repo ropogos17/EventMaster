@@ -230,6 +230,7 @@ namespace EventMaster.Controllers
                 {
                     @event.Id,
                     @event.Name,
+                    EventType = @event.EventType?.Name,
                     TopData = new
                     {
                         @event.EventType.Name
@@ -267,6 +268,8 @@ namespace EventMaster.Controllers
                         @event.IsPaid
                     },
                     @event.Description,
+                    @event.RequestedCancel,
+                    @event.RequestedCancelAt,
                     @event.Location,
                     EventServices = @event.EventServices.Select(x => new
                     {
@@ -830,6 +833,10 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.EventServices)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferEventServices)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.OfferGifts)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound(new

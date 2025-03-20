@@ -30,7 +30,7 @@
     }
 
     .organizers{
-        width: 100%;
+        width: 90%;
         display: flex;
         justify-content: center;
         margin: 1rem 0;

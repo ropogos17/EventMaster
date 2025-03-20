@@ -1,0 +1,54 @@
+.event-info-card{
+    border-radius:5px;
+    box-shadow: 0 0 10px 5px rgba(0,0,0,.2);
+
+    &.in-progress{
+        background-color: var(--light-blue);
+    }
+    &.done{
+        background-color: var(--pale-green);
+    }
+    &.pending-canceled{
+        background-color: var(--light-red);
+    }
+
+    .container{
+        width: 90%;
+        margin: auto;
+
+        .label{
+            font-weight: bold;
+        }
+
+        .label-danger{
+            color: var(--red);
+            font-weight: bold;
+        }
+
+        .infos{
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .progress-bar{
+            margin: 1rem;
+        }
+
+        .buttons{
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin: 2rem 0 1rem;
+        }
+    }
+}
+
+.modal-container{
+    margin: 1rem;
+
+    .modal-buttons{
+        display: flex;
+        justify-content: space-between;
+    }
+}

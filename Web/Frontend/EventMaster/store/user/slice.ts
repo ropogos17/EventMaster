@@ -60,6 +60,7 @@ export type DetailedUserDataType = {
     allSpends?: number;
     allEvents?: string;
     eventTypes?: {
+      id: number;
       name?: string;
     }[];
     reviewsCount?: number;
@@ -147,14 +148,11 @@ export const userSlice = createSlice({
     ) => {
       state.detailedUserData = action.payload;
     },
-    logout: (state) => {
-      state.user = null;
-      state.accessToken = null;
-      state.detailedUserData = null;
-    },
+  },
+  extraReducers: (builder) => {
+    builder.addCase("LOGOUT", () => initialState);
   },
 });
 
-export const { login, setUser, setDetailedUserData, logout } =
-  userSlice.actions;
+export const { login, setUser, setDetailedUserData } = userSlice.actions;
 export default userSlice.reducer;

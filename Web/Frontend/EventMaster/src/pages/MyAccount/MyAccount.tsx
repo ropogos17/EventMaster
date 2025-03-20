@@ -18,7 +18,6 @@ import { useNavigate } from "react-router-dom";
 import {
   fetchDetailedUserData,
   fetchUserProfile,
-  logout,
 } from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
@@ -127,7 +126,7 @@ const MyAccount = () => {
             case "NotFound":
             case "Unauthorized":
               navigate("/auth/login");
-              dispatch(logout());
+              dispatch({ type: "LOGOUT" });
               break;
             default:
               enqueueSnackbar(e.response?.data?.message, {
@@ -288,7 +287,7 @@ const MyAccount = () => {
         if (axios.isAxiosError(e)) {
           if (e?.status === 401 || e?.status === 404) {
             navigate("/auth/login");
-            dispatch(logout());
+            dispatch({ type: "LOGOUT" });
             return;
           }
           switch (e?.response?.data?.type) {
@@ -369,7 +368,7 @@ const MyAccount = () => {
       if (axios.isAxiosError(e)) {
         if (e?.status === 401 || e?.status === 404) {
           navigate("/auth/login");
-          dispatch(logout());
+          dispatch({ type: "LOGOUT" });
           return;
         }
 
@@ -498,7 +497,7 @@ const MyAccount = () => {
           variant: "success",
           autoHideDuration: 5000,
         });
-        dispatch(logout());
+        dispatch({ type: "LOGOUT" });
         modalRef?.current?.close();
         navigate("/auth/login");
       }
@@ -1323,7 +1322,9 @@ const MyAccount = () => {
           <div className={styles["item"]}>
             <span className={styles["name"]}>Szervezett rendezvények: </span>
             <span className={styles["value"]}>
-              {otherInfos?.eventTypes ? otherInfos?.eventTypes.join(", ") : "-"}
+              {otherInfos?.eventTypes
+                ? otherInfos?.eventTypes.map((type) => type?.name).join(", ")
+                : "-"}
             </span>
           </div>
           <div className={styles["item"]}>

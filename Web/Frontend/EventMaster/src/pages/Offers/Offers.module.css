@@ -1,0 +1,75 @@
+.container{
+    width: 90%;
+    min-height: calc(100vh - 65px - 30px - 1rem);
+    margin: auto;
+
+    .no-offer-container {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .no-offer {
+        color: var(--grey);
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .title{
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+
+    .offers{
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+}
+
+.modal-container{
+    width: 90%;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+
+    .item{
+        margin: 0.9rem 0;
+
+        &.place-title{
+            margin: 0.9rem 0 1rem 0;
+        }
+    }
+
+    .sub-item{
+        margin-bottom: 0.7rem;
+    }
+
+    .item, .sub-item{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2rem;
+
+        .subtitle{
+            font-weight: bold;
+        }
+
+        .title{
+            font-size: 1.2rem;
+        }
+    }
+
+    .services{
+        margin-top: 2rem;
+    }
+
+    .buttons{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        margin-top: 2rem;
+    }
+}
