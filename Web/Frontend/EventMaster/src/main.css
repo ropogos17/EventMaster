@@ -24,7 +24,11 @@
     --orange: #DAA000;
     --teal: #125E69;
     --body-color: var(--dark-blue);
-  }
+}
+
+html {
+    scroll-behavior: smooth;
+}
 
 * {
     margin: 0;
@@ -38,12 +42,12 @@ body {
     background: var(--body-color);
 }
 
-a{
+a {
     color: #fff;
     text-decoration: none;
 }
 
-.layer{
+.layer {
     position: fixed;
     top: 0;
     left: 0;
@@ -52,6 +56,6 @@ a{
     z-index: -10;
 }
 
-.d-none{
+.d-none {
     display: none;
 }

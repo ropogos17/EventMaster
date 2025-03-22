@@ -1,8 +1,90 @@
-:root{
+:root {
     --body-bg: linear-gradient(
             0deg,
             rgba(4, 187, 139, 1) 0%,
             rgba(19, 60, 85, 1) 83%
-    )
-    center;
+    ) center;
+}
+
+.p {
+    color: var(--cream);
+    font-weight: 600;
+    font-size: 6vw;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.p-white {
+    color: var(--white);
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+.button {
+    color: var(--white);
+    background-color: transparent;
+    border: 1px solid var(--white);
+    margin: 10vh auto;
+    padding: 0.5rem 1.5rem;
+}
+
+.hamburger-container {
+    position: absolute;
+    right: 0;
+    top: 1.5rem;
+}
+
+.section {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+/* First section */
+
+.homePage-logo {
+    display: block;
+    width: 90%;
+    margin: 3.5rem auto 0.5rem;
+}
+
+/* Second section */
+
+.p-almost {
+    color: var(--white);
+    font-size: 0.9rem;
+}
+
+.p-everything {
+    font-size: 3rem;
+    font-weight: 800;
+}
+
+/* Third section */
+
+.number-data-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    width: 100%;
+    height: 50vh;
+    margin: 2rem auto;
+}
+
+.number-data-card {
+    background-color: var(--dark-blue);
+    border: 2px solid var(--cyan);
+    width: 80%;
+    margin: auto;
+    padding: 0.5rem 2rem;
+    border-radius: 10px;
+}
+
+.number-data {
+    color: var(--white);
+    font-size: 2.5rem;
+    text-align: center;
 }
