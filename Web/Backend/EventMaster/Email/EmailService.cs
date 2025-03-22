@@ -85,5 +85,27 @@ namespace EventMaster.Email.Services
                 isHtml: true
             );
         }
+
+        public async Task SendEmailConfirmation(string to, string url)
+        {
+            string subject = "EventMaster Email Confirmation";
+            string htmlBody = $@"
+                <h2>Email Confirmation</h2>
+                <p>Please confirm your email address by clicking the link below:</p>
+                <a href='{url}'>Confirm Email</a>
+            ";
+            await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
+        }
+
+        public async Task SendPasswordReset(string to, string url)
+        {
+            string subject = "EventMaster Password Reset";
+            string htmlBody = $@"
+                <h2>Password Reset</h2>
+                <p>Please reset your password by clicking the link below:</p>
+                <a href='{url}'>Reset Password</a>
+            ";
+            await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
+        }
     }
 }

@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using System.Text;
 
 namespace EventMaster.Controllers
 {
@@ -334,8 +335,8 @@ namespace EventMaster.Controllers
                 .Include(e => e.EventServices)
                 .ThenInclude(s => s.Service)
                 .Include(e => e.EventServices)
-				.ThenInclude(s => s.EventState)
-				.Include(e => e.Location)
+                .ThenInclude(s => s.EventState)
+                .Include(e => e.Location)
                 .Where(e => !e.IsDeleted && (
                 (e.OrganizerId == organizerId && e.IsContractSigned)
                     || (organizer.EventTypes != null
@@ -371,41 +372,50 @@ namespace EventMaster.Controllers
             var events = new
             {
                 PendingEvents,
-                SignedEvents = allOrganizerEvents.Where(e => e.IsContractSigned && e.OrganizerId == organizerId).Select(e => new
+                SignedEvents = allOrganizerEvents.Where(e => e.IsContractSigned && e.OrganizerId == organizerId).Select(e =>
                 {
-                    e.Id,
-                    e.Name,
-                    EventType = e.EventType?.Name,
-                    e.Date,
-                    Client = new
+                    var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
+                    var pdfFileName = "Invoice-" + e.Id + ".pdf";
+                    bool hadUploadedInvoice = System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName));
+                    var hadUploadedInvoiceUrlAction = hadUploadedInvoice ? Url.Action("DownloadInvoicePdf", "Organizer", e.Id) : Url.Action("UploadInvoicePdf", "Organizer", e.Id);
+
+                    return new
                     {
-						e.Client.Id,
-						e.Client.UserName
-					},
-					AllPrice = e.EventServices.Sum(s => s.Price) - e.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
-					e.Description,
-                    e.CreatedAt,
-                    e.IsPaid,
-                    e.PayDate,
-					e.RequestedCancel,
-					e.RequestedCancelAt,
-					EventServices = e.EventServices?.Select(s => new
-                    {
-                        s.Id,
-                        s.Service.Name,
-                        s.EventState,
-                        s.Price,
-                        s.IsCoupon,
-                        s.IsGift
-                    }),
-                    e.Location,
-					OtherInformation = new
-					{
-						e.CreatedAt,
-						e.PayDate,
-						ClientPhoneNumber = e.Client.PhoneNumber
-					}
-				})
+                        e.Id,
+                        e.Name,
+                        EventType = e.EventType?.Name,
+                        e.Date,
+                        Client = new
+                        {
+                            e.Client.Id,
+                            e.Client.UserName
+                        },
+                        AllPrice = e.EventServices.Sum(s => s.Price) - e.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
+                        e.Description,
+                        e.CreatedAt,
+                        HadUploadedInvoiceUrlAction = hadUploadedInvoiceUrlAction,
+                        e.IsPaid,
+                        e.PayDate,
+                        e.RequestedCancel,
+                        e.RequestedCancelAt,
+                        EventServices = e.EventServices?.Select(s => new
+                        {
+                            s.Id,
+                            s.Service.Name,
+                            s.EventState,
+                            s.Price,
+                            s.IsCoupon,
+                            s.IsGift
+                        }),
+                        e.Location,
+                        OtherInformation = new
+                        {
+                            e.CreatedAt,
+                            e.PayDate,
+                            ClientPhoneNumber = e.Client.PhoneNumber
+                        }
+                    };
+                })
             };
             _logger.LogInformation("Organizer events requested for organizer: {0}", user.UserName);
             return Ok(new
@@ -1320,6 +1330,166 @@ namespace EventMaster.Controllers
                 Type = "Success",
                 Message = "Offer deleted successfully"
             });
+        }
+
+        [HttpPost("events/{eventId}/upload-invoice-pdf")]
+        public async Task<IActionResult> UploadInvoicePdf(int eventId, IFormFile file)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers
+                .Include(o => o.User)
+                .FirstOrDefaultAsync(o => o.Id == organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+
+            if (file == null || file.Length == 0)
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. Please provide a file."
+                });
+            if (file.Length > 5242880)
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. The file size must be less than 10MB."
+                });
+            if (file.ContentType != "application/pdf")
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. The file must be a PDF."
+                });
+            if (file.FileName == null || !file.FileName.EndsWith(".pdf"))
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. The file must have a PDF extension."
+                });
+            // Check if file exists
+            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
+            var pdfFileName = "Invoice-" + eventId + ".pdf";
+            if (System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName)))
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. The file already exists."
+                });
+
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+
+            if (!Directory.Exists(pdfPath))
+                Directory.CreateDirectory(pdfPath);
+
+            using (var stream = new FileStream(pdfPath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Invoice PDF uploaded successfully"
+            });
+        }
+
+        [HttpGet("events/{eventId}/download-invoice-pdf")]
+        public async Task<IActionResult> DownloadInvoicePdf(int eventId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var organizerId = user.OrganizerId;
+            if (organizerId == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user is not an organizer."
+                });
+            var organizer = await _context.Organizers
+                .Include(o => o.User)
+                .FirstOrDefaultAsync(o => o.Id == organizerId);
+            if (organizer == null)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The organizer was not found."
+                });
+            var @event = await _context.Events
+                .Include(e => e.Client)
+                .Include(e => e.EventType)
+                .Include(e => e.EventServices)
+                .ThenInclude(s => s.Service)
+                .Include(e => e.Location)
+                .FirstOrDefaultAsync(x => x.Id == eventId);
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The event was not found."
+                });
+            var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
+            var pdfFileName = "Invoice-" + eventId + ".pdf";
+            if (!System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName)))
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The invoice PDF was not found. Upload the invoice PDF first."
+                });
+            var memory = new MemoryStream();
+            using (var stream = new FileStream(Path.Combine(pdfPath, pdfFileName), FileMode.Open))
+            {
+                await stream.CopyToAsync(memory);
+            }
+            memory.Position = 0;
+            return File(memory, "application/pdf", pdfFileName);
         }
     }
 }

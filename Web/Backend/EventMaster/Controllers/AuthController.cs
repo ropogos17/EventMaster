@@ -1,11 +1,14 @@
 ﻿using Azure.Core;
 using EventMaster.Classes;
 using EventMaster.Data;
+using EventMaster.Email.Services;
 using EventMaster.Models;
+using EventMaster.TwoFaAuth;
 using Humanizer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
@@ -32,6 +35,8 @@ namespace EventMaster.Controllers
         private readonly IConfiguration _configuration;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILogger<AuthController> _logger;
+        private readonly IEmailService _emailService;
+        private readonly TwoFactorAuthService _twoFactorAuthService;
 
         public AuthController(
             UserManager<User> userManager,
@@ -40,7 +45,10 @@ namespace EventMaster.Controllers
             SignInManager<User> signInManager,
             IConfiguration configuration,
             RoleManager<IdentityRole> roleManager,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            IEmailService emailService,
+            TwoFactorAuthService twoFactorAuthService
+            )
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -49,6 +57,8 @@ namespace EventMaster.Controllers
             _configuration = configuration;
             _roleManager = roleManager;
             _logger = logger;
+            _emailService = emailService;
+            _twoFactorAuthService = twoFactorAuthService;
         }
 
         [HttpPost("login")]
@@ -63,14 +73,51 @@ namespace EventMaster.Controllers
                     Message = "User not found"
                 });
 
-            var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password, false);
+            var result = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password,
+            lockoutOnFailure: true);
 
-            if (!result.Succeeded)
+            if (result.RequiresTwoFactor)
+            {
+                return Ok(new
+                {
+                    Type = "TwoFactorAuth",
+                    Message = "Two-factor authentication required",
+                    UserId = user.Id,
+                    RequiresTwoFactor = true
+                });
+            } else if (!result.Succeeded)
             {
                 return Unauthorized(new
                 {
                     Type = "InvalidPassword",
                     Message = "Invalid password"
+                });
+            } else if (result.IsLockedOut)
+            {
+                return Unauthorized(new
+                {
+                    Type = "AccountLocked",
+                    Message = "Account locked. Please try again later."
+                });
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                return Unauthorized(new
+                {
+                    Type = "EmailNotConfirmed",
+                    Message = "Please confirm your email to login"
+                });
+            }
+
+            bool isTwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(user);
+            if (isTwoFactorEnabled) {
+                return Ok(new
+                {
+                    Type = "TwoFactorAuth",
+                    Message = "Two-factor authentication required",
+                    UserId = user.Id,
+                    RequiresTwoFactor = true
                 });
             }
 
@@ -84,8 +131,50 @@ namespace EventMaster.Controllers
                 Message = "Logged in successfully",
                 AccessToken = token,
             });
+        }
 
+        public class TwoFactorLoginRequest
+        {
+            public string UserId { get; set; }
+            public string TwoFactorCode { get; set; }
+        }
 
+        [HttpPost("two-factor-login")]
+        public async Task<IActionResult> TwoFactorLogin([FromBody] TwoFactorLoginRequest model)
+        {
+            var user = await _userManager.FindByIdAsync(model.UserId);
+
+            if (user == null)
+            {
+                return NotFound("User not found");
+            }
+
+            var isValidCode = await _userManager.VerifyTwoFactorTokenAsync(
+                user,
+                _userManager.Options.Tokens.AuthenticatorTokenProvider,
+                model.TwoFactorCode);
+
+            if (!isValidCode)
+            {
+                var recoveryCodeResult = await _userManager.RedeemTwoFactorRecoveryCodeAsync(
+                    user, model.TwoFactorCode);
+
+                if (!recoveryCodeResult.Succeeded)
+                {
+                    return Unauthorized("Invalid verification code");
+                }
+            }
+
+            var userSession = await _tokenService.CreateUserSessionAsync(user);
+            var token = _tokenService.GenerateAccessToken(user);
+            SetJwtCookie(userSession.RefreshToken, userSession.ExpiresAt);
+
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Logged in successfully",
+                AccessToken = token,
+            });
         }
 
         [HttpPost("register")]
@@ -134,6 +223,13 @@ namespace EventMaster.Controllers
 
             if (result.Succeeded)
             {
+                var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+
+                var callbackUrl = Url.Action("ConfirmEmail", "Auth", new { userId = user.Id, token }, Request.Scheme);
+
+                await _emailService.SendEmailConfirmation(user.Email, callbackUrl);
+
                 var twoFaUser = new TwoFA
                 {
                     UserId = user.Id
@@ -160,18 +256,84 @@ namespace EventMaster.Controllers
                 await _context.SaveChangesAsync();
                 await _userManager.UpdateAsync(user);
 
-                var newUserSession = await _tokenService.CreateUserSessionAsync(user);
-                var token = _tokenService.GenerateAccessToken(user);
-                SetJwtCookie(newUserSession.RefreshToken, newUserSession.ExpiresAt);
                 return Ok(new
                 {
                     Type = "Success",
-                    Message = "User registered successfully",
-                    AccessToken = token
+                    Message = "Registered successfully! Please confirm your email to login.",
                 });
             }
 
             return BadRequest(result.Errors);
+        }
+
+        [HttpGet("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail(string userId, string token)
+        {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
+                return BadRequest("User ID and token are required");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return NotFound($"User with ID '{userId}' not found.");
+
+            // Decode the token
+            var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+
+            // Confirm the email
+            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
+
+            if (!result.Succeeded)
+                return BadRequest("Error confirming your email. Please try again.");
+
+            return Ok(new { message = "Thank you for confirming your email. You can now login to your account." });
+        }
+
+        [HttpPost("verify-phone")]
+        public async Task<IActionResult> VerifyPhone(string userId, string phoneToken, string phoneNumber)
+        {
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(phoneToken) || string.IsNullOrEmpty(phoneNumber))
+                return BadRequest("User ID, phone token, and phone number are required");
+
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null)
+                return NotFound($"User with ID '{userId}' not found.");
+
+            var result = await _userManager.ChangePhoneNumberAsync(user, phoneNumber, phoneToken);
+
+            if (!result.Succeeded)
+                return BadRequest("Error verifying your phone number. Please try again.");
+
+            return Ok(new { message = "Thank you for verifying your phone number. You can now login to your account." });
+        }
+
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> ForgotPassword(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+                return BadRequest("Email is required");
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return NotFound($"User with email '{email}' not found.");
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var callbackUrl = Url.Action("ResetPassword", "Auth", new { email, token }, Request.Scheme);
+            await _emailService.SendPasswordReset(email, callbackUrl);
+            return Ok(new { message = "Password reset link has been sent to your email." });
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword(string email, string token, string password)
+        {
+            if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(password))
+                return BadRequest("Email, token, and password are required");
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null)
+                return NotFound($"User with email '{email}' not found.");
+            var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
+            var result = await _userManager.ResetPasswordAsync(user, decodedToken, password);
+            if (!result.Succeeded)
+                return BadRequest("Error resetting your password. Please try again.");
+            return Ok(new { message = "Password reset successfully. You can now login to your account." });
         }
 
         [HttpPost("logout")]

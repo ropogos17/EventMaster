@@ -3,6 +3,7 @@ using EventMaster.Data;
 using EventMaster.Email.Models;
 using EventMaster.Email.Services;
 using EventMaster.Models;
+using EventMaster.TwoFaAuth;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Reflection;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Encodings.Web;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +26,13 @@ builder.Services.AddDbContext<EventMasterDbContext>(options => options.UseSqlSer
 
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
-    //options.SignIn.RequireConfirmedAccount = true;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+
+    options.Tokens.AuthenticatorIssuer = "EventMaster";
+    options.Tokens.AuthenticatorTokenProvider = TokenOptions.DefaultAuthenticatorProvider;
+
+    options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
@@ -39,6 +47,8 @@ builder.Services.AddIdentity<User, IdentityRole>(options =>
 
 builder.Services.AddScoped<IPasswordHasher<User>, PwdHasher>();
 builder.Services.AddSingleton<TokenBlacklistService>();
+
+builder.Services.AddScoped<TwoFactorAuthService>();
 
 builder.Services.AddAuthentication(options =>
 {
@@ -112,6 +122,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
+
 
 //builder.Services.AddHttpContextAccessor();
 
