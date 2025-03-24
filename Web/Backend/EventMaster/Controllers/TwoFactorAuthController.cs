@@ -1,8 +1,10 @@
 using EventMaster.Classes;
+using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using QRCoder;
 using System;
@@ -23,6 +25,7 @@ public class TwoFactorAuthController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly ILogger<TwoFactorAuthController> _logger;
     private readonly ITokenService _tokenService;
+    private readonly EventMasterDbContext _context;
 
     public TwoFactorAuthController(
         UserManager<User> userManager,
@@ -30,7 +33,9 @@ public class TwoFactorAuthController : ControllerBase
         UrlEncoder urlEncoder,
         IConfiguration configuration,
         ILogger<TwoFactorAuthController> logger,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        EventMasterDbContext context)
+
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -38,6 +43,7 @@ public class TwoFactorAuthController : ControllerBase
         _configuration = configuration;
         _logger = logger;
         _tokenService = tokenService;
+        _context = context;
     }
 
     [Authorize]
@@ -46,68 +52,131 @@ public class TwoFactorAuthController : ControllerBase
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
+
+        try
         {
-            return NotFound("User not found");
+            // Reset the authenticator key
+            await _userManager.ResetAuthenticatorKeyAsync(user);
+
+            // Get the authenticator key
+            var unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
+
+            // Format key for display
+            var formattedKey = FormatKey(unformattedKey);
+
+            // Generate QR code
+            string appName = _configuration["AppName"] ?? "EventMaster";
+            var qrCodeUri = GenerateQrCodeUri(user.Email, unformattedKey, appName);
+            var qrCodeBase64 = GenerateQrCodeBase64(qrCodeUri);
+
+            return Ok(new
+            {
+                user.Email,
+                AuthenticatorKey = unformattedKey,
+                FormattedKey = formattedKey,
+                QrCodeUri = qrCodeUri,
+                QrCodeBase64 = qrCodeBase64
+            });
         }
-
-        // Reset the authenticator key
-        await _userManager.ResetAuthenticatorKeyAsync(user);
-        
-        // Get the authenticator key
-        var unformattedKey = await _userManager.GetAuthenticatorKeyAsync(user);
-        
-        // Format key for display
-        var formattedKey = FormatKey(unformattedKey);
-        
-        // Generate QR code
-        string appName = _configuration["AppName"] ?? "EventMaster";
-        var qrCodeUri = GenerateQrCodeUri(user.Email, unformattedKey, appName);
-        var qrCodeBase64 = GenerateQrCodeBase64(qrCodeUri);
-
-        return Ok(new
+        catch (Exception ex)
         {
-            user.Email,
-            AuthenticatorKey = unformattedKey,
-            FormattedKey = formattedKey,
-            QrCodeUri = qrCodeUri,
-            QrCodeBase64 = qrCodeBase64
-        });
+            return BadRequest(new
+            {
+                Type = "Error",
+                ex.Message
+            });
+        }
     }
 
     [Authorize]
     [HttpPost("verify-setup")]
     public async Task<IActionResult> VerifyAndEnableTwoFactorAuth([FromBody] VerifyTwoFactorCodeRequest request)
     {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
+        var user = await _context.Users
+            .Include(x => x.TwoFA)
+            .FirstOrDefaultAsync(x => x.Id == User.FindFirstValue(ClaimTypes.NameIdentifier));
+        if (user == null || user.IsDeleted)
         {
-            return NotFound("User not found");
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
         }
 
         var verificationCode = request.Code.Replace(" ", string.Empty).Replace("-", string.Empty);
-        
-        // Verify the code entered by the user
-        bool isTokenValid = await _userManager.VerifyTwoFactorTokenAsync(
-            user, 
-            _userManager.Options.Tokens.AuthenticatorTokenProvider, 
-            verificationCode);
 
-        if (!isTokenValid)
+        try
         {
-            return BadRequest("Verification code is invalid");
+            bool isTokenValid = await _userManager.VerifyTwoFactorTokenAsync(
+                user,
+                _userManager.Options.Tokens.AuthenticatorTokenProvider,
+                verificationCode);
+            if (!isTokenValid)
+                return BadRequest(new
+                {
+                    Type = "InvalidCode",
+                    Message = "Invalid verification code"
+                });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                Type = "IsTokenValidError",
+                ex.Message
+            });
         }
 
-        // Enable 2FA for the user
-        await _userManager.SetTwoFactorEnabledAsync(user, true);
-        
-        // Generate recovery codes
-        var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
-
-        return Ok(new
+        try
         {
-            Success = true,
-            RecoveryCodes = recoveryCodes.ToList()
-        });
+            // Enable 2FA for the user
+            await _userManager.SetTwoFactorEnabledAsync(user, true);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                Type = "SetTwoFactorEnabledError",
+                ex.Message
+            });
+        }
+
+        try
+        {
+            // Generate recovery codes
+            var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
+            if (recoveryCodes == null)
+            {
+                return BadRequest(new
+                {
+                    Type = "RecoveryCodesError",
+                    Message = "Failed to generate recovery codes"
+                });
+            }
+            user.TwoFA.Authenticator = true;
+            _context.Entry(user.TwoFA).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                Success = true,
+                RecoveryCodes = recoveryCodes.ToList()
+            });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new
+            {
+                Type = "GenerateRecoveryCodesError",
+                ex.Message
+            });
+        }
     }
 
     [Authorize]
@@ -117,12 +186,20 @@ public class TwoFactorAuthController : ControllerBase
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound("User not found");
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
         }
 
         if (!await _userManager.GetTwoFactorEnabledAsync(user))
         {
-            return BadRequest("Two-factor authentication is not enabled");
+            return BadRequest(new
+            {
+                Type = "TwoFactorNotEnabled",
+                Message = "Two-factor authentication is not enabled for this user"
+            });
         }
 
         var recoveryCodes = await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10);
@@ -133,21 +210,73 @@ public class TwoFactorAuthController : ControllerBase
         });
     }
 
+    public class DisableTwoFactorAuthRequest
+    {
+        public string Password { get; set; }
+    }
+
     [Authorize]
     [HttpPost("disable")]
-    public async Task<IActionResult> DisableTwoFactorAuth()
+    public async Task<IActionResult> DisableTwoFactorAuth([FromBody] DisableTwoFactorAuthRequest request)
     {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
+        var user = await _context.Users
+            .Include(x => x.TwoFA)
+            .FirstOrDefaultAsync(x => x.Id == User.FindFirstValue(ClaimTypes.NameIdentifier));
+        if (user == null || user.IsDeleted)
         {
-            return NotFound("User not found");
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
         }
 
-        var result = await _userManager.SetTwoFactorEnabledAsync(user, false);
-        if (!result.Succeeded)
+        if (user.TwoFA == null || !user.TwoFA.Authenticator)
         {
-            return BadRequest(result.Errors);
+            return BadRequest(new
+            {
+                Type = "TwoFactorNotEnabled",
+                Message = "Two-factor authentication is not enabled for this user"
+            });
         }
+
+        if (string.IsNullOrWhiteSpace(request.Password?.Trim()))
+        {
+            return BadRequest(new
+            {
+                Type = "InvalidPassword",
+                Message = "Password is required"
+            });
+        }
+
+        while (request.Password.Contains("  "))
+        {
+            request.Password = request.Password.Replace("  ", "");
+        }
+
+        var result = await _userManager.CheckPasswordAsync(user, request.Password);
+        if (!result)
+        {
+            return BadRequest(new
+            {
+                Type = "InvalidPassword",
+                Message = "Invalid password"
+            });
+        }
+
+        var twoFaResult = await _userManager.SetTwoFactorEnabledAsync(user, false);
+        if (!twoFaResult.Succeeded)
+        {
+            return BadRequest(new
+            {
+                Type = "DisableTwoFactorError",
+                Message = twoFaResult.Errors
+        });
+        }
+
+        user.TwoFA.Authenticator = false;
+        _context.Entry(user.TwoFA).State = EntityState.Modified;
+        await _context.SaveChangesAsync();
 
         return Ok(new
         {
@@ -165,7 +294,11 @@ public class TwoFactorAuthController : ControllerBase
         var user = await _userManager.FindByIdAsync(request.UserId);
         if (user == null)
         {
-            return NotFound("User not found");
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
         }
         var cleanCode = request.Code.Replace(" ", "").Replace("-", "").Trim();
 
@@ -205,7 +338,11 @@ public class TwoFactorAuthController : ControllerBase
             });
         }
 
-        return Unauthorized("Invalid verification code");
+        return Unauthorized(new
+        {
+            Type = "InvalidCode",
+            Message = "Invalid verification code"
+        });
     }
 
     [Authorize]
@@ -215,11 +352,15 @@ public class TwoFactorAuthController : ControllerBase
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound("User not found");
+            return NotFound(new
+            {
+                Type = "UserNotFound",
+                Message = "User not found"
+            });
         }
 
         var isTwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(user);
-        
+
         return Ok(new
         {
             IsTwoFactorEnabled = isTwoFactorEnabled
@@ -231,18 +372,18 @@ public class TwoFactorAuthController : ControllerBase
     {
         var result = new StringBuilder();
         int currentPosition = 0;
-        
+
         while (currentPosition + 4 <= unformattedKey.Length)
         {
             result.Append(unformattedKey.Substring(currentPosition, 4)).Append(" ");
             currentPosition += 4;
         }
-        
+
         if (currentPosition < unformattedKey.Length)
         {
             result.Append(unformattedKey.Substring(currentPosition));
         }
-        
+
         return result.ToString().ToLowerInvariant();
     }
 

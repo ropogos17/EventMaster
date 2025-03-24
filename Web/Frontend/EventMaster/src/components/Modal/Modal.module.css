@@ -24,6 +24,7 @@ dialog.modal{
 
         .title{
             margin: auto;
+            width: 90%;
         }
     }
 }

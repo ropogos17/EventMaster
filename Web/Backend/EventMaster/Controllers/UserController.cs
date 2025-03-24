@@ -59,12 +59,23 @@ namespace EventMaster.Controllers
                 });
 
             //var userData = await _context.Users.Where(u => u.Id == userId).ToListAsync();
-            var user = await _context.Users.Include(u => u.Billing).Include(u => u.TwoFA).Include(u => u.Organizer).FirstOrDefaultAsync(u => u.Id == userId);
-            if (user == null)
+            var user = await _context.Users
+                .Include(u => u.Billing)
+                .Include(u => u.TwoFA)
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The user was not found."
+                });
+
+            if (user.TwoFA == null)
+                return BadRequest(new
+                {
+                    Type = "No2FA",
+                    Message = "User has no 2FA data."
                 });
 
             _logger.LogInformation("User profile requested for user: {0}", user.UserName);
@@ -73,6 +84,12 @@ namespace EventMaster.Controllers
                 Type = "Success",
                 Message = "User profile data",
                 user,
+                TwoFA = user.TwoFA == null ? null : new
+                {
+                    user.TwoFA.MobileApp,
+                    user.TwoFA.SmsAuth,
+                    user.TwoFA.Authenticator
+                },
                 OrganizerData = user.Organizer == null ? null : new
                 {
                     user.Organizer.Id,

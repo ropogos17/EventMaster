@@ -1,3 +1,7 @@
+.container{
+    min-height: 100vh;
+}
+
 .hamburger-container {
     position: absolute;
     right: 0;
@@ -21,7 +25,9 @@
 }
 
 .lower-triangle-container{
-    position: relative;
+    position: fixed;
+    width: 100vw;
+    bottom: 0;
     overflow: hidden;
     height: 15vh;
 }

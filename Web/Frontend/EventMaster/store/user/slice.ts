@@ -24,6 +24,13 @@ export type User = {
   userName: string;
   role: string;
   gender?: number;
+  twoFA: {
+    id: number;
+    authenticator: boolean;
+    mobileApp: boolean;
+    smsAuth: boolean;
+    userId: string;
+  };
 };
 
 export type DetailedUserDataType = {

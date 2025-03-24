@@ -24,6 +24,7 @@ import Modal from "../../components/Modal/Modal.tsx";
 import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
 import { fetchEventTypes } from "../../../store/events/slice.ts";
 import Textarea from "../../components/Textarea/Textarea.tsx";
+import toast, { Toaster } from "react-hot-toast";
 
 type BasicDataValidationType = {
   name?: string;
@@ -60,6 +61,7 @@ const MyAccount = () => {
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDialogElement | null>(null);
+  const twoFactorModalRef = useRef<HTMLDialogElement | null>(null);
   const [modalTitle, setModalTitle] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [newEventType, setNewEventType] = useState<string | null>(null);
@@ -76,7 +78,21 @@ const MyAccount = () => {
     useState<BillingDataValidationType | null>(null);
   const [changePasswordErrors, setChangePasswordErrors] =
     useState<ChangePasswordValidationType | null>(null);
+  const [qrCodeBase64, setQrCodeBase64] = useState<string | null>(null);
+  const [qrCodeKey, setQrCodeKey] = useState<string | null>(null);
+  const [verifyTwoFaSetup, setVerifyTwoFaSetup] = useState<boolean>(false);
   const otherInfos = detailedUserData?.otherInfos;
+
+  const danger = (message: string) => {
+    toast.error(message, {
+      icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
+      style: {
+        background: "var(--red)",
+        color: "var(--white)",
+      },
+      duration: 5000,
+    });
+  };
 
   useEffect(() => {
     if (user?.hasAvatar) {
@@ -525,6 +541,114 @@ const MyAccount = () => {
     }
   };
 
+  const setupAuthenticator = async () => {
+    try {
+      const res = await axiosInstance.get("/api/2fa/setup", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      if (res.status === 200) {
+        setQrCodeBase64(`data:image/png;base64,${res.data?.qrCodeBase64}`);
+        setQrCodeKey(res.data?.formattedKey);
+      }
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        if (e.status === 401) {
+          navigate("/auth/login");
+          dispatch({ type: "LOGOUT" });
+        } else {
+          danger(e?.response?.data?.message);
+        }
+      }
+    }
+  };
+
+  const finishTwoFaSetup = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const formData = new FormData(e.currentTarget);
+      const { code } = Object.fromEntries(formData.entries()) as Record<
+        string,
+        string
+      >;
+      if (code.trim().length === 0) {
+        enqueueSnackbar("A verifikációs kód megadása kötelező!", {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
+        return;
+      }
+      const res = await axiosInstance.post(
+        "/api/2fa/verify-setup",
+        {
+          code,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+      if (res.status === 200) {
+        enqueueSnackbar("Kétfaktoros hitelesítés beállítása sikeres!", {
+          variant: "success",
+          autoHideDuration: 5000,
+        });
+        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        setQrCodeBase64(null);
+        setQrCodeKey(null);
+        setVerifyTwoFaSetup(false);
+        twoFactorModalRef?.current?.close();
+      }
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        danger(e?.response?.data?.message);
+      }
+    }
+  };
+
+  const disableTwoFa = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try {
+      const formData = new FormData(e.currentTarget);
+      const { twoFaPassword } = Object.fromEntries(
+        formData.entries(),
+      ) as Record<string, string>;
+      console.log(twoFaPassword);
+      if (twoFaPassword.trim().length === 0) {
+        enqueueSnackbar("A verifikációs kód megadása kötelező!", {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
+        return;
+      }
+      const res = await axiosInstance.post(
+        "/api/2fa/disable",
+        {
+          password: twoFaPassword,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        },
+      );
+      if (res.status === 200) {
+        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        enqueueSnackbar("Kétfaktoros azonosítás sikeresen kikapcsolva!", {
+          variant: "success",
+          autoHideDuration: 5000,
+        });
+        twoFactorModalRef?.current?.close();
+      }
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        danger(e?.response?.data?.message);
+      }
+    }
+  };
+
   return (
     <div className={styles["container"]}>
       <Modal modalRef={modalRef} type={"bookedEvent"} title={modalTitle || ""}>
@@ -666,6 +790,110 @@ const MyAccount = () => {
             </form>
           </>
         )}
+      </Modal>
+      <Modal
+        modalRef={twoFactorModalRef}
+        type={"bookedEvent"}
+        title={
+          user?.twoFA?.authenticator
+            ? "Kétlépcsős azonosítás kikapcsolása"
+            : "Kétlépcsős azonosítás bekapcsolása"
+        }
+      >
+        <div className={styles["twofa-container"]}>
+          <Toaster position={"bottom-center"} />
+          {!user?.twoFA.authenticator ? (
+            !verifyTwoFaSetup ? (
+              <>
+                <span className={styles["info"]}>
+                  Az autentikátor alkalmazással szkennelje be a QR kódot, vagy
+                  írja be az alábbi szöveges kódot a kezdéshez. Amennyiben
+                  végzett, nyomjon a tovább gombra!
+                </span>
+                <span className={styles["code"]}>{qrCodeKey}</span>
+                <img
+                  className={styles["qr-code"]}
+                  src={qrCodeBase64 || ""}
+                  alt={"Qr kód"}
+                />
+                <Button
+                  buttonEvent={() => setVerifyTwoFaSetup(true)}
+                  styles={{
+                    backgroundColor: "var(--blue)",
+                    color: "var(--white)",
+                    padding: "0.5rem 1rem",
+                  }}
+                >
+                  Tovább
+                </Button>
+              </>
+            ) : (
+              <>
+                <form className={styles["form"]} onSubmit={finishTwoFaSetup}>
+                  <div className={styles["form-group"]}>
+                    <label htmlFor={"code"} className={styles["form-label"]}>
+                      Most írja be az applikáció által kijelzett 6 számjegyű
+                      kódot.
+                    </label>
+                    <Input
+                      type="number"
+                      name={"code"}
+                      id="code"
+                      required={true}
+                      onChange={() => {}}
+                    />
+                  </div>
+                  <div className={styles["form-group"]}>
+                    <Button
+                      type={"submit"}
+                      buttonEvent={() => {}}
+                      styles={{
+                        backgroundColor: "var(--blue)",
+                        color: "var(--white)",
+                        padding: "0.5rem 1rem",
+                      }}
+                    >
+                      Véglegesítés
+                    </Button>
+                  </div>
+                </form>
+              </>
+            )
+          ) : (
+            <>
+              <form className={styles["form"]} onSubmit={disableTwoFa}>
+                <div className={styles["form-group"]}>
+                  <label
+                    htmlFor={"twoFaPassword"}
+                    className={styles["form-label"]}
+                  >
+                    A kétfaktoros azonosítás kikapcsolásához adja meg jelszavát!
+                  </label>
+                  <Input
+                    type="password"
+                    name={"twoFaPassword"}
+                    id="twoFaPassword"
+                    required={true}
+                    onChange={() => {}}
+                  />
+                </div>
+                <div className={styles["form-group"]}>
+                  <Button
+                    type={"submit"}
+                    buttonEvent={() => {}}
+                    styles={{
+                      backgroundColor: "var(--blue)",
+                      color: "var(--white)",
+                      padding: "0.5rem 1rem",
+                    }}
+                  >
+                    Megerősítés
+                  </Button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
       </Modal>
 
       <Title styles={{ fontSize: "1.8rem" }}>Fiókom</Title>
@@ -1098,16 +1326,25 @@ const MyAccount = () => {
         </div>
         <div className={styles["secure-group"]}>
           <Button
-            buttonEvent={() => {}}
+            buttonEvent={async () => {
+              if (!user?.twoFA?.authenticator) {
+                await setupAuthenticator();
+              }
+              twoFactorModalRef.current?.showModal();
+            }}
             styles={{
-              backgroundColor: "var(--blue)",
+              backgroundColor: user?.twoFA?.authenticator
+                ? "var(--red)"
+                : "var(--blue)",
               color: "var(--white)",
               padding: "0.5rem 1rem",
             }}
           >
-            Kétlépcsős azonosítás bekapcsolása
+            {user?.twoFA?.authenticator
+              ? "Kétlépcsős azonosítás kikapcsolása"
+              : "Kétlépcsős azonosítás bekapcsolása"}
           </Button>
-          <span>SMS kód, Autentikátor</span>
+          <span>Autentikátor</span>
         </div>
         <div className={styles["secure-group"]}>
           <Button
