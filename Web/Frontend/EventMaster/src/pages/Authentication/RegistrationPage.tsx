@@ -9,11 +9,6 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import Select from "../../components/Select/Select.tsx";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useAppDispatch } from "../../../store/hooks.ts";
-import {
-  fetchUserProfile,
-  login as userLogin,
-} from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 
 type ValidationErrorType = {
@@ -28,7 +23,6 @@ type ValidationErrorType = {
 const RegistrationPage = () => {
   const [errors, setErrors] = useState<ValidationErrorType | null>(null);
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
 
   const register = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -100,9 +94,14 @@ const RegistrationPage = () => {
           Password: password,
         });
         if (res.status === 200) {
-          dispatch(userLogin(res?.data?.accessToken));
-          dispatch(fetchUserProfile(res?.data?.accessToken));
-          navigate("/");
+          enqueueSnackbar(
+            "Sikeres küldés! Erősítse meg regisztrációját e-mailben!",
+            {
+              variant: "info",
+              autoHideDuration: 5000,
+            },
+          );
+          navigate("/auth/login");
         }
       }
     } catch (e) {
