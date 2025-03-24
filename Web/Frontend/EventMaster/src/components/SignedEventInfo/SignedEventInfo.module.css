@@ -1,0 +1,40 @@
+.container{
+    width: 90%;
+    margin: auto;
+
+    .section{
+        margin: 2rem 0;
+
+        .title{
+            font-size: 1.3rem;
+        }
+
+        .item {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            align-items: center;
+            margin: 0.8rem 0;
+
+            .icon {
+                font-size: 1.5rem;
+            }
+
+            .label {
+                font-weight: bold;
+            }
+        }
+    }
+
+    .progress-bar{
+        width: 90%;
+        margin: auto;
+    }
+
+    .buttons{
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        margin: 2rem 0 1rem;
+    }
+}

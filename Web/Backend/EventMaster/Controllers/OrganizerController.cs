@@ -377,7 +377,7 @@ namespace EventMaster.Controllers
                     var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
                     var pdfFileName = "Invoice-" + e.Id + ".pdf";
                     bool hadUploadedInvoice = System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName));
-                    var hadUploadedInvoiceUrlAction = hadUploadedInvoice ? Url.Action("DownloadInvoicePdf", "Organizer", e.Id) : Url.Action("UploadInvoicePdf", "Organizer", e.Id);
+                    var hadUploadedInvoiceUrlAction = hadUploadedInvoice ? Url.Action("DownloadInvoicePdf", "Organizer", new { eventId = e.Id }) : Url.Action("UploadInvoicePdf", "Organizer", new { eventId = e.Id });
 
                     return new
                     {
@@ -1393,7 +1393,8 @@ namespace EventMaster.Controllers
             // Check if file exists
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
             var pdfFileName = "Invoice-" + eventId + ".pdf";
-            if (System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName)))
+            var fullPath = Path.Combine(pdfPath, pdfFileName);
+            if (System.IO.File.Exists(fullPath))
                 return BadRequest(new
                 {
                     Type = "BadRequest",
@@ -1416,11 +1417,22 @@ namespace EventMaster.Controllers
 
             if (!Directory.Exists(pdfPath))
                 Directory.CreateDirectory(pdfPath);
-
-            using (var stream = new FileStream(pdfPath, FileMode.Create))
+            try
             {
-                await file.CopyToAsync(stream);
+                using (var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write))
+                {
+                    await file.CopyToAsync(stream);
+                }
             }
+            catch (Exception)
+            {
+                return BadRequest(new
+                {
+                    Type = "BadRequest",
+                    Message = "Invalid file data. The file could not be uploaded."
+                });
+            }
+
 
             return Ok(new
             {
@@ -1477,14 +1489,15 @@ namespace EventMaster.Controllers
                 });
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
             var pdfFileName = "Invoice-" + eventId + ".pdf";
-            if (!System.IO.File.Exists(Path.Combine(pdfPath, pdfFileName)))
+            var fullPath = Path.Combine(pdfPath, pdfFileName);
+            if (!System.IO.File.Exists(fullPath))
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The invoice PDF was not found. Upload the invoice PDF first."
                 });
             var memory = new MemoryStream();
-            using (var stream = new FileStream(Path.Combine(pdfPath, pdfFileName), FileMode.Open))
+            using (var stream = new FileStream(fullPath, FileMode.Open))
             {
                 await stream.CopyToAsync(memory);
             }

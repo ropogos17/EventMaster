@@ -200,6 +200,7 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.EventState)
                 .Include(u => u.Events)
                 .ThenInclude(e => e.Location)
+                .Include(u => u.Reviews)
                 .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
@@ -271,6 +272,7 @@ namespace EventMaster.Controllers
                     @event.RequestedCancel,
                     @event.RequestedCancelAt,
                     @event.Location,
+                    HasReviewed = user.Reviews.Any(r => r.EventId == @event.Id),
                     EventServices = @event.EventServices.Select(x => new
                     {
                         x.Id,
@@ -408,6 +410,12 @@ namespace EventMaster.Controllers
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
+            if (newEventData == null)
+                return BadRequest(new
+                {
+                    Type = "InvalidData",
+                    Message = "Invalid data. Please provide all required fields."
+                });
 
             if (newEventData.Date <= DateTime.Now)
                 return BadRequest(new
@@ -499,7 +507,8 @@ namespace EventMaster.Controllers
 
             // Add place as a service
             Service? placeService = _context.Services.FirstOrDefault(s => s.Name == "place");
-            if (placeService == null) {
+            if (placeService == null)
+            {
                 _context.Services.Add(new Service
                 {
                     Name = "place"
@@ -865,8 +874,19 @@ namespace EventMaster.Controllers
             });
         }
 
+        public class ReviewDto
+        {
+            [Required]
+            [Range(1, 5)]
+            public int Rating { get; set; }
+            [Required]
+            [MaxLength(500)]
+            [MinLength(1)]
+            public string Comment { get; set; }
+        }
+
         [HttpPost("event/{eventId}/review")]
-        public async Task<IActionResult> AddClientEventReview(int eventId, [FromBody] (int Rating, string Comment) reviewData)
+        public async Task<IActionResult> AddClientEventReview(int eventId, [FromBody] ReviewDto reviewData)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -917,7 +937,7 @@ namespace EventMaster.Controllers
                     Type = "InvalidRating",
                     Message = "Rating must be between 1 and 5."
                 });
-
+            reviewData.Comment = reviewData.Comment?.Trim() ?? "";
             if (string.IsNullOrEmpty(reviewData.Comment))
                 return BadRequest(new
                 {
@@ -1021,13 +1041,29 @@ namespace EventMaster.Controllers
                     Type = "Unauthorized",
                     Message = "The account is logged out."
                 });
-            var user = await _context.Users.Include(u => u.Organizer).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .Include(u => u.Billing)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
                     Type = "NotFound",
                     Message = "The user was not found."
                 });
+            if (user.Billing == null)
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "Billing information is required."
+                });
+            if (string.IsNullOrEmpty(user.Billing.Country?.Trim()) || string.IsNullOrEmpty(user.Billing.City?.Trim()) || string.IsNullOrEmpty(user.Billing.Address?.Trim()) || string.IsNullOrEmpty(user.Billing.Zip?.Trim()) || string.IsNullOrEmpty(user.Billing.Name?.Trim()))
+                return UnprocessableEntity(new
+                {
+                    Type = "UnprocessableEntity",
+                    Message = "Billing information is required."
+                });
+
             var @event = await _context.Events
                 .Include(e => e.Client)
                 .ThenInclude(u => u.Billing)

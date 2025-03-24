@@ -120,6 +120,9 @@ export type SignedEvent = BaseEvent & {
   payDate?: string;
   requestedCancel: boolean;
   requestedCancelAt?: Date;
+  hadUploadedInvoiceUrlAction?: string;
+  hasReviewed?: boolean;
+  allPrice?: number;
   topData?: {
     name: string;
     date: Date;

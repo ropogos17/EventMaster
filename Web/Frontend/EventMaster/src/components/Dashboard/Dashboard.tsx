@@ -1,6 +1,6 @@
 import styles from "./Dashboard.module.css";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   fetchEvents,
   fetchLocations,
@@ -22,6 +22,8 @@ import PendingClientEvent from "../PendingClientEvent/PendingClientEvent.tsx";
 import SendOfferForm from "../SendOfferForm/SendOfferForm.tsx";
 import Button from "../Button/Button.tsx";
 import { useNavigate } from "react-router-dom";
+import SignedEventInfo from "../SignedEventInfo/SignedEventInfo.tsx";
+import SignedEventEdit from "../SignedEventEdit/SignedEventEdit.tsx";
 
 const Dashboard = () => {
   const dispatch = useAppDispatch();
@@ -33,7 +35,8 @@ const Dashboard = () => {
   const [chosenPendingEvent, setChosenPendingEvent] =
     useState<PendingEvent | null>(null);
   const [chosenSignedEvent, setChosenSignedEvent] =
-    useState<SignedEvent | null>();
+    useState<SignedEvent | null>(null);
+  const [isSignedEventEdit, setIsSignedEventEdit] = useState<boolean>(false);
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -42,6 +45,27 @@ const Dashboard = () => {
       dispatch(fetchLocations(accessToken));
     }
   }, []);
+
+  const sortedEvents = [...(events?.signedEvents || [])].sort((a, b) => {
+    const currentTimestamp = Date.now();
+    const threeDaysAgoTimestamp = currentTimestamp - 3 * 24 * 60 * 60 * 1000;
+
+    const dateA = new Date(a.topData?.date || a.date || "").getTime();
+    const dateB = new Date(b.topData?.date || b.date || "").getTime();
+
+    if (!a.hasReviewed && b.hasReviewed) return -1;
+    if (a.hasReviewed && !b.hasReviewed) return 1;
+
+    const isARecentPastEvent =
+      dateA < currentTimestamp && dateA >= threeDaysAgoTimestamp;
+    const isBRecentPastEvent =
+      dateB < currentTimestamp && dateB >= threeDaysAgoTimestamp;
+
+    if (isARecentPastEvent && !isBRecentPastEvent) return -1;
+    if (!isARecentPastEvent && isBRecentPastEvent) return 1;
+
+    return dateA - dateB;
+  });
 
   return (
     <div className={styles["container"]}>
@@ -73,6 +97,14 @@ const Dashboard = () => {
           <PendingClientEvent event={chosenPendingEvent} modalRef={modalRef} />
         ) : user?.role === "Organizer" && !!chosenPendingEvent ? (
           <SendOfferForm event={chosenPendingEvent} modalRef={modalRef} />
+        ) : chosenSignedEvent && !isSignedEventEdit ? (
+          <SignedEventInfo event={chosenSignedEvent} modalRef={modalRef} />
+        ) : chosenSignedEvent && isSignedEventEdit ? (
+          <SignedEventEdit
+            event={chosenSignedEvent}
+            modalRef={modalRef}
+            setChosenSignedEvent={setChosenSignedEvent}
+          />
         ) : (
           <></>
         )}
@@ -144,10 +176,16 @@ const Dashboard = () => {
 
       {showSignedEvents && (
         <div className={styles["signed-events"]}>
-          {events?.signedEvents?.length ? (
+          {sortedEvents?.length ? (
             <>
-              {events?.signedEvents?.map((event) => (
-                <EventInfoCard key={event.id} event={event} />
+              {sortedEvents?.map((event) => (
+                <EventInfoCard
+                  key={event.id}
+                  event={event}
+                  infoModalRef={modalRef}
+                  setIsSignedEventEdit={setIsSignedEventEdit}
+                  setChosenSignedEvent={setChosenSignedEvent}
+                />
               ))}
             </>
           ) : (

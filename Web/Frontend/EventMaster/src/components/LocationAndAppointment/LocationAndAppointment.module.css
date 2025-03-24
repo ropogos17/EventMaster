@@ -1,40 +1,41 @@
-.title{
+.title {
     font-size: 1.3rem;
+    margin-bottom: 0.8rem;
 }
 
-.danger-text{
+.danger-text {
     color: var(--red);
 }
 
-.success-text{
+.success-text {
     color: var(--dark-green);
     font-weight: bold;
 }
 
-.location{
+.location {
     display: flex;
     flex-direction: column;
     gap: 1rem;
 
-    .row{
+    .row {
         display: flex;
         justify-content: space-between;
         align-items: center;
 
-        .form-label{
+        .form-label {
             font-weight: bold;
             margin-right: 0.5rem;
         }
     }
 }
 
-.appointment{
+.appointment {
     display: flex;
     align-items: center;
     gap: 1rem;
     margin-top: 1rem;
 
-    .appointment-icon{
+    .appointment-icon {
         font-size: 1.5rem;
     }
 }

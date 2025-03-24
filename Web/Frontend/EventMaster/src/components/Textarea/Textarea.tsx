@@ -17,6 +17,7 @@ type TextareaProps = {
   placeholder?: string;
   defaultValue?: string;
   required?: boolean;
+  maxLength?: number;
   onChange: (event?: React.ChangeEvent<HTMLTextAreaElement>) => void;
 };
 
@@ -27,6 +28,7 @@ const Textarea: React.FC<TextareaProps> = ({
   styles,
   placeholder,
   required = false,
+    maxLength = 1000,
   onChange,
 }) => {
   const propStyles = styles
@@ -54,6 +56,7 @@ const Textarea: React.FC<TextareaProps> = ({
       placeholder={placeholder}
       required={required}
       onChange={handleChange}
+      maxLength={maxLength}
       className={textareaStyles["textarea"]}
     />
   );

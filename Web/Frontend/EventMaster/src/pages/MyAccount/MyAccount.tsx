@@ -1350,8 +1350,19 @@ const MyAccount = () => {
               )}
             </span>
             <span className={styles["value"]}>
-              {otherInfos?.mostExpensiveEvent
-                ? otherInfos?.mostExpensiveEvent
+              {otherInfos?.favouriteService
+                ? otherInfos?.favouriteService
+                : "-"}
+            </span>
+          </div>
+          <div className={styles["item"]}>
+            <span className={styles["name"]}>Legdrágább rendezvény: </span>
+            <span className={styles["value"]}>
+              {otherInfos?.mostExpensiveEvent?.eventServices
+                ? `${otherInfos.mostExpensiveEvent.name} (${otherInfos.mostExpensiveEvent.eventServices.reduce(
+                    (sum, service) => sum + (service.price || 0),
+                    0,
+                  )} Ft)`
                 : "-"}
             </span>
           </div>

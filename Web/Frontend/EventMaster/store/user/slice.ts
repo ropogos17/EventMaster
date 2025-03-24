@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../src/utils/axiosInstance.ts";
+import { SignedEvent } from "../events/slice.ts";
 
 type Billing = {
   id: string;
@@ -67,7 +68,7 @@ export type DetailedUserDataType = {
     messagesCount?: number;
     chatsCount?: number;
     favouriteService?: string;
-    mostExpensiveEvent?: string;
+    mostExpensiveEvent?: SignedEvent;
   };
 };
 

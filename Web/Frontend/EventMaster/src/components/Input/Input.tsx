@@ -75,7 +75,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         style={propStyles}
         className={inputStyles.input}
         required={required}
-        accept={"image/png, image/jpg, image/jpeg"}
+        accept={
+          id === "avatar"
+            ? "image/png, image/jpg, image/jpeg"
+            : "application/pdf"
+        }
       />
     );
   },

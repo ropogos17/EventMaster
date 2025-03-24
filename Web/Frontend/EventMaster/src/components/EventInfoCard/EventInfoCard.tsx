@@ -1,4 +1,4 @@
-import React, { FormEvent, useRef } from "react";
+import React, { SetStateAction, useRef } from "react";
 import { fetchEvents, SignedEvent } from "../../../store/events/slice.ts";
 import styles from "./EventInfoCard.module.css";
 import Title from "../Title/Title.tsx";
@@ -13,9 +13,17 @@ import Modal from "../Modal/Modal.tsx";
 
 type EventInfoCardProps = {
   event: SignedEvent;
+  setChosenSignedEvent?: React.Dispatch<SetStateAction<SignedEvent | null>>;
+  infoModalRef: React.RefObject<HTMLDialogElement>;
+  setIsSignedEventEdit?: React.Dispatch<SetStateAction<boolean>>;
 };
 
-const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
+const EventInfoCard: React.FC<EventInfoCardProps> = ({
+  event,
+  setChosenSignedEvent,
+  infoModalRef,
+  setIsSignedEventEdit,
+}) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { user, accessToken } = useAppSelector((state) => state.user);
@@ -45,6 +53,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
         );
         if (accessToken)
           dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        modalRef?.current?.close();
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -95,6 +104,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
         );
         if (accessToken)
           dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        modalRef?.current?.close();
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -184,25 +194,27 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
             <ProgressBar
               isEventInProgress={isEventInProgress}
               value={Math.round(
-                event?.eventServices?.filter(
-                  (service) => service?.eventState?.name === 2,
-                )?.length ||
-                  (0 /
-                    (event?.eventServices?.filter(
-                      (service) => service?.eventState?.name !== 1,
-                    )?.length || 100)) *
-                    100,
+                ((event?.eventServices ?? [])
+                  .filter((s) => s?.eventState?.name === 2)
+                  .reduce((sum, s) => sum + (s.price || 0), 0) /
+                  ((event?.eventServices ?? []).reduce(
+                    (sum, s) => sum + (s.price || 0),
+                    0,
+                  ) || 1)) *
+                  100,
               )}
             />
           </div>
           <div className={styles["buttons"]}>
             {user?.role === "Client" ? (
               <>
-                {!event?.requestedCancel && (
+                {!event?.requestedCancel && !event?.hasReviewed && (
                   <Button
                     buttonEvent={async () => {
                       if (isEventInProgress) {
                         await cancelEvent();
+                      } else {
+                        navigate(`/review/${event?.id}`);
                       }
                     }}
                     styles={{
@@ -215,7 +227,11 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
                   </Button>
                 )}
                 <Button
-                  buttonEvent={() => {}}
+                  buttonEvent={() => {
+                    if (setChosenSignedEvent) setChosenSignedEvent(event);
+                    if (setIsSignedEventEdit) setIsSignedEventEdit(false);
+                    infoModalRef?.current?.showModal();
+                  }}
                   styles={{
                     backgroundColor: `var(${isEventInProgress ? "--blue" : "--dark-green"})`,
                     color: "var(--white)",
@@ -228,7 +244,11 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
             ) : (
               <>
                 <Button
-                  buttonEvent={() => {}}
+                  buttonEvent={() => {
+                    if (setIsSignedEventEdit) setIsSignedEventEdit(false);
+                    if (setChosenSignedEvent) setChosenSignedEvent(event);
+                    infoModalRef?.current?.showModal();
+                  }}
                   styles={{
                     backgroundColor: `var(${isEventInProgress ? "--blue" : "--dark-green"})`,
                     color: "var(--white)",
@@ -242,6 +262,11 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({ event }) => {
                     buttonEvent={() => {
                       if (event.requestedCancel) {
                         modalRef?.current?.showModal();
+                      } else {
+                        infoModalRef?.current?.showModal();
+                        if (event && setChosenSignedEvent)
+                          setChosenSignedEvent(event);
+                        if (setIsSignedEventEdit) setIsSignedEventEdit(true);
                       }
                     }}
                     styles={{

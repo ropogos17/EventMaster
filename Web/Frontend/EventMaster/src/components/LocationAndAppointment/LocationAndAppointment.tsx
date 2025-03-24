@@ -18,6 +18,11 @@ import toast from "react-hot-toast";
 
 type LocationAndAppointmentType = {
   type: "Signed" | "Pending";
+  defaultValues?: {
+    locationId: string;
+    date: Date;
+    time: string;
+  };
 };
 
 type LocationValidationType = {
@@ -28,6 +33,7 @@ type LocationValidationType = {
 
 const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
   type,
+  defaultValues,
 }) => {
   const dispatch = useAppDispatch();
   const { locations } = useAppSelector((state) => state.events);
@@ -147,6 +153,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           {!showNewLocation ? (
             <Select
               required={true}
+              defaultValue={defaultValues?.locationId.toString()}
               placeholder={"Kérem válasszon helyszínt!"}
               options={
                 locations?.map((location) => ({
@@ -270,6 +277,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           <Input
             type="date"
             name={"date"}
+            defaultValue={defaultValues?.date}
             id="date"
             onChange={() => {}}
             required={true}
@@ -298,6 +306,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           <Input
             type="time"
             name={"time"}
+            defaultValue={defaultValues?.time}
             id="time"
             onChange={() => {}}
             required={true}

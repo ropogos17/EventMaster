@@ -1,0 +1,53 @@
+.container{
+    width: 90%;
+    margin: auto;
+    min-height: calc(100vh - 65px - 30px - 2rem);
+
+    .section{
+        margin-top: 2rem;
+
+        .item{
+            margin-top: 0.5rem;
+
+            .label{
+                font-weight: bold;
+            }
+        }
+
+        .review-label{
+            color: var(--dark-blue);
+            font-weight: bold;
+        }
+
+
+    }
+    .stars{
+        margin: 3rem 0;
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+
+        .star{
+            color: var(--yellow);
+            font-size: 3rem;
+            cursor: pointer;
+        }
+    }
+
+    .form{
+        display: flex;
+        flex-direction: column;
+
+        .length, .button{
+            align-self: flex-end;
+        }
+
+        .length{
+            font-size: 0.8rem;
+        }
+
+        .button{
+            margin-top: 1rem;
+        }
+    }
+}

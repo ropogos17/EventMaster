@@ -1,0 +1,35 @@
+.container{
+    width: 90%;
+    margin: auto;
+
+    .section {
+        margin: 2rem auto;
+
+        &.progress-bar{
+            width: 90%;
+        }
+
+        &.buttons{
+            display: flex;
+            justify-content: space-between;
+            margin: 3rem 0 1rem;
+        }
+    }
+
+    .modal-container{
+
+        margin: 1rem;
+
+        .account-delete-danger{
+            font-size: 1.1rem;
+            text-align: center;
+            color: var(--red);
+            margin-bottom: 1rem;
+        }
+    }
+
+    .modal-buttons{
+        display: flex;
+        justify-content: space-between;
+    }
+}

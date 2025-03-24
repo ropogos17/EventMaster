@@ -21,7 +21,8 @@ const cardStatus: Record<string, string> = {
 
 type ServiceCardProps = {
   title?: string | null;
-  id?: number | null;
+  id?: number | null; // service id
+  eventId?: number | null;
   value?: string | null;
   status: string | "Default";
   giftList?: string[] | null;
@@ -36,8 +37,10 @@ type ServiceCardProps = {
     padding?: string;
     fontSize?: string;
     border?: string;
+    cursor?: string;
   } | null;
   editPrice?: boolean | false;
+  toggleStatus?: (eventId: number, eventServiceId: number) => void;
 };
 
 const ServiceCard: React.FC<ServiceCardProps> = (props) => {
@@ -49,6 +52,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
   const {
     title,
     id,
+    eventId,
     value,
     status,
     giftList,
@@ -57,6 +61,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
     removeCard,
     paidEvent,
     editPrice,
+    toggleStatus,
   } = props;
   const styles = {
     backgroundColor: cardStatus[status],
@@ -64,6 +69,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
       status === "New" || status === "Default"
         ? "var(--white)"
         : "var(--black)",
+    cursor: toggleStatus ? "pointer" : "auto",
   };
   const propStyles = serviceStyles
     ? Object.fromEntries(
@@ -74,6 +80,13 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
     <div
       className={serviceCardStyles.card}
       style={{ ...styles, ...propStyles }}
+      onClick={() => {
+        if (eventId && id && toggleStatus) {
+          toggleStatus(eventId, id);
+        } else if (paidEvent) {
+          paidEvent();
+        }
+      }}
     >
       {(!!paidEvent || title) && (
         <h3>
@@ -98,7 +111,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
           />
         </>
       )}
-      {!title && !giftList && (
+      {!title && !giftList && !paidEvent && (
         <Input
           name={"serviceName"}
           type="text"
