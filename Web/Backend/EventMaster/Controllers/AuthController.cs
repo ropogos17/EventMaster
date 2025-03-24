@@ -85,7 +85,8 @@ namespace EventMaster.Controllers
                     UserId = user.Id,
                     RequiresTwoFactor = true
                 });
-            } else if (!result.Succeeded)
+            }
+            else if (!result.Succeeded)
             {
                 return Unauthorized(new
                 {
@@ -118,6 +119,23 @@ namespace EventMaster.Controllers
                     Message = "Two-factor authentication required",
                     UserId = user.Id,
                     RequiresTwoFactor = true
+                });
+            }
+            else if (result.IsLockedOut)
+            {
+                return Unauthorized(new
+                {
+                    Type = "AccountLocked",
+                    Message = "Account locked. Please try again later."
+                });
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                return Unauthorized(new
+                {
+                    Type = "EmailNotConfirmed",
+                    Message = "Please confirm your email to login"
                 });
             }
 
@@ -285,7 +303,23 @@ namespace EventMaster.Controllers
             if (!result.Succeeded)
                 return BadRequest("Error confirming your email. Please try again.");
 
-            return Ok(new { message = "Thank you for confirming your email. You can now login to your account." });
+            var returnPage = """
+                <!DOCTYPE html>
+                <html lang="hu">
+                <head>
+                  <meta charset="UTF-8">
+                  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                  <title>Sikeres regisztráció</title>
+                </head>
+                <body style="margin: 0; padding: 0; box-sizing: border-box; width: 100vw; height: 100vh; background-color: #133C55; color: #fff; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                  <h1>Sikeres regisztráció!</h1>
+                  <p>Nyugodtan bezárhatja az oldalt és bejelentkezhet.</p>
+                </body>
+                </html>
+                """;
+
+            return Content(returnPage, "text/html; charset=utf-8");
         }
 
         [HttpPost("verify-phone")]
@@ -419,7 +453,7 @@ namespace EventMaster.Controllers
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
-        
+
     }
 
     // DTOs (Data Transfer Objects)
