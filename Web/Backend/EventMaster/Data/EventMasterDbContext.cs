@@ -21,6 +21,7 @@ namespace EventMaster.Data
         public DbSet<Review> Reviews { get; set; }
         public DbSet<Location> Locations { get; set; }
         public DbSet<Chat> Chats { get; set; }
+        public DbSet<Message> Messages { get; set; }
         public DbSet<Offer> Offers { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
 

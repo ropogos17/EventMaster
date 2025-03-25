@@ -1,5 +1,6 @@
 using EventMaster.Classes;
 using EventMaster.Data;
+using EventMaster.Email.Services;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -23,8 +24,9 @@ namespace EventMaster.Controllers
         private readonly EventMasterDbContext _context;
         private readonly ITokenService _tokenService;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IEmailService _emailService;
 
-        public ClientController(UserManager<User> userManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment, EventMasterDbContext context, ITokenService tokenService, RoleManager<IdentityRole> roleManager)
+        public ClientController(UserManager<User> userManager, ILogger<UserController> logger, IWebHostEnvironment webHostEnvironment, EventMasterDbContext context, ITokenService tokenService, RoleManager<IdentityRole> roleManager, IEmailService emailService)
         {
             _userManager = userManager;
             _logger = logger;
@@ -32,6 +34,7 @@ namespace EventMaster.Controllers
             _context = context;
             _tokenService = tokenService;
             _roleManager = roleManager;
+            _emailService = emailService;
         }
 
         [HttpGet("profile")]
@@ -759,6 +762,9 @@ namespace EventMaster.Controllers
                 .Include(e => e.EventServices)
                 .Include(e => e.Offers)
                 .ThenInclude(o => o.OfferGifts)
+                .Include(e => e.Offers)
+                .ThenInclude(o => o.Organizer)
+                .ThenInclude(o => o.User)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound(new
@@ -811,6 +817,9 @@ namespace EventMaster.Controllers
             @event.EventServices = eventServices;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            await _emailService.SendNotificationEmailAsync(offer.Organizer.User.Email, "Offer Accepted", $"Your offer for the event {@event.Name} is accepted by {user.UserName}.");
+
             _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
             return Ok(new
             {
@@ -908,6 +917,7 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Organizer)
+                .ThenInclude(o => o!.User)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound(new
@@ -963,6 +973,8 @@ namespace EventMaster.Controllers
             _context.Reviews.Add(newReview);
             await _context.SaveChangesAsync();
 
+            await _emailService.SendNotificationEmailAsync(@event.Organizer.User.Email, "New Review", $"The client {user.UserName} has added a {reviewData.Rating} star review for the event {@event.Name}. {user.UserName} said: \"{reviewData.Comment}\"");
+
             _logger.LogInformation("Client event review added for user: {0}", user.UserName);
             return Ok(new
             {
@@ -993,6 +1005,7 @@ namespace EventMaster.Controllers
 
             var @event = await _context.Events
                 .Include(e => e.Organizer)
+                .ThenInclude(o => o!.User)
                 .FirstOrDefaultAsync(e => e.Id == eventId && e.ClientId == user.Id && !e.IsDeleted);
             if (@event == null)
                 return NotFound(new
@@ -1023,6 +1036,9 @@ namespace EventMaster.Controllers
             @event.RequestedCancelAt = DateTime.Now;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            await _emailService.SendNotificationEmailAsync(@event.Organizer.User.Email, "Cancel Request", $"The client {user.UserName} has requested to cancel the event {@event.Name}.");
+
             _logger.LogInformation("Client event cancel request sent for user: {0}", user.UserName);
             return Ok(new
             {

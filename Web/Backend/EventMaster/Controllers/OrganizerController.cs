@@ -1,5 +1,6 @@
 ﻿using EventMaster.Classes;
 using EventMaster.Data;
+using EventMaster.Email.Services;
 using EventMaster.Models;
 using iText.Kernel.Pdf.Canvas.Parser;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +27,7 @@ namespace EventMaster.Controllers
         private readonly EventMasterDbContext _context;
         private readonly ITokenService _tokenService;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly IEmailService _emailService;
 
         public OrganizerController(
             UserManager<User> userManager,
@@ -33,7 +35,8 @@ namespace EventMaster.Controllers
             IWebHostEnvironment webHostEnvironment,
             EventMasterDbContext context,
             ITokenService tokenService,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            IEmailService emailService)
         {
             _userManager = userManager;
             _logger = logger;
@@ -41,6 +44,7 @@ namespace EventMaster.Controllers
             _context = context;
             _tokenService = tokenService;
             _roleManager = roleManager;
+            _emailService = emailService;
         }
 
         [HttpGet("profile")]
@@ -542,7 +546,7 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.EventState)
                 .Include(e => e.Location)
                 .FirstOrDefaultAsync(x => x.Id == eventId);
-            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
+            if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned || @event.Client == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
@@ -557,6 +561,9 @@ namespace EventMaster.Controllers
             @event.IsPaid = true;
             @event.PayDate = DateTime.Now;
             _context.Entry(@event).State = EntityState.Modified;
+
+            await _emailService.SendNotificationEmailAsync(@event.Client.Email, "Event paid", $"The event {@event.Name} has been paid by the organizer {user.UserName}. You can download the invoice from the EventMaster website.");
+
             await _context.SaveChangesAsync();
             _logger.LogInformation("Event paid for organizer: {0}", user.UserName);
             return Ok(new
@@ -716,7 +723,7 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.EventState)
                 .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
-                || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel)
+                || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel || @event.Client == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
@@ -726,6 +733,9 @@ namespace EventMaster.Controllers
             @event.IsDeleted = true;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            await _emailService.SendNotificationEmailAsync(@event.Client.Email, "Event canceled", $"Your cancel request for the event {@event.Name} has been accepted by the organizer {user.UserName}. You can check the details from the EventMaster website.");
+
             _logger.LogInformation("Event canceled for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
@@ -797,7 +807,7 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.EventState)
                 .FirstOrDefaultAsync(x => x.Id == eventId);
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted
-                || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel)
+                || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel || @event.Client == null)
                 return NotFound(new
                 {
                     Type = "NotFound",
@@ -806,6 +816,9 @@ namespace EventMaster.Controllers
             @event.RequestedCancel = false;
             _context.Entry(@event).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            await _emailService.SendNotificationEmailAsync(@event.Client.Email, "Event cancel declined", $"Your cancel request for the event {@event.Name} has been declined by the organizer <b>{user.UserName}</b>. You will be able to request again later. You can check the details from the EventMaster website.");
+
             _logger.LogInformation("Event cancel declined for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
@@ -1051,8 +1064,9 @@ namespace EventMaster.Controllers
                 .Include(e => e.Offers)
                 .Include(e => e.EventServices)
                 .ThenInclude(s => s.Service)
+                .Include(e => e.Client)
                 .FirstOrDefaultAsync(e => e.Id == eventId);
-            if (@event == null || @event.OrganizerId != null || @event.IsDeleted
+            if (@event == null || @event.OrganizerId != null || @event.IsDeleted || @event.ClientId == null
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
                 {
@@ -1157,6 +1171,10 @@ namespace EventMaster.Controllers
                 @event.Offers.Add(offer);
                 _context.Entry(@event).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+
+                // Send notification email to the client
+                await _emailService.SendNotificationEmailAsync(@event.Client.Email, "Offer added", $"The offer for the event {@event.Name} has been added by {organizer.User.UserName}. Please check your account for more details.");
+
                 _logger.LogInformation("Offer added for organizer: {0}", organizer.User.UserName);
                 return Ok(new
                 {

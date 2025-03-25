@@ -1,5 +1,6 @@
 ﻿using EventMaster.Classes;
 using EventMaster.Data;
+using EventMaster.Email.Services;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -23,6 +24,7 @@ namespace EventMaster.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILogger<AuthController> _logger;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IEmailService _emailService;
 
         public AdminController(
             UserManager<User> userManager,
@@ -32,7 +34,8 @@ namespace EventMaster.Controllers
             IConfiguration configuration,
             RoleManager<IdentityRole> roleManager,
             ILogger<AuthController> logger,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            IEmailService emailService)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -42,6 +45,7 @@ namespace EventMaster.Controllers
             _roleManager = roleManager;
             _logger = logger;
             _webHostEnvironment = webHostEnvironment;
+            _emailService = emailService;
         }
 
         [HttpGet("users")]
@@ -283,6 +287,8 @@ namespace EventMaster.Controllers
             returnUser.IsDeleted = true;
             await _userManager.UpdateAsync(returnUser);
 
+            await _emailService.SendNotificationEmailAsync(returnUser.Email, "Account Deletion", "You have been banned from the platform. If you believe this is a mistake, please contact support.");
+
             return Ok(new
             {
                 Type = "Success",
@@ -329,6 +335,9 @@ namespace EventMaster.Controllers
             _context.Entry(returnUser).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             await _userManager.UpdateAsync(returnUser);
+
+            await _emailService.SendNotificationEmailAsync(returnUser.Email, "Account Restoration", "Your account has been restored. Welcome back!");
+
             return Ok(new
             {
                 Type = "Success",
@@ -434,6 +443,9 @@ namespace EventMaster.Controllers
                     Type = "InvalidRole",
                     Message = "Role not found"
                 });
+
+            await _emailService.SendNotificationEmailAsync(returnUser.Email, "Role Change", $"Your role has been changed! You are now a(n) {roleDto}.");
+
             return Ok(new
             {
                 Type = "Success",
@@ -503,6 +515,7 @@ namespace EventMaster.Controllers
             }
             _context.Entry(returnUser).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
             return Ok(new
             {
                 Type = "Success",

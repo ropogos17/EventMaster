@@ -1,4 +1,5 @@
-﻿using EventMaster.Classes;
+﻿using EventMaster.ChatData;
+using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,6 +23,7 @@ namespace EventMaster.Controllers
         private readonly IConfiguration _configuration;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILogger<AuthController> _logger;
+        private readonly IChatService _chatService;
 
         public ChatController(
             UserManager<User> userManager,
@@ -30,7 +32,8 @@ namespace EventMaster.Controllers
             SignInManager<User> signInManager,
             IConfiguration configuration,
             RoleManager<IdentityRole> roleManager,
-            ILogger<AuthController> logger)
+            ILogger<AuthController> logger,
+            IChatService chatService)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -39,6 +42,7 @@ namespace EventMaster.Controllers
             _configuration = configuration;
             _roleManager = roleManager;
             _logger = logger;
+            _chatService = chatService;
         }
 
         [HttpGet("get")]

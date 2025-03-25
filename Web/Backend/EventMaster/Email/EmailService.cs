@@ -65,6 +65,11 @@ namespace EventMaster.Email.Services
             }
         }
 
+        public async Task SendNotificationEmailAsync(string to, string subject, string body)
+        {
+            await SendEmailAsync(to, subject, body, _emailSettings.SenderEmail, _emailSettings.SenderName);
+        }
+
         public async Task SendContactFormEmailAsync(ContactFormModel contactForm)
         {
             string subject = $"Contact Form: {contactForm.Name}";

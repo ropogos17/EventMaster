@@ -1,3 +1,4 @@
+using EventMaster.ChatData;
 using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Email.Models;
@@ -128,6 +129,10 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IChatService, ChatService>();
+
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "EventMaster", Version = "v1" });
@@ -188,6 +193,7 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     await UserRole.CreateRolesAsync(services);
 }
+app.MapHub<ChatHub>("/chatHub");
 
 app.MapControllers();
 app.UseCors();
