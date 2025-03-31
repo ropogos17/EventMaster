@@ -5,8 +5,10 @@ using EventMaster.Email.Models;
 using EventMaster.Email.Services;
 using EventMaster.Models;
 using EventMaster.TwoFaAuth;
+using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -72,31 +74,6 @@ builder.Services.AddAuthentication(options =>
     };
     options.Events = new JwtBearerEvents
     {
-        //OnTokenValidated = context =>
-        //{
-        //    var tokenBlacklistService = context.HttpContext.RequestServices
-        //        .GetRequiredService<TokenBlacklistService>();
-        //
-        //    // Correctly extract the token
-        //    var token = context.SecurityToken as JwtSecurityToken;
-        //    var tokenString = context.Request.Cookies["AuthToken"];
-        //
-        //    if (token == null || tokenString == null)
-        //    {
-        //        context.Fail("Invalid token");
-        //        return Task.CompletedTask;
-        //    }
-        //
-        //    // Get the token's unique identifier
-        //    var tokenId = token.Id;
-        //
-        //    if (tokenBlacklistService.IsTokenBlacklisted(tokenId))
-        //    {
-        //        context.Fail("Token has been invalidated");
-        //    }
-        //
-        //    return Task.CompletedTask;
-        //},
         OnAuthenticationFailed = context =>
         {
             // Log the error
@@ -131,7 +108,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSignalR();
-builder.Services.AddScoped<IChatService, ChatService>();
+builder.Services.AddScoped<ChatService>();
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -171,6 +148,15 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<EventMasterDbContext>();
+    if (dbContext.Database.IsRelational())
+    {
+        dbContext.Database.Migrate();
+    }
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
@@ -183,6 +169,7 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
     });
 }
 
+app.UseRouting();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
@@ -193,9 +180,9 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     await UserRole.CreateRolesAsync(services);
 }
-app.MapHub<ChatHub>("/chatHub");
+app.UseCors();
 
 app.MapControllers();
-app.UseCors();
+app.MapHub<ChatHub>("/chathub");
 
 app.Run();

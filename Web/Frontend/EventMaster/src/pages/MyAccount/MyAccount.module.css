@@ -48,9 +48,23 @@ body{
         }
     }
 
+    .others{
+        width: 90%;
+
+        @media(min-width: 768px){
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+        }
+    }
+
     .form{
         width: 90%;
         margin: 2rem auto;
+
+        @media(min-width: 768px){
+            width: 48%;
+        }
 
         .form-group {
             display: flex;
@@ -142,6 +156,12 @@ body{
 
     .secure{
         width: 90%;
+        margin: auto;
+
+        @media(min-width: 768px){
+            width: 48%;
+            margin: 3.5rem 0 auto;
+        }
 
         .secure-group{
             margin: 1.1rem 0;
@@ -157,7 +177,12 @@ body{
 
     .discounts{
         width: 90%;
-        margin-top: 1.5rem;
+        margin: 1.5rem auto 0;
+
+        @media(min-width: 768px){
+            margin: 2rem auto;
+            width: 48%;
+        }
 
         span.no-coupon{
             display: inline-block;
@@ -167,8 +192,12 @@ body{
         }
     }
     .other-informations{
-        margin: 1.5rem 0;
+        margin: 1.5rem auto;
         width: 90%;
+
+        @media(min-width: 768px){
+            width: 100%;
+        }
 
         .items{
 

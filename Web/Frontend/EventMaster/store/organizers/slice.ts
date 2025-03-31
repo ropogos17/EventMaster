@@ -6,7 +6,11 @@ export const fetchOrganizers = createAsyncThunk(
   async (_, { dispatch }) => {
     try {
       const res = await axiosInstance.get("/api/organizers");
-      dispatch(setOrganizers(res.data?.organizers));
+      dispatch(
+        setOrganizers(
+          res.data?.organizers.map((organizer) => organizer?.result),
+        ),
+      );
     } catch (e) {
       console.warn(e);
     }

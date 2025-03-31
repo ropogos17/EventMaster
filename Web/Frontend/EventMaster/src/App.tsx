@@ -11,6 +11,8 @@ import NewEvent from "./pages/NewEvent/NewEvent.tsx";
 import Offers from "./pages/Offers/Offers.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import Review from "./pages/Review/Review.tsx";
+import ChatDashboard from "./pages/Chat/ChatDashboard.tsx";
+import Chat from "./pages/Chat/Chat.tsx";
 
 const App = () => {
   const queryClient = new QueryClient();
@@ -31,6 +33,8 @@ const App = () => {
             <Route path={"newEvent"} element={<NewEvent />} />
             <Route path={"offers/:id"} element={<Offers />} />
             <Route path={"review/:id"} element={<Review />} />
+            <Route path={"chat"} element={<ChatDashboard />} />
+            <Route path={"chat/:id"} element={<Chat />} />
           </Routes>
         </MyLayout>
       </BrowserRouter>

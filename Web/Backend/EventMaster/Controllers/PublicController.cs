@@ -39,10 +39,14 @@ namespace EventMaster.Controllers
         {
             var organizers = await _context.Users
                 .Include(u => u.Organizer)
-                .Include(u => u.Organizer!.Events)
-                .Include(u => u.Organizer!.EventTypes)
-                .Include(u => u.Organizer!.User)
-                .Include(u => u.Organizer!.User!.Reviews)
+                .ThenInclude(o => o.Events)
+                .Include(u => u.Organizer)
+                .ThenInclude(o => o.EventTypes)
+                .Include(u => u.Organizer)
+                .ThenInclude(o => o.User)
+                .Include(u => u.Organizer)
+                .ThenInclude(o => o.Reviews)
+                .ThenInclude(r => r.Client)
                 .Where(u => u.Organizer != null && u.Organizer.User != null && !u.Organizer.User.IsDeleted)
                 .Select(u => u.Organizer).ToListAsync();
             if (organizers == null || organizers.Count == 0)
@@ -51,10 +55,11 @@ namespace EventMaster.Controllers
             {
                 Type = "Success",
                 Message = "Organizers successfully retrieved",
-                Organizers = organizers.Select(o =>
+                Organizers = organizers.Select(async o =>
                 {
                     var allReviews = _context.Reviews.Where(r => r != null && r.OrganizerId == o!.Id).ToList();
                     var rating = allReviews != null && allReviews.Count > 0 ? allReviews.Average(r => r.Rating) : -1;
+                    
                     return new
                     {
                         o!.Id,

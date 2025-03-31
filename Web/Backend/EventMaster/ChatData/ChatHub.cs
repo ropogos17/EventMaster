@@ -1,33 +1,128 @@
-using Microsoft.AspNetCore.SignalR;
-using System.Threading.Tasks;
+using EventMaster.ChatData;
+using EventMaster.Data;
+using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace EventMaster.ChatData
 {
-    [Authorize]
+    //[Authorize]
     public class ChatHub : Hub
     {
-        // When a user connects, they will join a group based on their user ID
+        private readonly ChatService _chatService;
+        private readonly EventMasterDbContext _context;
+
+        public ChatHub(ChatService chatService, EventMasterDbContext context)
+        {
+            _chatService = chatService;
+            _context = context;
+        }
+
         public override async Task OnConnectedAsync()
         {
-            var userId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrEmpty(userId))
-            {
-                await Groups.AddToGroupAsync(Context.ConnectionId, userId);
-            }
+            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                throw new InvalidOperationException("User not found or deleted.");
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, userId);
             await base.OnConnectedAsync();
         }
 
-        // When a user disconnects, they leave the group
         public override async Task OnDisconnectedAsync(Exception exception)
         {
-            var userId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrEmpty(userId))
-            {
-                await Groups.RemoveFromGroupAsync(Context.ConnectionId, userId);
-            }
+            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                throw new InvalidOperationException("User not found or deleted.");
+
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, userId);
             await base.OnDisconnectedAsync(exception);
+        }
+
+        public async Task SendMessage(int chatId, string message)
+        {
+            string senderId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == senderId);
+            if (user == null || user.IsDeleted)
+                throw new InvalidOperationException("User not found or deleted.");
+
+            // Save message to database
+            var savedMessage = await _chatService.AddMessage(chatId, senderId, message);
+
+            // Get the chat to determine recipients
+            var chat = await _context.Chats.FindAsync(chatId);
+
+            if (chat == null)
+                return;
+
+            if (chat.IsSupport)
+            {
+                // If it's a support chat, send to all admins + the non-admin participant
+                var adminIds = await _chatService.GetAdminUserIds();
+
+                foreach (var adminId in adminIds)
+                {
+                    await Clients.Group(adminId).SendAsync("ReceiveMessage", chatId, senderId, message, savedMessage.Id, savedMessage.CreatedAt);
+                }
+
+                // Also send to the client/organizer who's not an admin
+                string nonAdminId = chat.ClientId;
+                if (string.IsNullOrEmpty(nonAdminId) && chat.OrganizerId.HasValue)
+                {
+                    var organizer = await _context.Organizers.FindAsync(chat.OrganizerId.Value);
+                    if (organizer != null)
+                        nonAdminId = organizer.UserId;
+                }
+
+                if (!string.IsNullOrEmpty(nonAdminId) && !adminIds.Contains(nonAdminId))
+                {
+                    await Clients.Group(nonAdminId).SendAsync("ReceiveMessage", chatId, senderId, message, savedMessage.Id, savedMessage.CreatedAt);
+                }
+            }
+            else
+            {
+                // For one-to-one chat, send to both participants
+                if (!string.IsNullOrEmpty(chat.ClientId))
+                {
+                    await Clients.Group(chat.ClientId).SendAsync("ReceiveMessage", chatId, senderId, message, savedMessage.Id, savedMessage.CreatedAt);
+                }
+
+                if (chat.OrganizerId.HasValue)
+                {
+                    var organizer = await _context.Organizers.FindAsync(chat.OrganizerId.Value);
+                    if (organizer != null && !string.IsNullOrEmpty(organizer.UserId))
+                    {
+                        await Clients.Group(organizer.UserId).SendAsync("ReceiveMessage", chatId, senderId, message, savedMessage.Id, savedMessage.CreatedAt);
+                    }
+                }
+            }
+        }
+
+        public async Task JoinChat(int chatId)
+        {
+            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                throw new InvalidOperationException("User not found or deleted.");
+
+            // Mark messages as read when user joins the chat
+            await _chatService.MarkMessagesAsRead(chatId, userId);
+
+            // Notify the client that they have joined
+            await Clients.Caller.SendAsync("JoinedChat", chatId);
         }
     }
 }

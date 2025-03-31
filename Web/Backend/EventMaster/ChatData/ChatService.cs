@@ -1,323 +1,207 @@
-using EventMaster.Models;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.SignalR;
-using System.Security.Claims;
 using EventMaster.Data;
+using EventMaster.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace EventMaster.ChatData
 {
-    public interface IChatService
-    {
-        Task<ChatDTO> CreateChatAsync(CreateChatRequest request, string currentUserId);
-        Task<MessageDTO> SendMessageAsync(SendMessageRequest request, string senderId);
-        Task<List<MessageDTO>> GetChatMessagesAsync(int chatId);
-        Task<List<ChatDTO>> GetUserChatsAsync(string userId);
-        Task<List<ChatDTO>> GetOrganizerChatsAsync(int organizerId);
-        Task MarkMessagesAsSeenAsync(MarkAsSeenRequest request, string currentUserId);
-        Task<ChatDTO> GetChatByIdAsync(int chatId);
-    }
-
-    public class ChatService : IChatService
+    public class ChatService
     {
         private readonly EventMasterDbContext _context;
-        private readonly IHubContext<ChatHub> _hubContext;
         private readonly UserManager<User> _userManager;
 
-        public ChatService(
-            EventMasterDbContext context, 
-            IHubContext<ChatHub> hubContext,
-            UserManager<User> userManager)
+        public ChatService(EventMasterDbContext context, UserManager<User> userManager)
         {
             _context = context;
-            _hubContext = hubContext;
             _userManager = userManager;
         }
 
-        public async Task<ChatDTO> CreateChatAsync(CreateChatRequest request, string currentUserId)
+        public async Task<Chat> CreateClientOrganizerChatWithMessage(string clientId, int organizerId, string messageText, string senderId)
         {
-            // Validate that the current user is either the client or the organizer
-            if (request.ClientId != currentUserId && 
-                !await IsUserOrganizerAsync(currentUserId, request.OrganizerId))
+            var existingChat = await _context.Chats
+                .Where(c => c.ClientId == clientId && c.OrganizerId == organizerId && !c.IsSupport)
+                .FirstOrDefaultAsync();
+            if (existingChat != null)
             {
-                throw new UnauthorizedAccessException("You cannot create this chat.");
+                await AddMessage(existingChat.Id, senderId, messageText);
+                return existingChat;
             }
-
             var chat = new Chat
             {
-                IsSupport = request.IsSupport,
-                ClientId = request.ClientId,
-                OrganizerId = request.OrganizerId,
-                Messages = new List<Message>()
+                ClientId = clientId,
+                OrganizerId = organizerId,
+                IsSupport = false,
+                CreatedAt = DateTime.UtcNow
             };
-
             _context.Chats.Add(chat);
             await _context.SaveChangesAsync();
-
-            // If there's an initial message, add it
-            if (!string.IsNullOrEmpty(request.InitialMessage))
-            {
-                var message = new Message
-                {
-                    MessageText = request.InitialMessage,
-                    SenderId = currentUserId,
-                    ChatId = chat.Id,
-                    CreatedAt = DateTime.UtcNow
-                };
-
-                _context.Messages.Add(message);
-                await _context.SaveChangesAsync();
-            }
-
-            // Fetch the complete chat
-            return await GetChatByIdAsync(chat.Id);
+            await AddMessage(chat.Id, senderId, messageText);
+            return chat;
         }
 
-        public async Task<MessageDTO> SendMessageAsync(SendMessageRequest request, string senderId)
+        public async Task<Chat> CreateSupportChatWithMessage(string userId, string message)
+        {
+            var organizers = await _context.Organizers
+                .Include(o => o.User)
+                .ToListAsync();
+        
+            // Check if the user already has a support chat
+            var organizer = organizers.FirstOrDefault(o => o.UserId == userId);
+            var existingChat = await _context.Chats
+                .Where(c => (c.ClientId == userId || (organizer != null && c.OrganizerId == organizer.Id)) && c.IsSupport)
+                .FirstOrDefaultAsync();
+        
+            if (existingChat != null)
+            {
+                await AddMessage(existingChat.Id, userId, message);
+                return existingChat;
+            }
+        
+            var chat = new Chat
+            {
+                IsSupport = true,
+                CreatedAt = DateTime.UtcNow
+            };
+        
+            if (organizer != null)
+            {
+                chat.OrganizerId = organizer.Id;
+            }
+            else
+            {
+                chat.ClientId = userId;
+            }
+        
+            _context.Chats.Add(chat);
+
+            _context.Entry(chat).State = EntityState.Modified;
+            await _context.SaveChangesAsync();
+            await AddMessage(chat.Id, userId, message);
+            return chat;
+        }
+
+        public async Task<Message> AddMessage(int chatId, string senderId, string messageText)
         {
             var chat = await _context.Chats
-                .Include(c => c.Client)
-                .Include(c => c.Organizer)
-                .FirstOrDefaultAsync(c => c.Id == request.ChatId);
-
-            if (chat == null)
-                throw new KeyNotFoundException("Chat not found");
-
-            // Verify the sender is part of this chat
-            if (chat.ClientId != senderId && 
-                (chat.Organizer == null || chat.Organizer.UserId != senderId))
-                throw new UnauthorizedAccessException("You cannot send messages in this chat");
-
+                .FirstOrDefaultAsync(chat => chat.Id == chatId) ?? throw new KeyNotFoundException("Chat not found");
+            var sender = await _userManager.FindByIdAsync(senderId) ?? throw new KeyNotFoundException("Sender not found");
             var message = new Message
             {
-                MessageText = request.MessageText,
                 SenderId = senderId,
-                ChatId = request.ChatId,
+                ChatId = chatId,
+                MessageText = messageText,
                 CreatedAt = DateTime.UtcNow
             };
 
             _context.Messages.Add(message);
+
+            // Update the LastMessageAt timestamp
+            _context.Entry(chat).State = EntityState.Modified;
+
             await _context.SaveChangesAsync();
+            return message;
+        }
 
-            // Get sender details
-            var sender = await _userManager.FindByIdAsync(senderId);
-            if (sender == null)
-                throw new KeyNotFoundException("Sender not found");
+        public async Task<IEnumerable<Chat>> GetUserChats(string userId)
+        {
+            var organizers = await _context.Organizers
+                .Include(o => o.User)
+                .ToListAsync();
+            var organizer = organizers.FirstOrDefault(o => o.UserId == userId);
 
-            var messageDto = new MessageDTO
+            var query = _context.Chats.AsQueryable();
+
+            if (organizer != null)
             {
-                Id = message.Id,
-                ChatId = message.ChatId,
-                CreatedAt = message.CreatedAt,
-                MessageText = message.MessageText,
-                SeenAt = message.SeenAt,
-                SenderId = message.SenderId,
-                SenderName = sender.UserName
-            };
-
-            // Notify recipients through SignalR
-            string recipientId = chat.ClientId == senderId ? 
-                (chat.Organizer?.UserId ?? "") : 
-                chat.ClientId;
-
-            if (!string.IsNullOrEmpty(recipientId))
+                query = query.Where(c => c.OrganizerId == organizer.Id);
+            }
+            else
             {
-                await _hubContext.Clients.Group(recipientId)
-                    .SendAsync("ReceiveMessage", messageDto);
+                var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found");
+                query = query.Where(c => c.ClientId == user.Id);
             }
 
-            return messageDto;
-        }
-
-        public async Task<List<MessageDTO>> GetChatMessagesAsync(int chatId)
-        {
-            var messages = await _context.Messages
-                .Where(m => m.ChatId == chatId)
-                .Include(m => m.Sender)
-                .OrderBy(m => m.CreatedAt)
-                .ToListAsync();
-
-            return messages.Select(m => new MessageDTO
-            {
-                Id = m.Id,
-                ChatId = m.ChatId,
-                CreatedAt = m.CreatedAt,
-                MessageText = m.MessageText,
-                SeenAt = m.SeenAt,
-                SenderId = m.SenderId,
-                SenderName = m.Sender.UserName
-            }).ToList();
-        }
-
-        public async Task<List<ChatDTO>> GetUserChatsAsync(string userId)
-        {
-            var chats = await _context.Chats
-                .Where(c => c.ClientId == userId)
-                .Include(c => c.Client)
+            return await query
+                .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
                 .Include(c => c.Organizer)
-                .Include(c => c.Organizer.User)
-                .Include(c => c.Messages)
-                .ToListAsync();
-
-            return await MapChatsToDTOs(chats, userId);
-        }
-
-        public async Task<List<ChatDTO>> GetOrganizerChatsAsync(int organizerId)
-        {
-            var organizer = await _context.Organizers
-                .Include(o => o.User)
-                .FirstOrDefaultAsync(o => o.Id == organizerId);
-
-            if (organizer == null)
-                throw new KeyNotFoundException("Organizer not found");
-
-            var chats = await _context.Chats
-                .Where(c => c.OrganizerId == organizerId)
+                .ThenInclude(o => o.User)
                 .Include(c => c.Client)
-                .Include(c => c.Organizer)
-                .Include(c => c.Messages)
                 .ToListAsync();
-
-            return await MapChatsToDTOs(chats, organizer.UserId);
         }
 
-        public async Task MarkMessagesAsSeenAsync(MarkAsSeenRequest request, string currentUserId)
+        public async Task<IEnumerable<Message>> GetChatMessages(int chatId, string userId)
         {
             var chat = await _context.Chats
-                .FirstOrDefaultAsync(c => c.Id == request.ChatId);
+                .Include(c => c.Messages)
+                .Include(c => c.Organizer)
+                .ThenInclude(o => o.User)
+                .Include(c => c.Client)
+                .FirstOrDefaultAsync(c => c.Id == chatId) ?? throw new KeyNotFoundException("Chat not found");
+            var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found");
 
-            if (chat == null)
-                throw new KeyNotFoundException("Chat not found");
+            bool hasAccess = false;
 
-            // Check if user is part of this chat
-            if (chat.ClientId != currentUserId && 
-                (chat.Organizer == null || chat.Organizer.UserId != currentUserId))
-                throw new UnauthorizedAccessException("You don't have access to this chat");
+            if (chat.IsSupport && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                hasAccess = true;
+            }
+            else if (chat.ClientId == userId)
+            {
+                hasAccess = true;
+            }
+            else if (chat.OrganizerId.HasValue)
+            {
+                var organizer = await _context.Organizers.FindAsync(chat.OrganizerId.Value);
+                if (organizer != null && organizer.UserId == userId)
+                {
+                    hasAccess = true;
+                }
+            }
 
-            var unreadMessages = await _context.Messages
-                .Where(m => m.ChatId == request.ChatId && 
-                       m.SenderId != currentUserId && 
-                       m.SeenAt == null)
+            if (!hasAccess)
+                throw new UnauthorizedAccessException("User does not have access to this chat");
+
+            return await _context.Messages
+                .Include(m => m.Sender)
+                .Where(m => m.ChatId == chatId)
+                .OrderByDescending(m => m.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<string>> GetAdminUserIds()
+        {
+            var adminRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
+            if (adminRole == null)
+                return [];
+
+            var adminUsers = await _context.UserRoles
+                .Where(ur => ur.RoleId == adminRole.Id)
+                .Join(_context.Users,
+                    ur => ur.UserId,
+                    u => u.Id,
+                    (ur, u) => u.Id)
                 .ToListAsync();
 
+            return adminUsers;
+        }
+
+        public async Task MarkMessagesAsRead(int chatId, string userId)
+        {
             var now = DateTime.UtcNow;
-            foreach (var message in unreadMessages)
+            var messages = await _context.Messages
+                .Where(m => m.ChatId == chatId && m.SenderId != userId && m.SeenAt == null)
+                .ToListAsync();
+
+            foreach (var message in messages)
             {
                 message.SeenAt = now;
+                _context.Entry(message).State = EntityState.Modified;
             }
 
             await _context.SaveChangesAsync();
-
-            // Notify the sender that their messages have been seen
-            if (unreadMessages.Any())
-            {
-                string senderId = unreadMessages.First().SenderId;
-                await _hubContext.Clients.Group(senderId)
-                    .SendAsync("MessagesSeen", request.ChatId, now);
-            }
-        }
-
-        public async Task<ChatDTO> GetChatByIdAsync(int chatId)
-        {
-            var chat = await _context.Chats
-                .Include(c => c.Client)
-                .Include(c => c.Organizer)
-                .Include(c => c.Organizer.User)
-                .Include(c => c.Messages)
-                .FirstOrDefaultAsync(c => c.Id == chatId);
-
-            if (chat == null)
-                throw new KeyNotFoundException("Chat not found");
-
-            var lastMessage = chat.Messages
-                .OrderByDescending(m => m.CreatedAt)
-                .FirstOrDefault();
-
-            MessageDTO lastMessageDto = null;
-            if (lastMessage != null)
-            {
-                var sender = await _userManager.FindByIdAsync(lastMessage.SenderId);
-                lastMessageDto = new MessageDTO
-                {
-                    Id = lastMessage.Id,
-                    ChatId = lastMessage.ChatId,
-                    CreatedAt = lastMessage.CreatedAt,
-                    MessageText = lastMessage.MessageText,
-                    SeenAt = lastMessage.SeenAt,
-                    SenderId = lastMessage.SenderId,
-                    SenderName = sender.UserName
-                };
-            }
-
-            return new ChatDTO
-            {
-                Id = chat.Id,
-                IsSupport = chat.IsSupport,
-                ClientId = chat.ClientId,
-                OrganizerId = chat.OrganizerId,
-                ClientName = chat.Client != null ? chat.Client.UserName : "",
-                OrganizerName = chat.Organizer?.User != null ? 
-                    chat.Organizer.User.UserName : "",
-                LastMessage = lastMessageDto,
-                UnreadCount = 0
-            };
-        }
-
-        private async Task<List<ChatDTO>> MapChatsToDTOs(List<Chat> chats, string currentUserId)
-        {
-            var result = new List<ChatDTO>();
-            
-            foreach (var chat in chats)
-            {
-                var lastMessage = chat.Messages
-                    .OrderByDescending(m => m.CreatedAt)
-                    .FirstOrDefault();
-
-                MessageDTO lastMessageDto = null;
-                if (lastMessage != null)
-                {
-                    var sender = await _userManager.FindByIdAsync(lastMessage.SenderId);
-                    lastMessageDto = new MessageDTO
-                    {
-                        Id = lastMessage.Id,
-                        ChatId = lastMessage.ChatId,
-                        CreatedAt = lastMessage.CreatedAt,
-                        MessageText = lastMessage.MessageText,
-                        SeenAt = lastMessage.SeenAt,
-                        SenderId = lastMessage.SenderId,
-                        SenderName = sender.UserName
-                    };
-                }
-
-                int unreadCount = chat.Messages.Count(m => 
-                    m.SenderId != currentUserId && m.SeenAt == null);
-
-                result.Add(new ChatDTO
-                {
-                    Id = chat.Id,
-                    IsSupport = chat.IsSupport,
-                    ClientId = chat.ClientId,
-                    OrganizerId = chat.OrganizerId,
-                    ClientName = chat.Client != null ? chat.Client.UserName : "",
-                    OrganizerName = chat.Organizer?.User != null ? 
-                        chat.Organizer.User.UserName : "",
-                    LastMessage = lastMessageDto,
-                    UnreadCount = unreadCount
-                });
-            }
-
-            return result;
-        }
-
-        private async Task<bool> IsUserOrganizerAsync(string userId, int? organizerId)
-        {
-            if (!organizerId.HasValue)
-                return false;
-
-            var organizer = await _context.Organizers
-                .FirstOrDefaultAsync(o => o.Id == organizerId.Value);
-
-            return organizer != null && organizer.UserId == userId;
         }
     }
 }

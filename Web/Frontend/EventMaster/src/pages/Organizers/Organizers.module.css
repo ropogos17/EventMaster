@@ -13,10 +13,21 @@
     .search-container{
         width: 90%;
 
+        @media(min-width:768px) {
+            width: 50%;
+            align-self: flex-start;
+            margin-left: 5%;
+        }
+
         .main-search-field{
             display: flex;
             align-items: center;
             justify-content: space-between;
+
+            @media(min-width: 768px){
+                justify-content: flex-start;
+                gap: 2rem;
+            }
         }
 
         .other-search-fields{
@@ -36,6 +47,20 @@
         flex-direction: column;
         gap: 1rem;
         margin: 1rem 0;
+
+        @media(min-width: 768px){
+            flex-direction: row;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .organizer-item{
+            width: 100%;
+            @media(min-width: 768px) {
+                width: 49%;
+            }
+        }
+
     }
 
     /* Modal styles */

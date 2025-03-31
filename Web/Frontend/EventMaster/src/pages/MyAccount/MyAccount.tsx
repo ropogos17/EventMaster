@@ -651,7 +651,12 @@ const MyAccount = () => {
 
   return (
     <div className={styles["container"]}>
-      <Modal modalRef={modalRef} type={"bookedEvent"} title={modalTitle || ""}>
+      <Modal
+        maxWidth={400}
+        modalRef={modalRef}
+        type={"bookedEvent"}
+        title={modalTitle || ""}
+      >
         {modalTitle === "Jelszó megváltoztatása" ? (
           <>
             <form className={styles["form"]} onSubmit={changePassword}>
@@ -792,6 +797,7 @@ const MyAccount = () => {
         )}
       </Modal>
       <Modal
+        maxWidth={400}
         modalRef={twoFactorModalRef}
         type={"bookedEvent"}
         title={
@@ -946,662 +952,671 @@ const MyAccount = () => {
         </div>
       </div>
 
-      <form className={styles["form"]} onSubmit={saveBasicData}>
-        <div className={styles["form-group"]}>
-          <label htmlFor="name" className={styles["form-label"]}>
-            Név
-          </label>
-          <Input
-            type="text"
-            name={"name"}
-            id="name"
-            defaultValue={user?.userName}
-            styles={{
-              border: basicDataErrors?.name
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {basicDataErrors?.name && (
-            <span className={styles["danger-text"]}>
-              {basicDataErrors?.name}
-            </span>
+      <div className={styles["others"]}>
+        <form className={styles["form"]} onSubmit={saveBasicData}>
+          <div className={styles["form-group"]}>
+            <label htmlFor="name" className={styles["form-label"]}>
+              Név
+            </label>
+            <Input
+              type="text"
+              name={"name"}
+              id="name"
+              defaultValue={user?.userName}
+              styles={{
+                border: basicDataErrors?.name
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {basicDataErrors?.name && (
+              <span className={styles["danger-text"]}>
+                {basicDataErrors?.name}
+              </span>
+            )}
+          </div>
+
+          <div className={styles["form-group"]}>
+            <label htmlFor="email" className={styles["form-label"]}>
+              E-mail cím
+            </label>
+            <Input
+              type="email"
+              name={"email"}
+              id="email"
+              defaultValue={user?.email}
+              styles={{
+                border: basicDataErrors?.email
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {basicDataErrors?.email && (
+              <span className={styles["danger-text"]}>
+                {basicDataErrors?.email}
+              </span>
+            )}
+          </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="phone" className={styles["form-label"]}>
+              Telefonszám
+            </label>
+            <Input
+              type="tel"
+              name={"phone"}
+              defaultValue={user?.phoneNumber}
+              placeholder={"+36301234567"}
+              id="phone"
+              styles={{
+                border: basicDataErrors?.phone
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {basicDataErrors?.phone && (
+              <span className={styles["danger-text"]}>
+                {basicDataErrors?.phone}
+              </span>
+            )}
+          </div>
+          {user?.role === "Client" ? (
+            <>
+              <div className={styles["form-group"]}>
+                <label htmlFor="birthDate" className={styles["form-label"]}>
+                  Születési dátum
+                </label>
+                <Input
+                  type="date"
+                  name={"birthDate"}
+                  id="birthDate"
+                  defaultValue={
+                    user?.birthDate ? new Date(user?.birthDate) : ""
+                  }
+                  styles={{
+                    border: basicDataErrors?.birthDate
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  required={role === "Client"}
+                  onChange={() => {}}
+                />
+                {basicDataErrors?.birthDate && (
+                  <span className={styles["danger-text"]}>
+                    {basicDataErrors?.birthDate}
+                  </span>
+                )}
+              </div>
+              <div className={styles["form-group"]}>
+                <label htmlFor="gender" className={styles["form-label"]}>
+                  Nem
+                </label>
+                <Select
+                  id={"gender"}
+                  name={"gender"}
+                  onChange={() => {}}
+                  required={role === "Client"}
+                  defaultValue={user?.gender === 0 ? "male" : "female"}
+                  styles={{
+                    border: basicDataErrors?.gender
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  options={[
+                    {
+                      id: "male",
+                      value: "Férfi",
+                    },
+                    {
+                      id: "female",
+                      value: "Nő",
+                    },
+                  ]}
+                />
+                {basicDataErrors?.birthDate && (
+                  <span className={styles["danger-text"]}>
+                    {basicDataErrors?.birthDate}
+                  </span>
+                )}
+              </div>
+            </>
+          ) : user?.role === "Organizer" ? (
+            <>
+              <div className={styles["form-group"]}>
+                <label htmlFor="description" className={styles["form-label"]}>
+                  Leírás
+                </label>
+                <Textarea
+                  name={"description"}
+                  id={"description"}
+                  defaultValue={detailedUserData?.data?.description}
+                  onChange={() => {}}
+                  required={true}
+                  styles={{
+                    border: basicDataErrors?.description
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  placeholder={"Leírás..."}
+                />
+                {basicDataErrors?.description && (
+                  <span className={styles["danger-text"]}>
+                    {basicDataErrors?.description}
+                  </span>
+                )}
+              </div>
+              <div className={styles["form-group"]}>
+                <label htmlFor="address" className={styles["form-label"]}>
+                  Székhely
+                </label>
+                <Input
+                  type="text"
+                  name={"address"}
+                  id="address"
+                  styles={{
+                    border: basicDataErrors?.address
+                      ? "3px solid var(--red)"
+                      : "2px solid var(--dark-blue)",
+                  }}
+                  defaultValue={detailedUserData?.data?.location}
+                  required={role === "Organizer"}
+                  onChange={() => {}}
+                />
+                {basicDataErrors?.address && (
+                  <span className={styles["danger-text"]}>
+                    {basicDataErrors?.address}
+                  </span>
+                )}
+              </div>
+              <div className={styles["form-group"]}>
+                <label htmlFor="eventTypes" className={styles["form-label"]}>
+                  Rendezvény típusok
+                </label>
+                <div className={styles["event-type"]}>
+                  <div className={styles["event-type-input"]}>
+                    {eventTypes && showEventTypesSelect ? (
+                      <Select
+                        onChange={(e) => {
+                          if (e) setNewEventType(e.target.value);
+                        }}
+                        placeholder={"Kérem válasszon..."}
+                        styles={{
+                          width: "100%",
+                          border: basicDataErrors?.eventTypes
+                            ? "3px solid var(--red)"
+                            : "2px solid var(--dark-blue)",
+                        }}
+                        ref={eventTypeSelectRef}
+                        options={
+                          eventTypes
+                            ? eventTypes.map((eventType) => ({
+                                id: eventType,
+                                value: eventType,
+                              }))
+                            : []
+                        }
+                        name={"eventTypeSelect"}
+                      />
+                    ) : (
+                      <Input
+                        type={"text"}
+                        name={"eventTypeInput"}
+                        ref={eventTypeInputRef}
+                        placeholder={"Kérem írjon be egy rendezvénytípust..."}
+                        styles={{
+                          width: "100%",
+                          border: basicDataErrors?.eventTypes
+                            ? "3px solid var(--red)"
+                            : "2px solid var(--dark-blue)",
+                        }}
+                        onChange={(e) => {
+                          if (e) setNewEventType(e.target.value);
+                        }}
+                      />
+                    )}
+                  </div>
+                  <FontAwesomeIcon
+                    style={{
+                      color: !eventTypes ? "rgba(0,0,0,.2)" : "inherit",
+                    }}
+                    onClick={() =>
+                      setShowEventTypesSelect(!showEventTypesSelect)
+                    }
+                    icon={faArrowRightArrowLeft}
+                  />
+                  <Button
+                    buttonEvent={() => {
+                      setBasicDataErrors((prevErrors) => ({
+                        ...prevErrors,
+                        eventTypes: "",
+                      }));
+                      if (!!newEventType && newEventType?.length < 3) {
+                        setBasicDataErrors((prevErrors) => ({
+                          ...prevErrors,
+                          eventTypes:
+                            "A rendezvény típusa legalább 3 karakternek kell lennie!",
+                        }));
+                        return;
+                      } else if (
+                        !!newEventType &&
+                        !isNaN(parseFloat(newEventType))
+                      ) {
+                        setBasicDataErrors((prevErrors) => ({
+                          ...prevErrors,
+                          eventTypes:
+                            "A rendezvény típusa nem tartalmazhat csak számokat!",
+                        }));
+                        return;
+                      }
+
+                      if (
+                        !!newEventType &&
+                        !organizerEventTypes?.includes(newEventType)
+                      ) {
+                        setOrganizerEventTypes(
+                          organizerEventTypes
+                            ? [...organizerEventTypes, newEventType ?? ""]
+                            : [newEventType ?? ""],
+                        );
+
+                        setNewEventType(null);
+
+                        if (eventTypeSelectRef.current) {
+                          eventTypeSelectRef.current.value = "";
+                        }
+                        if (eventTypeInputRef.current) {
+                          eventTypeInputRef.current.value = "";
+                        }
+                      }
+                    }}
+                    styles={{
+                      borderRadius: "50%",
+                      backgroundColor: "var(--blue)",
+                      color: "var(--white)",
+                      width: "24px",
+                      height: "24px",
+                    }}
+                    type={"button"}
+                  >
+                    <FontAwesomeIcon icon={faPlus} />
+                  </Button>
+                </div>
+
+                {basicDataErrors?.eventTypes && (
+                  <span className={styles["danger-text"]}>
+                    {basicDataErrors?.eventTypes}
+                  </span>
+                )}
+
+                <div className={styles["chosen-event-type"]}>
+                  {organizerEventTypes &&
+                    organizerEventTypes.map((eventType) => (
+                      <div
+                        className={styles["event-type-text"]}
+                        key={eventType}
+                      >
+                        <span>{eventType}</span>
+                        <Button
+                          buttonEvent={() => {
+                            setOrganizerEventTypes(
+                              organizerEventTypes.filter(
+                                (type) => type !== eventType,
+                              ),
+                            );
+
+                            if (eventTypeSelectRef.current) {
+                              eventTypeSelectRef.current.value = "";
+                            }
+                            if (eventTypeInputRef.current) {
+                              eventTypeInputRef.current.value = "";
+                            }
+                          }}
+                          type={"button"}
+                          styles={{
+                            borderRadius: "50%",
+                            backgroundColor: "var(--red)",
+                            color: "var(--white)",
+                            width: "24px",
+                            height: "24px",
+                          }}
+                        >
+                          <FontAwesomeIcon
+                            icon={faPlus}
+                            className={styles["rotated"]}
+                          />
+                        </Button>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <></>
           )}
+          <Button
+            buttonEvent={() => {}}
+            type={"submit"}
+            styles={{
+              backgroundColor: "var(--dark-blue)",
+              color: "var(--white)",
+              width: "100%",
+              fontSize: "16px",
+            }}
+          >
+            Frissítés
+          </Button>
+        </form>
+
+        <div className={styles["secure"]}>
+          <div className={styles["section-title"]}>
+            <h2 className={styles["section-title-text"]}>Biztonság</h2>
+            <div className={styles["line"]}></div>
+          </div>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={() => {
+                setModalTitle("Jelszó megváltoztatása");
+                modalRef?.current?.showModal();
+              }}
+              styles={{
+                backgroundColor: "var(--blue)",
+                color: "var(--white)",
+                padding: "0.5rem 1rem",
+              }}
+            >
+              Jelszó megváltoztatása
+            </Button>
+            {user?.lastPasswordChange && (
+              <span>
+                Utolsó változtatás:{" "}
+                {new Date(user?.lastPasswordChange).toLocaleDateString()}
+              </span>
+            )}
+          </div>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={async () => {
+                if (!user?.twoFA?.authenticator) {
+                  await setupAuthenticator();
+                }
+                twoFactorModalRef.current?.showModal();
+              }}
+              styles={{
+                backgroundColor: user?.twoFA?.authenticator
+                  ? "var(--red)"
+                  : "var(--blue)",
+                color: "var(--white)",
+                padding: "0.5rem 1rem",
+              }}
+            >
+              {user?.twoFA?.authenticator
+                ? "Kétlépcsős azonosítás kikapcsolása"
+                : "Kétlépcsős azonosítás bekapcsolása"}
+            </Button>
+            <span>Autentikátor</span>
+          </div>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={() => {
+                setModalTitle("Tényleg törli fiókját?");
+                modalRef?.current?.showModal();
+              }}
+              styles={{
+                backgroundColor: "var(--red)",
+                color: "var(--white)",
+                padding: "0.5rem 1rem",
+              }}
+            >
+              Fiók törlése
+            </Button>
+            <span>Nem visszavonható!</span>
+          </div>
         </div>
 
-        <div className={styles["form-group"]}>
-          <label htmlFor="email" className={styles["form-label"]}>
-            E-mail cím
-          </label>
-          <Input
-            type="email"
-            name={"email"}
-            id="email"
-            defaultValue={user?.email}
-            styles={{
-              border: basicDataErrors?.email
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {basicDataErrors?.email && (
-            <span className={styles["danger-text"]}>
-              {basicDataErrors?.email}
-            </span>
-          )}
-        </div>
-        <div className={styles["form-group"]}>
-          <label htmlFor="phone" className={styles["form-label"]}>
-            Telefonszám
-          </label>
-          <Input
-            type="tel"
-            name={"phone"}
-            defaultValue={user?.phoneNumber}
-            placeholder={"+36301234567"}
-            id="phone"
-            styles={{
-              border: basicDataErrors?.phone
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {basicDataErrors?.phone && (
-            <span className={styles["danger-text"]}>
-              {basicDataErrors?.phone}
-            </span>
-          )}
-        </div>
-        {user?.role === "Client" ? (
-          <>
-            <div className={styles["form-group"]}>
-              <label htmlFor="birthDate" className={styles["form-label"]}>
-                Születési dátum
-              </label>
-              <Input
-                type="date"
-                name={"birthDate"}
-                id="birthDate"
-                defaultValue={user?.birthDate ? new Date(user?.birthDate) : ""}
-                styles={{
-                  border: basicDataErrors?.birthDate
-                    ? "3px solid var(--red)"
-                    : "2px solid var(--dark-blue)",
-                }}
-                required={role === "Client"}
-                onChange={() => {}}
-              />
-              {basicDataErrors?.birthDate && (
-                <span className={styles["danger-text"]}>
-                  {basicDataErrors?.birthDate}
-                </span>
-              )}
-            </div>
-            <div className={styles["form-group"]}>
-              <label htmlFor="gender" className={styles["form-label"]}>
-                Nem
-              </label>
-              <Select
-                id={"gender"}
-                name={"gender"}
-                onChange={() => {}}
-                required={role === "Client"}
-                defaultValue={user?.gender === 0 ? "male" : "female"}
-                styles={{
-                  border: basicDataErrors?.gender
-                    ? "3px solid var(--red)"
-                    : "2px solid var(--dark-blue)",
-                }}
-                options={[
-                  {
-                    id: "male",
-                    value: "Férfi",
-                  },
-                  {
-                    id: "female",
-                    value: "Nő",
-                  },
-                ]}
-              />
-              {basicDataErrors?.birthDate && (
-                <span className={styles["danger-text"]}>
-                  {basicDataErrors?.birthDate}
-                </span>
-              )}
-            </div>
-          </>
-        ) : user?.role === "Organizer" ? (
-          <>
-            <div className={styles["form-group"]}>
-              <label htmlFor="description" className={styles["form-label"]}>
-                Leírás
-              </label>
-              <Textarea
-                name={"description"}
-                id={"description"}
-                defaultValue={detailedUserData?.data?.description}
-                onChange={() => {}}
-                required={true}
-                styles={{
-                  border: basicDataErrors?.description
-                    ? "3px solid var(--red)"
-                    : "2px solid var(--dark-blue)",
-                }}
-                placeholder={"Leírás..."}
-              />
-              {basicDataErrors?.description && (
-                <span className={styles["danger-text"]}>
-                  {basicDataErrors?.description}
-                </span>
-              )}
-            </div>
-            <div className={styles["form-group"]}>
-              <label htmlFor="address" className={styles["form-label"]}>
-                Székhely
+        <form className={styles["form"]} onSubmit={saveBillingData}>
+          <div className={styles["section-title"]}>
+            <h2 className={styles["section-title-text"]}>Számlázási cím</h2>
+            <div className={styles["line"]}></div>
+          </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="fullName" className={styles["form-label"]}>
+              Teljes név
+            </label>
+            <Input
+              type="text"
+              name={"fullName"}
+              id="fullName"
+              styles={{
+                border: billingDataErrors?.fullName
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              defaultValue={user?.billing?.name}
+              required={true}
+              onChange={() => {}}
+            />
+            {billingDataErrors?.fullName && (
+              <span className={styles["danger-text"]}>
+                {billingDataErrors?.fullName}
+              </span>
+            )}
+          </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="country" className={styles["form-label"]}>
+              Ország
+            </label>
+            <Select
+              id={"country"}
+              name={"country"}
+              onChange={() => {}}
+              defaultValue={user?.billing?.country}
+              styles={{
+                border: billingDataErrors?.country
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              options={[
+                { id: "Magyarország", value: "Magyarország" },
+                { id: "Németország", value: "Németország" },
+              ]}
+            />
+            {billingDataErrors?.country && (
+              <span className={styles["danger-text"]}>
+                {billingDataErrors?.country}
+              </span>
+            )}
+          </div>
+          <div className={styles["form-group-inline"]}>
+            <div className={styles["group-inline"]}>
+              <label htmlFor="zip" className={styles["form-label"]}>
+                Irányítószám
               </label>
               <Input
                 type="text"
-                name={"address"}
-                id="address"
+                name={"zip"}
+                id="zip"
+                defaultValue={user?.billing?.zip}
                 styles={{
-                  border: basicDataErrors?.address
+                  border: billingDataErrors?.zip
                     ? "3px solid var(--red)"
                     : "2px solid var(--dark-blue)",
                 }}
-                defaultValue={detailedUserData?.data?.location}
-                required={role === "Organizer"}
+                required={true}
                 onChange={() => {}}
               />
-              {basicDataErrors?.address && (
+              {billingDataErrors?.zip && (
                 <span className={styles["danger-text"]}>
-                  {basicDataErrors?.address}
+                  {billingDataErrors?.zip}
                 </span>
               )}
             </div>
-            <div className={styles["form-group"]}>
-              <label htmlFor="eventTypes" className={styles["form-label"]}>
-                Rendezvény típusok
+            <div className={styles["group-inline"]}>
+              <label htmlFor="city" className={styles["form-label"]}>
+                Település
               </label>
-              <div className={styles["event-type"]}>
-                <div className={styles["event-type-input"]}>
-                  {eventTypes && showEventTypesSelect ? (
-                    <Select
-                      onChange={(e) => {
-                        if (e) setNewEventType(e.target.value);
-                      }}
-                      placeholder={"Kérem válasszon..."}
-                      styles={{
-                        width: "100%",
-                        border: basicDataErrors?.eventTypes
-                          ? "3px solid var(--red)"
-                          : "2px solid var(--dark-blue)",
-                      }}
-                      ref={eventTypeSelectRef}
-                      options={
-                        eventTypes
-                          ? eventTypes.map((eventType) => ({
-                              id: eventType,
-                              value: eventType,
-                            }))
-                          : []
-                      }
-                      name={"eventTypeSelect"}
-                    />
-                  ) : (
-                    <Input
-                      type={"text"}
-                      name={"eventTypeInput"}
-                      ref={eventTypeInputRef}
-                      placeholder={"Kérem írjon be egy rendezvénytípust..."}
-                      styles={{
-                        width: "100%",
-                        border: basicDataErrors?.eventTypes
-                          ? "3px solid var(--red)"
-                          : "2px solid var(--dark-blue)",
-                      }}
-                      onChange={(e) => {
-                        if (e) setNewEventType(e.target.value);
-                      }}
-                    />
-                  )}
-                </div>
-                <FontAwesomeIcon
-                  style={{
-                    color: !eventTypes ? "rgba(0,0,0,.2)" : "inherit",
-                  }}
-                  onClick={() => setShowEventTypesSelect(!showEventTypesSelect)}
-                  icon={faArrowRightArrowLeft}
-                />
-                <Button
-                  buttonEvent={() => {
-                    setBasicDataErrors((prevErrors) => ({
-                      ...prevErrors,
-                      eventTypes: "",
-                    }));
-                    if (!!newEventType && newEventType?.length < 3) {
-                      setBasicDataErrors((prevErrors) => ({
-                        ...prevErrors,
-                        eventTypes:
-                          "A rendezvény típusa legalább 3 karakternek kell lennie!",
-                      }));
-                      return;
-                    } else if (
-                      !!newEventType &&
-                      !isNaN(parseFloat(newEventType))
-                    ) {
-                      setBasicDataErrors((prevErrors) => ({
-                        ...prevErrors,
-                        eventTypes:
-                          "A rendezvény típusa nem tartalmazhat csak számokat!",
-                      }));
-                      return;
-                    }
-
-                    if (
-                      !!newEventType &&
-                      !organizerEventTypes?.includes(newEventType)
-                    ) {
-                      setOrganizerEventTypes(
-                        organizerEventTypes
-                          ? [...organizerEventTypes, newEventType ?? ""]
-                          : [newEventType ?? ""],
-                      );
-
-                      setNewEventType(null);
-
-                      if (eventTypeSelectRef.current) {
-                        eventTypeSelectRef.current.value = "";
-                      }
-                      if (eventTypeInputRef.current) {
-                        eventTypeInputRef.current.value = "";
-                      }
-                    }
-                  }}
-                  styles={{
-                    borderRadius: "50%",
-                    backgroundColor: "var(--blue)",
-                    color: "var(--white)",
-                    width: "24px",
-                    height: "24px",
-                  }}
-                  type={"button"}
-                >
-                  <FontAwesomeIcon icon={faPlus} />
-                </Button>
-              </div>
-
-              {basicDataErrors?.eventTypes && (
+              <Input
+                type="text"
+                name={"city"}
+                id="city"
+                defaultValue={user?.billing?.city}
+                styles={{
+                  border: billingDataErrors?.city
+                    ? "3px solid var(--red)"
+                    : "2px solid var(--dark-blue)",
+                }}
+                required={true}
+                onChange={() => {}}
+              />
+              {billingDataErrors?.city && (
                 <span className={styles["danger-text"]}>
-                  {basicDataErrors?.eventTypes}
+                  {billingDataErrors?.city}
                 </span>
               )}
-
-              <div className={styles["chosen-event-type"]}>
-                {organizerEventTypes &&
-                  organizerEventTypes.map((eventType) => (
-                    <div className={styles["event-type-text"]} key={eventType}>
-                      <span>{eventType}</span>
-                      <Button
-                        buttonEvent={() => {
-                          setOrganizerEventTypes(
-                            organizerEventTypes.filter(
-                              (type) => type !== eventType,
-                            ),
-                          );
-
-                          if (eventTypeSelectRef.current) {
-                            eventTypeSelectRef.current.value = "";
-                          }
-                          if (eventTypeInputRef.current) {
-                            eventTypeInputRef.current.value = "";
-                          }
-                        }}
-                        type={"button"}
-                        styles={{
-                          borderRadius: "50%",
-                          backgroundColor: "var(--red)",
-                          color: "var(--white)",
-                          width: "24px",
-                          height: "24px",
-                        }}
-                      >
-                        <FontAwesomeIcon
-                          icon={faPlus}
-                          className={styles["rotated"]}
-                        />
-                      </Button>
-                    </div>
-                  ))}
-              </div>
             </div>
-          </>
-        ) : (
-          <></>
+          </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="address" className={styles["form-label"]}>
+              Utca, házszám
+            </label>
+            <Input
+              type="text"
+              name={"address"}
+              id="address"
+              defaultValue={user?.billing?.address}
+              styles={{
+                border: billingDataErrors?.address
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {billingDataErrors?.address && (
+              <span className={styles["danger-text"]}>
+                {billingDataErrors?.address}
+              </span>
+            )}
+          </div>
+          <Button
+            buttonEvent={() => {}}
+            type={"submit"}
+            styles={{
+              backgroundColor: "var(--dark-blue)",
+              color: "var(--white)",
+              width: "100%",
+              fontSize: "16px",
+            }}
+          >
+            Mentés
+          </Button>
+        </form>
+
+        {user?.role === "Client" && (
+          <div className={styles["discounts"]}>
+            <div className={styles["section-title"]}>
+              <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
+              <div className={styles["line"]}></div>
+            </div>
+            {!detailedUserData?.coupons?.length ? (
+              <span className={styles["no-coupon"]}>
+                Jelenleg még nincs kedvezményed!
+              </span>
+            ) : (
+              <div className={styles["coupon-list"]}>
+                {detailedUserData?.coupons?.map((coupon) => (
+                  <div className={styles["coupon-item"]} key={coupon.name}>
+                    <ServiceCard
+                      status={"New"}
+                      title={coupon.name}
+                      value={coupon.value ? `${coupon.value} Ft` : "kupon"}
+                      serviceStyles={{ margin: "0px" }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
-        <Button
-          buttonEvent={() => {}}
-          type={"submit"}
-          styles={{
-            backgroundColor: "var(--dark-blue)",
-            color: "var(--white)",
-            width: "100%",
-            fontSize: "16px",
-          }}
-        >
-          Frissítés
-        </Button>
-      </form>
 
-      <div className={styles["secure"]}>
-        <div className={styles["section-title"]}>
-          <h2 className={styles["section-title-text"]}>Biztonság</h2>
-          <div className={styles["line"]}></div>
-        </div>
-        <div className={styles["secure-group"]}>
-          <Button
-            buttonEvent={() => {
-              setModalTitle("Jelszó megváltoztatása");
-              modalRef?.current?.showModal();
-            }}
-            styles={{
-              backgroundColor: "var(--blue)",
-              color: "var(--white)",
-              padding: "0.5rem 1rem",
-            }}
-          >
-            Jelszó megváltoztatása
-          </Button>
-          {user?.lastPasswordChange && (
-            <span>
-              Utolsó változtatás:{" "}
-              {new Date(user?.lastPasswordChange).toLocaleDateString()}
-            </span>
-          )}
-        </div>
-        <div className={styles["secure-group"]}>
-          <Button
-            buttonEvent={async () => {
-              if (!user?.twoFA?.authenticator) {
-                await setupAuthenticator();
-              }
-              twoFactorModalRef.current?.showModal();
-            }}
-            styles={{
-              backgroundColor: user?.twoFA?.authenticator
-                ? "var(--red)"
-                : "var(--blue)",
-              color: "var(--white)",
-              padding: "0.5rem 1rem",
-            }}
-          >
-            {user?.twoFA?.authenticator
-              ? "Kétlépcsős azonosítás kikapcsolása"
-              : "Kétlépcsős azonosítás bekapcsolása"}
-          </Button>
-          <span>Autentikátor</span>
-        </div>
-        <div className={styles["secure-group"]}>
-          <Button
-            buttonEvent={() => {
-              setModalTitle("Tényleg törli fiókját?");
-              modalRef?.current?.showModal();
-            }}
-            styles={{
-              backgroundColor: "var(--red)",
-              color: "var(--white)",
-              padding: "0.5rem 1rem",
-            }}
-          >
-            Fiók törlése
-          </Button>
-          <span>Nem visszavonható!</span>
-        </div>
-      </div>
-
-      <form className={styles["form"]} onSubmit={saveBillingData}>
-        <div className={styles["section-title"]}>
-          <h2 className={styles["section-title-text"]}>Számlázási cím</h2>
-          <div className={styles["line"]}></div>
-        </div>
-        <div className={styles["form-group"]}>
-          <label htmlFor="fullName" className={styles["form-label"]}>
-            Teljes név
-          </label>
-          <Input
-            type="text"
-            name={"fullName"}
-            id="fullName"
-            styles={{
-              border: billingDataErrors?.fullName
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            defaultValue={user?.billing?.name}
-            required={true}
-            onChange={() => {}}
-          />
-          {billingDataErrors?.fullName && (
-            <span className={styles["danger-text"]}>
-              {billingDataErrors?.fullName}
-            </span>
-          )}
-        </div>
-        <div className={styles["form-group"]}>
-          <label htmlFor="country" className={styles["form-label"]}>
-            Ország
-          </label>
-          <Select
-            id={"country"}
-            name={"country"}
-            onChange={() => {}}
-            defaultValue={user?.billing?.country}
-            styles={{
-              border: billingDataErrors?.country
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            options={[
-              { id: "Magyarország", value: "Magyarország" },
-              { id: "Németország", value: "Németország" },
-            ]}
-          />
-          {billingDataErrors?.country && (
-            <span className={styles["danger-text"]}>
-              {billingDataErrors?.country}
-            </span>
-          )}
-        </div>
-        <div className={styles["form-group-inline"]}>
-          <div className={styles["group-inline"]}>
-            <label htmlFor="zip" className={styles["form-label"]}>
-              Irányítószám
-            </label>
-            <Input
-              type="text"
-              name={"zip"}
-              id="zip"
-              defaultValue={user?.billing?.zip}
-              styles={{
-                border: billingDataErrors?.zip
-                  ? "3px solid var(--red)"
-                  : "2px solid var(--dark-blue)",
-              }}
-              required={true}
-              onChange={() => {}}
-            />
-            {billingDataErrors?.zip && (
-              <span className={styles["danger-text"]}>
-                {billingDataErrors?.zip}
-              </span>
-            )}
-          </div>
-          <div className={styles["group-inline"]}>
-            <label htmlFor="city" className={styles["form-label"]}>
-              Település
-            </label>
-            <Input
-              type="text"
-              name={"city"}
-              id="city"
-              defaultValue={user?.billing?.city}
-              styles={{
-                border: billingDataErrors?.city
-                  ? "3px solid var(--red)"
-                  : "2px solid var(--dark-blue)",
-              }}
-              required={true}
-              onChange={() => {}}
-            />
-            {billingDataErrors?.city && (
-              <span className={styles["danger-text"]}>
-                {billingDataErrors?.city}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className={styles["form-group"]}>
-          <label htmlFor="address" className={styles["form-label"]}>
-            Utca, házszám
-          </label>
-          <Input
-            type="text"
-            name={"address"}
-            id="address"
-            defaultValue={user?.billing?.address}
-            styles={{
-              border: billingDataErrors?.address
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {billingDataErrors?.address && (
-            <span className={styles["danger-text"]}>
-              {billingDataErrors?.address}
-            </span>
-          )}
-        </div>
-        <Button
-          buttonEvent={() => {}}
-          type={"submit"}
-          styles={{
-            backgroundColor: "var(--dark-blue)",
-            color: "var(--white)",
-            width: "100%",
-            fontSize: "16px",
-          }}
-        >
-          Mentés
-        </Button>
-      </form>
-
-      {user?.role === "Client" && (
-        <div className={styles["discounts"]}>
+        <div className={styles["other-informations"]}>
           <div className={styles["section-title"]}>
-            <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
+            <h2 className={styles["section-title-text"]}>Egyéb információk</h2>
             <div className={styles["line"]}></div>
           </div>
-          {!detailedUserData?.coupons?.length ? (
-            <span className={styles["no-coupon"]}>
-              Jelenleg még nincs kedvezményed!
-            </span>
-          ) : (
-            <div className={styles["coupon-list"]}>
-              {detailedUserData?.coupons?.map((coupon) => (
-                <div className={styles["coupon-item"]} key={coupon.name}>
-                  <ServiceCard
-                    status={"New"}
-                    title={coupon.name}
-                    value={coupon.value ? `${coupon.value} Ft` : "kupon"}
-                    serviceStyles={{ margin: "0px" }}
-                  />
-                </div>
-              ))}
+          <div className={styles["items"]}>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Regisztrált: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.registrated
+                  ? new Date(otherInfos.registrated)?.toLocaleDateString()
+                  : "-"}
+              </span>
             </div>
-          )}
-        </div>
-      )}
-
-      <div className={styles["other-informations"]}>
-        <div className={styles["section-title"]}>
-          <h2 className={styles["section-title-text"]}>Egyéb információk</h2>
-          <div className={styles["line"]}></div>
-        </div>
-        <div className={styles["items"]}>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Regisztrált: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.registrated
-                ? new Date(otherInfos.registrated)?.toLocaleDateString()
-                : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Összes költés: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.allSpends ? otherInfos?.allSpends + " Ft" : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Összes rendezvény: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.allEvents ? otherInfos?.allEvents + " db" : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Szervezett rendezvények: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.eventTypes
-                ? otherInfos?.eventTypes.map((type) => type?.name).join(", ")
-                : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Értékelések száma: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.reviewsCount
-                ? otherInfos?.reviewsCount + " db"
-                : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Váltott üzenetek száma: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.chatsCount ? otherInfos?.chatsCount + " db" : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>
-              {user?.role === "Client" ? (
-                <>Legkedveltebb szolgáltatás: </>
-              ) : (
-                <>Legnépszerűbb szolgáltatás: </>
-              )}
-            </span>
-            <span className={styles["value"]}>
-              {otherInfos?.favouriteService
-                ? otherInfos?.favouriteService
-                : "-"}
-            </span>
-          </div>
-          <div className={styles["item"]}>
-            <span className={styles["name"]}>Legdrágább rendezvény: </span>
-            <span className={styles["value"]}>
-              {otherInfos?.mostExpensiveEvent?.eventServices
-                ? `${otherInfos.mostExpensiveEvent.name} (${otherInfos.mostExpensiveEvent.eventServices.reduce(
-                    (sum, service) => sum + (service.price || 0),
-                    0,
-                  )} Ft)`
-                : "-"}
-            </span>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Összes költés: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.allSpends ? otherInfos?.allSpends + " Ft" : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Összes rendezvény: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.allEvents ? otherInfos?.allEvents + " db" : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Szervezett rendezvények: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.eventTypes
+                  ? otherInfos?.eventTypes.map((type) => type?.name).join(", ")
+                  : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Értékelések száma: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.reviewsCount
+                  ? otherInfos?.reviewsCount + " db"
+                  : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Váltott üzenetek száma: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.chatsCount ? otherInfos?.chatsCount + " db" : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>
+                {user?.role === "Client" ? (
+                  <>Legkedveltebb szolgáltatás: </>
+                ) : (
+                  <>Legnépszerűbb szolgáltatás: </>
+                )}
+              </span>
+              <span className={styles["value"]}>
+                {otherInfos?.favouriteService
+                  ? otherInfos?.favouriteService
+                  : "-"}
+              </span>
+            </div>
+            <div className={styles["item"]}>
+              <span className={styles["name"]}>Legdrágább rendezvény: </span>
+              <span className={styles["value"]}>
+                {otherInfos?.mostExpensiveEvent?.eventServices
+                  ? `${otherInfos.mostExpensiveEvent.name} (${otherInfos.mostExpensiveEvent.eventServices.reduce(
+                      (sum, service) => sum + (service.price || 0),
+                      0,
+                    )} Ft)`
+                  : "-"}
+              </span>
+            </div>
           </div>
         </div>
       </div>

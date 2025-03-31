@@ -5,6 +5,7 @@ using EventMaster.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -23,7 +24,8 @@ namespace EventMaster.Controllers
         private readonly IConfiguration _configuration;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ILogger<AuthController> _logger;
-        private readonly IChatService _chatService;
+        private readonly ChatService _chatService;
+        private readonly IHubContext<ChatHub> _chathub;
 
         public ChatController(
             UserManager<User> userManager,
@@ -33,7 +35,8 @@ namespace EventMaster.Controllers
             IConfiguration configuration,
             RoleManager<IdentityRole> roleManager,
             ILogger<AuthController> logger,
-            IChatService chatService)
+            ChatService chatService,
+            IHubContext<ChatHub> chathub)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -43,9 +46,10 @@ namespace EventMaster.Controllers
             _roleManager = roleManager;
             _logger = logger;
             _chatService = chatService;
+            _chathub = chathub;
         }
 
-        [HttpGet("get")]
+        [HttpGet]
         public async Task<IActionResult> GetChats()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -63,70 +67,25 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
 
-            var roles = await _userManager.GetRolesAsync(user);
-            List<Chat>? chats;
-            if (roles.Contains("SuperAdmin"))
-            {
-                chats = await _context.Set<Chat>().Include(c => c.Client).Include(c => c.Organizer).ToListAsync();
-            }
-            else if (roles.Contains("Admin"))
-            {
-                chats = await _context.Set<Chat>().Include(c => c.Client).Include(c => c.Organizer).Where(c => c.IsSupport && (c.Organizer == null || c.Client == null)).ToListAsync();
-            }
-            else if (roles.Contains("Organizer"))
-            {
-                chats = await _context.Set<Chat>().Include(c => c.Client).Include(c => c.Organizer).Where(c => c.Organizer != null && c.Organizer.User.Id == user.Id).ToListAsync();
-            }
-            else if (roles.Contains("Client"))
-            {
-                chats = await _context.Set<Chat>().Include(c => c.Client).Include(c => c.Organizer).Where(c => c.Client != null && c.Client.Id == user.Id).ToListAsync();
-            }
-            else
-            {
-                return Unauthorized(new
-                {
-                    Type = "Unauthorized",
-                    Message = "The account is not authorized to view chats."
-                });
-            }
+            var chats = await _chatService.GetUserChats(userId);
+            chats = chats.OrderByDescending(c => c.Messages.MaxBy(x => x.CreatedAt)).ToList();
             return Ok(new
             {
                 Type = "Success",
-                Message = "Chats loaded successfully.",
-                Chats = chats.Select(chat => new
+                Message = "Chats fetched successfully.",
+                Chats = chats.Select(c => new
                 {
-                    chat.Id,
-                    Client = chat.Client != null ? new
-                    {
-                        chat.Client.Id,
-                        chat.Client.UserName
-                    } : null,
-                    Organizer = chat.Organizer != null ? new
-                    {
-                        chat.Organizer.Id,
-                        UserId = chat.Organizer.User.Id,
-                        chat.Organizer.User.UserName
-                    } : null,
-                    chat.IsSupport,
-                    Messages = chat.Messages.TakeLast(LOAD_MESSAGE_COUNT)
-                    .Reverse().Select(m => new
-                    {
-                        m.Id,
-                        m.MessageText,
-                        m.CreatedAt,
-                        m.SeenAt,
-                        Sender = new
-                        {
-                            m.Sender.Id,
-                            m.Sender.UserName
-                        }
-                    }).ToList()
+                    c.Id,
+                    Partner = c.ClientId == userId ? c.Organizer.User : c.Client,
+                    c.IsSupport,
+                    LastMessage = c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault(),
+                    HasSeenLastMessage = c.Messages.OrderByDescending(m => m.CreatedAt)?.FirstOrDefault()?.SenderId == userId || c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault()?.SeenAt != null
                 })
             });
         }
 
-        [HttpPost("create")]
-        public async Task<IActionResult> CreateChat([FromBody] string? partnerId)
+        [HttpGet("{chatId}/messages")]
+        public async Task<ActionResult<IEnumerable<Message>>> GetChatMessages(int chatId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -135,7 +94,9 @@ namespace EventMaster.Controllers
                     Type = "Unauthorized",
                     Message = "The account is logged out."
                 });
-            var user = await _userManager.FindByIdAsync(userId);
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
@@ -143,7 +104,7 @@ namespace EventMaster.Controllers
                     Message = "The user was not found."
                 });
             var userRole = _userManager.GetRolesAsync(user).Result[0];
-            if (userRole != "SuperAdmin" || userRole != "Admin" || userRole != "Organizer" || userRole != "Client")
+            if (!(userRole == "SuperAdmin" || userRole == "Admin" || userRole == "Organizer" || userRole == "Client"))
             {
                 return Unauthorized(new
                 {
@@ -152,70 +113,154 @@ namespace EventMaster.Controllers
                 });
             }
 
-            User? partner = null;
-            if (partnerId != null)
+            try
             {
-                bool isOrganizer = int.TryParse(partnerId, out int organizerId);
-                if (isOrganizer)
+                var messages = await _chatService.GetChatMessages(chatId, userId);
+
+                await _chatService.MarkMessagesAsRead(chatId, userId);
+                return Ok(new
                 {
-                    partner = _context.Set<Organizer>().Include(o => o.User).FirstOrDefaultAsync(o => o.Id == organizerId).Result?.User;
-                    if (partner == null)
-                        return NotFound(new
-                        {
-                            Type = "NotFound",
-                            Message = "The organizer was not found."
-                        });
-                }
-                else
+                    Type = "Success",
+                    Message = "Messages fetched successfully.",
+                    Messages = messages
+                });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new
                 {
-                    partner = await _userManager.FindByIdAsync(partnerId);
-                    if (partner == null)
-                        return NotFound(new
-                        {
-                            Type = "NotFound",
-                            Message = "The user was not found."
-                        });
-                }
+                    Type = "NotFound",
+                    Message = "Chat not found."
+                });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "User does not have access to this chat."
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    Type = "Error",
+                    ex.Message
+                });
+            }
+        }
+
+        public class CreateChatDto
+        {
+            public string? PartnerId { get; set; }
+            public string Message { get; set; }
+        }
+
+        [HttpPost("create")]
+        public async Task<IActionResult> CreateChat([FromBody] CreateChatDto createChatDto)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var userRole = _userManager.GetRolesAsync(user).Result[0];
+            if (!(userRole == "SuperAdmin" || userRole == "Admin" || userRole == "Organizer" || userRole == "Client"))
+            {
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is not authorized to create chats."
+                });
             }
 
-            var chats = await _context.Chats.ToListAsync();
-
-            var chat = new Chat
+            if (createChatDto.Message == null)
             {
-                IsSupport = partner == null,
-                Client = partner == null ? user : null,
-                Organizer = partner == null ? user.Organizer : null
-            };
-            await _context.Chats.AddAsync(chat);
-            await _context.SaveChangesAsync();
-            return Ok(new
-            {
-                Type = "Success",
-                Message = "Chat created successfully.",
-                Chat = new
+                return BadRequest(new
                 {
-                    chat.Id,
-                    Client = chat.Client != null ? new
+                    Type = "BadRequest",
+                    Message = "Message is required."
+                });
+            }
+
+            if (createChatDto.PartnerId != null)
+            {
+                var partner = await _context.Users
+                    .Include(u => u.Organizer)
+                    .FirstOrDefaultAsync(u => u.Id == createChatDto.PartnerId);
+                if (partner == null || partner.IsDeleted)
+                    return NotFound(new
                     {
-                        chat.Client.Id,
-                        chat.Client.UserName
-                    } : null,
-                    Organizer = chat.Organizer != null ? new
+                        Type = "NotFound",
+                        Message = "The partner was not found."
+                    });
+                var organizerId = userRole == "Organizer" && user.Organizer != null ? user.Organizer.Id : partner.Organizer?.Id;
+                var clientId = userRole == "Client" && user.Organizer == null ? user.Id : partner.Id;
+                if (organizerId == null || clientId == null || user.Id == partner.Id)
+                {
+                    return BadRequest(new
                     {
-                        chat.Organizer.Id,
-                        UserId = chat.Organizer.User.Id,
-                        chat.Organizer.User.UserName
-                    } : null,
-                    chat.IsSupport,
-                    Messages = new List<Message>()
+                        Type = "BadRequest",
+                        Message = "Invalid partner."
+                    });
                 }
-            });
+                try
+                {
+                    var newChat = await _chatService.CreateClientOrganizerChatWithMessage(clientId, organizerId.Value, createChatDto.Message, userId);
+                    return Ok(new
+                    {
+                        Type = "Success",
+                        Message = "Chat created successfully.",
+                        Chat = newChat
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "Error",
+                        ex.Message
+                    });
+                }
+            }
+            else
+            {
+                try
+                {
+                    var newChat = await _chatService.CreateSupportChatWithMessage(userId, createChatDto.Message);
+                    return Ok(new
+                    {
+                        Type = "Success",
+                        Message = "Chat created successfully.",
+                        Chat = newChat
+                    });
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "Error",
+                        ex.Message
+                    });
+                }
+            }
         }
 
         public class SendMessageDto
         {
             public string MessageText { get; set; }
-            public User Sender { get; set; }
         }
 
         [HttpPost("{chatId}/send-message")]
@@ -245,48 +290,27 @@ namespace EventMaster.Controllers
                     Message = "The account is not authorized to send messages."
                 });
             }
-            var chat = await _context.Set<Chat>().Include(c => c.Messages).FirstOrDefaultAsync(c => c.Id == chatId);
-            if (chat == null)
+
+            try
             {
-                return NotFound(new
+                var message = await _chatService.AddMessage(chatId, userId, sendMessageDto.MessageText);
+                await _chathub.Clients.Group(chatId.ToString()).SendAsync("SendMessage", chatId, sendMessageDto.MessageText);
+
+                return Ok(new
                 {
-                    Type = "NotFound",
-                    Message = "The chat was not found."
+                    Type = "Success",
+                    Message = "Message sent successfully.",
+                    ChatMessage = message
                 });
             }
-            if (chat.Client != null && chat.Client.Id != user.Id && chat.Organizer != null && chat.Organizer.User.Id != user.Id)
+            catch (Exception ex)
             {
-                return Unauthorized(new
+                return BadRequest(new
                 {
-                    Type = "Unauthorized",
-                    Message = "The account is not authorized to send messages to this chat."
+                    Type = "Error",
+                    ex.Message
                 });
             }
-            var message = new Message
-            {
-                MessageText = sendMessageDto.MessageText,
-                SenderId = user.Id
-            };
-            //await _context.Messages.AddAsync(message);
-            chat.Messages.Add(message);
-            await _context.SaveChangesAsync();
-            return Ok(new
-            {
-                Type = "Success",
-                Message = "Message sent successfully.",
-                MessageData = new
-                {
-                    message.Id,
-                    message.MessageText,
-                    message.CreatedAt,
-                    message.SeenAt,
-                    Sender = new
-                    {
-                        message.Sender.Id,
-                        message.Sender.UserName
-                    }
-                }
-            });
         }
     }
 }

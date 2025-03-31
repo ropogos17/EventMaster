@@ -132,6 +132,7 @@ const Organizers = () => {
           {chosenOrganizer?.reviews?.ratings?.length ? (
             chosenOrganizer?.reviews?.ratings?.map((review) => (
               <ReviewCard
+                key={review.id}
                 userName={review.userName}
                 comment={review.comment || ""}
                 ratingValue={review.ratingValue}
@@ -213,16 +214,18 @@ const Organizers = () => {
         <div className={styles["organizers"]}>
           {filteredOrganizers.map((organizer) => {
             return (
-              <ShortInfoCard
-                type={"dark"}
-                key={organizer.id}
-                organizer={organizer}
-                title={organizer.userName}
-                modalRef={modalRef}
-                setChosenOrganizer={setChosenOrganizer}
-              >
-                <RatingStars rating={organizer.reviews.rating} />
-              </ShortInfoCard>
+              <div className={styles["organizer-item"]}>
+                <ShortInfoCard
+                  type={"dark"}
+                  key={organizer.id}
+                  organizer={organizer}
+                  title={organizer.userName}
+                  modalRef={modalRef}
+                  setChosenOrganizer={setChosenOrganizer}
+                >
+                  <RatingStars rating={organizer.reviews.rating} />
+                </ShortInfoCard>
+              </div>
             );
           })}
         </div>
