@@ -1234,14 +1234,12 @@ namespace EventMaster.Controllers
                 .ThenInclude(s => s.Service)
                 .Include(e => e.Offers)
                 .ThenInclude(o => o.Organizer)
-                .Include(e => e.EventServices)
+                .ThenInclude(o => o.User)
                 .Include(e => e.Offers)
                 .ThenInclude(o => o.OfferGifts)
+                .ThenInclude(g => g.Service)
                 .Include(e => e.Offers)
                 .ThenInclude(o => o.Location)
-                .Include(e => e.Offers)
-                .ThenInclude(o => o.Organizer)
-                .ThenInclude(o => o.User)
                 .Include(e => e.EventServices)
                 .ThenInclude(s => s.Service)
                 .FirstOrDefaultAsync(e => e.Id == eventId && !e.IsDeleted);
@@ -1266,7 +1264,7 @@ namespace EventMaster.Controllers
                     {
                         o.Organizer.Id,
                         o.Organizer.User.UserName,
-                        Avatar = Url.Action("GetOrganzierAvatar", "Public", new { organizerId = o.Organizer.Id }, Request.Scheme)
+                        Avatar = o.Organizer.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "Public", new { organizerId = o.Organizer.Id }, Request.Scheme) : null
                     },
                     AllCost = o.OfferEventServices.Sum(s => s.Price) - @event.EventServices.Where(s => s.IsCoupon).Sum(s => s.Price),
                     Services = o.OfferEventServices.Select(s => new
@@ -1279,7 +1277,12 @@ namespace EventMaster.Controllers
                             s.EventService.Service.Name,
                             s.EventService.IsCoupon,
                             s.EventService.IsGift
-                        }
+                        },
+                    }),
+                    Gifts = o.OfferGifts.Select(g => new
+                    {
+                        g.Id,
+                        g.Service.Name
                     })
                 })
             });

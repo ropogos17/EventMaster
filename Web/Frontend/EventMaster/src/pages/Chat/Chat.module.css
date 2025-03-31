@@ -1,0 +1,57 @@
+.container {
+    min-height: calc(100vh - 65px - 30px - 2rem);
+    width: 95%;
+    margin: 1rem auto;
+
+    .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+
+        .link{
+            color: var(--black);
+        }
+
+        .left {
+            flex: 0 0 auto;
+        }
+
+        .right {
+            flex: 0 0 auto;
+            width: 24px;
+        }
+
+        .back-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        h1 {
+            flex: 1;
+            text-align: center;
+        }
+    }
+
+    .chat-body{
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+
+    .input-container{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        bottom: 35px;
+        border: 2px solid var(--dark-blue);
+        width: 95%;
+
+        .icon{
+            font-size: 1.3rem;
+            margin-right: 0.5rem;
+        }
+    }
+}

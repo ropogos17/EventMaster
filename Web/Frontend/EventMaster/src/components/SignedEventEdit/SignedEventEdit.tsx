@@ -213,6 +213,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
       <Modal
         modalRef={payModalRef}
         title={"Biztos benne?"}
+        maxWidth={400}
         type={"bookedEvent"}
       >
         <div className={styles["modal-container"]}>
@@ -250,7 +251,6 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
       <div className={styles["section"]}>
         <ServiceCard
           serviceStyles={{
-            width: "100%",
             margin: "0",
             cursor: currentEvent?.isPaid ? "auto" : "pointer",
           }}
@@ -277,7 +277,9 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         <Button
           type={"button"}
           buttonEvent={async () => {
-            if (currentEvent?.hadUploadedInvoiceUrlAction) {
+            if (
+              currentEvent?.hadUploadedInvoiceUrlAction?.includes("download")
+            ) {
               await getInvoicePdf(currentEvent?.hadUploadedInvoiceUrlAction);
             } else {
               invoiceRef?.current?.click();
@@ -291,7 +293,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
           }}
         >
           Számla{" "}
-          {currentEvent?.hadUploadedInvoiceUrlAction
+          {currentEvent?.hadUploadedInvoiceUrlAction?.includes("download")
             ? "megtekintése"
             : "beküldése"}
         </Button>

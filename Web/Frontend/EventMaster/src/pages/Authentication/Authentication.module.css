@@ -1,5 +1,5 @@
-.container{
-    min-height: 100vh;
+.container {
+    min-width: 100vw;
 }
 
 .hamburger-container {
@@ -8,45 +8,76 @@
     top: 1.5rem;
 }
 
-.upper-triangle-container{
+.upper-triangle-container {
     position: relative;
     overflow: hidden;
-    height: 20vh;
+    height: 120px;
 }
 
 .upper-triangle {
     position: absolute;
-    top: -60%;
-    left: -15%;
+    top: -80px;
+    left: -100px;
     background-color: var(--sky-blue);
-    height: 20vh;
-    width: 110%;
+    height: 120px;
+    min-width: 600px;
     rotate: -15deg;
+
+    @media(min-width: 954px) {
+        min-width: 1000px;
+        left: -250px;
+    }
+
+    @media(min-width: 1436px) {
+        min-width: 1500px;
+        left: -460px;
+    }
+
+    @media(min-width: 1600px) {
+        min-width: 2000px;
+        left: -750px;
+    }
 }
 
-.lower-triangle-container{
+.lower-triangle-container {
     position: fixed;
-    width: 100vw;
+    min-width: 100vw;
     bottom: 0;
     overflow: hidden;
-    height: 15vh;
+    z-index: -10;
+    height: 120px;
 }
 
 .lower-triangle {
     position: absolute;
     z-index: 0;
-    bottom: -95%;
-    right: -15%;
+    bottom: -100px;
+    right: -100px;
     background-color: var(--sky-blue);
-    height: 20vh;
-    width: 110%;
+    height: 120px;
+    min-width: 600px;
     rotate: -15deg;
+
+    @media(min-width: 954px) {
+        min-width: 1000px;
+        right: -250px;
+    }
+
+    @media(min-width: 1436px) {
+        min-width: 1500px;
+        right: -400px;
+    }
+
+    @media(min-width: 1600px) {
+        min-width: 2000px;
+        right: -650px;
+    }
 }
 
 .login-form {
     margin: 0 auto;
     width: 90%;
-    max-width: 1100px;
+    max-width: 600px;
 }
 
 .form-group {
@@ -61,10 +92,10 @@
 }
 
 
-.login-logo{
+.login-logo {
     width: 25px;
 }
 
-.danger-text{
+.danger-text {
     color: var(--red);
 }

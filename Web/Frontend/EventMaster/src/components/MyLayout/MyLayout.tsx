@@ -74,12 +74,19 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
     }
   };
 
+  let isHeader = true;
+  if (
+    (pathname === "/" && !user) ||
+    pathname === "/auth/login" ||
+    pathname === "/auth/register" ||
+    pathname === "/newEvent"
+  ) {
+    isHeader = false;
+  }
+
   return (
     <>
-      {(!user && pathname === "/") ||
-        (pathname !== "/auth/login" &&
-          pathname !== "/auth/register" &&
-          pathname !== "/newEvent" && <Header />)}
+      {isHeader && <Header />}
       {children}
       {pathname !== "/auth/login" && pathname !== "/auth/register" && (
         <Footer />

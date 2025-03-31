@@ -14,6 +14,14 @@
         .item-title{
             font-size: 1.2rem;
         }
+
+        .gifts{
+            @media(min-width: 768px){
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+        }
     }
 
     .form{
@@ -31,5 +39,9 @@
 
     .offer-button{
         align-self: center;
+
+        @media(min-width: 768px){
+            align-self: flex-start;
+        }
     }
 }

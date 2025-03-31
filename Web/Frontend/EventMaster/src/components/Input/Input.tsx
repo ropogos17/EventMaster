@@ -6,6 +6,7 @@ type InputProps = {
   name: string;
   id?: string;
   styles?: {
+    backgroundColor?: string;
     width?: string;
     height?: string;
     borderWidth?: string;
@@ -13,6 +14,7 @@ type InputProps = {
     padding?: string;
     fontSize?: string;
     border?: string;
+    borderRadius?: string;
   } | null;
   placeholder?: string;
   defaultValue?: string | number | Date;

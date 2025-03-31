@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MailKit;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 
@@ -9,6 +10,7 @@ namespace EventMaster.Models
         [Key]
         public int Id { get; set; }
         public bool IsSupport { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public string? ClientId { get; set; }
         [JsonIgnore]

@@ -4,6 +4,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
+    @media (min-width: 720px) {
+        max-width: min(90%, 900px);
+    }
 }
 
 .home-review-card-wrapper {
@@ -28,6 +32,16 @@
     padding: 16px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
     margin: 0 8px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+
+    @media (min-width: 720px) {
+        height: 35vh;
+        padding: 3rem;
+    }
 }
 
 .prev-next-card {
@@ -47,6 +61,10 @@
     font-style: italic;
     font-weight: 500;
     letter-spacing: 0.01rem;
+
+    @media (min-width: 720px) {
+        font-size: min(max(4vw, 2.5rem), 3rem);
+    }
 }
 
 .rating-container {
@@ -54,16 +72,25 @@
     justify-content: center;
     margin-bottom: 16px;
     gap: 5px;
+    width: 100%;
 }
 
 .star {
     color: var(--yellow);
     font-size: 20px;
+
+    @media (min-width: 720px) {
+        font-size: min(max(3vw, 1.5rem), 2rem);
+    }
 }
 
 .review-text {
     text-align: center;
     font-style: italic;
+
+    @media (min-width: 720px) {
+        font-size: min(max(2vw, 1.5rem), 3rem);
+    }
 }
 
 .navigation-dots {

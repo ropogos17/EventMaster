@@ -2,6 +2,14 @@
     font-size: 1.3rem;
 }
 
+.services{
+    @media(min-width: 768px){
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+}
+
 .popover {
     position: relative;
     display: inline-block;
@@ -37,7 +45,8 @@
     border-top: 10px solid var(--dark-blue);
 }
 
-.popover:hover .popover-content {
+.popover:hover .popover-content,
+.popover:active .popover-content{
     display: block;
 }
 

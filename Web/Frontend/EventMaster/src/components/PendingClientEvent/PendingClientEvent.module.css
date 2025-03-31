@@ -18,6 +18,10 @@
 
     .offer-button{
         align-self: center;
+
+        @media(min-width: 768px){
+            align-self: flex-start;
+        }
     }
 
     .buttons{

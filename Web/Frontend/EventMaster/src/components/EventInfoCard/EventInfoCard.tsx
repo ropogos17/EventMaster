@@ -127,6 +127,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
         modalRef={modalRef}
         title={"Elfogadja a lemondást?"}
         type={"bookedEvent"}
+        maxWidth={400}
       >
         <div className={styles["modal-container"]}>
           <div className={styles["modal-buttons"]}>

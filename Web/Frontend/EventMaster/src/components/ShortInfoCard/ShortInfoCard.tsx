@@ -68,7 +68,7 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
           !!avatar || !!offer?.organizer?.avatar ? (
             <img
               src={avatar || offer?.organizer?.avatar || ""}
-              alt={"User avatar"}
+              alt={""}
               className={styles["avatar-image"]}
             />
           ) : (

@@ -71,7 +71,11 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
           if (events) {
             dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
           }
-          if (setCurrentEvent) setCurrentEvent(res?.data?.event);
+          if (setCurrentEvent)
+            setCurrentEvent({
+              ...res?.data?.event,
+              location: currentEvent?.location,
+            });
         }
         success("Sikeres módosítás!");
       }
@@ -138,7 +142,6 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
                     : "Pending"
               }
               serviceStyles={{
-                width: "100%",
                 margin: "0.7rem 0",
               }}
               toggleStatus={

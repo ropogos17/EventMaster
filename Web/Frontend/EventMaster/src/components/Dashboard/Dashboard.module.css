@@ -3,6 +3,13 @@
     margin: auto;
     min-height: calc(100vh - 65px - 30px);
 
+    .events-container{
+        @media(min-width: 768px){
+            display: flex;
+            justify-content: space-between;
+        }
+    }
+
     .title{
         display: flex;
         justify-content: center;
@@ -31,6 +38,14 @@
 
         .section-title-icon{
             font-size: 1.3rem;
+        }
+    }
+
+    .events-container-item{
+        width: 100%;
+
+        @media(min-width: 768px){
+            width: 47%;
         }
     }
 

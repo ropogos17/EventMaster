@@ -10,6 +10,7 @@ type ModalProps = {
   modalRef: React.RefObject<HTMLDialogElement>;
   titleFontSize?: string;
   backButtonFontSize?: string;
+  maxWidth?: number;
   children?: React.ReactNode;
 };
 
@@ -19,6 +20,7 @@ const Modal: React.FC<ModalProps> = ({
   modalRef,
   titleFontSize = "1.2rem",
   backButtonFontSize = "1.5rem",
+  maxWidth,
   children,
 }) => {
   return (
@@ -32,6 +34,7 @@ const Modal: React.FC<ModalProps> = ({
             : type === "pendingEvent"
               ? "var(--light-green)"
               : "var(--pale-green)",
+        maxWidth: maxWidth || 1100,
       }}
     >
       <header>

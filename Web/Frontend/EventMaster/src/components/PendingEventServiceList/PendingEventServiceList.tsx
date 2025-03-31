@@ -19,6 +19,7 @@ type PendingEventServiceListProps = {
   offerEventServices?: OfferEventService[];
   gifts?: { id: number; name: string }[];
   type: "Client" | "Organizer";
+  renderType?: "Gift" | "EventService";
 };
 
 const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
@@ -26,12 +27,13 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
   offerEventServices,
   type,
   gifts,
+  renderType,
 }) => {
   const eventServices = event?.eventServices || event?.services;
   return (
     <>
       <h2 className={styles["title"]}>
-        {gifts ? "Ajándékok" : "Szolgáltatások"}
+        {renderType === "Gift" ? "Ajándékok" : "Szolgáltatások"}
       </h2>
       <div className={styles["services"]}>
         {eventServices &&
@@ -48,7 +50,6 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
                 }
                 status={"Default"}
                 serviceStyles={{
-                  width: "100%",
                   margin: "0.7rem 0",
                 }}
               />
@@ -61,7 +62,6 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
                 value={service.isCoupon ? "kupon" : null}
                 status={"Default"}
                 serviceStyles={{
-                  width: "100%",
                   margin: "0.7rem 0",
                 }}
               />
@@ -81,23 +81,28 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
               }
               status={"Default"}
               serviceStyles={{
-                width: "100%",
                 margin: "0.7rem 0",
               }}
             />
           ))}
-        {gifts &&
-          gifts.map((gift) => (
-            <ServiceCard
-              key={gift.id}
-              title={gift.name}
-              status={"Default"}
-              serviceStyles={{
-                width: "100%",
-                margin: "0.7rem 0",
-              }}
-            />
-          ))}
+        {renderType === "Gift" && (
+          <>
+            {gifts ? (
+              gifts.map((gift) => (
+                <ServiceCard
+                  key={gift.id}
+                  title={gift.name}
+                  status={"Default"}
+                  serviceStyles={{
+                    margin: "0.7rem 0",
+                  }}
+                />
+              ))
+            ) : (
+              <>Nincs megjeleníthető ajándék!</>
+            )}
+          </>
+        )}
       </div>
     </>
   );

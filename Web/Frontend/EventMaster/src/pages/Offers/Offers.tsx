@@ -198,14 +198,16 @@ const Offers = () => {
             </div>
             <div className={styles["services"]}>
               <PendingEventServiceList
+                renderType={"EventService"}
                 type={"Client"}
                 offerEventServices={chosenOffer.services}
               />
             </div>
             <div className={styles["services"]}>
               <PendingEventServiceList
+                renderType={"Gift"}
                 type={"Client"}
-                gifts={chosenOffer.gifts}
+                gifts={chosenOffer?.gifts}
               />
             </div>
             <div className={`${styles["item"]} ${styles["buttons"]}`}>
@@ -262,16 +264,18 @@ const Offers = () => {
       {offers && (
         <div className={styles["offers"]}>
           {offers.map((offer) => (
-            <ShortInfoCard
-              type={"dark"}
-              modalRef={modalRef}
-              key={offer.id}
-              offer={offer}
-              setChosenOffer={setChosenOffer}
-              title={offer.organizer.userName}
-            >
-              {offer.allCost} Ft
-            </ShortInfoCard>
+            <div className={styles["short-info-item"]}>
+              <ShortInfoCard
+                type={"dark"}
+                modalRef={modalRef}
+                key={offer.id}
+                offer={offer}
+                setChosenOffer={setChosenOffer}
+                title={offer.organizer.userName}
+              >
+                {offer.allCost} Ft
+              </ShortInfoCard>
+            </div>
           ))}
         </div>
       )}

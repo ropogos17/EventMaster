@@ -73,6 +73,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
       <Modal
         modalRef={deleteModalRef}
         title={"Biztos benne?"}
+        maxWidth={400}
         type={"bookedEvent"}
       >
         <form onSubmit={deleteEvent} className={styles["modal-container"]}>

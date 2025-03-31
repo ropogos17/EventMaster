@@ -146,179 +146,181 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
   };
 
   return (
-    <>
+    <div className={styles["location-container"]}>
       <h2 className={styles["title"]}>Helyszín és időpont</h2>
-      <div className={styles["location"]}>
-        <div className={styles["row"]}>
-          {!showNewLocation ? (
-            <Select
-              required={true}
-              defaultValue={defaultValues?.locationId.toString()}
-              placeholder={"Kérem válasszon helyszínt!"}
-              options={
-                locations?.map((location) => ({
-                  id: location.id.toString(),
-                  value: location.name,
-                })) || []
-              }
-              name={"location"}
-              styles={{ width: "85%" }}
-              onChange={() => {}}
-            />
-          ) : (
-            <Input
-              type={"text"}
-              ref={newLocationNameRef}
-              placeholder={"Új helyszín neve..."}
-              onChange={() => {}}
-              name={"newEventName"}
-              styles={{
-                width: "85%",
-                border: errors?.name
-                  ? "3px solid var(--red)"
-                  : "2px solid var(--dark-blue)",
-              }}
-            />
-          )}
-          <Button
-            buttonEvent={() => {
-              setShowNewLocation(!showNewLocation);
-              setErrors(null);
-            }}
-            styles={{
-              backgroundColor:
-                !showNewLocation && type === "Signed"
-                  ? "var(--blue)"
-                  : !showNewLocation && type === "Pending"
-                    ? "var(--dark-green)"
-                    : "var(--red)",
-              borderRadius: "50%",
-              color: "var(--white)",
-              width: "1.8rem",
-              height: "1.8rem",
-            }}
-          >
-            <FontAwesomeIcon
-              icon={faPlus}
-              style={{
-                rotate: !showNewLocation ? "0deg" : "45deg",
-                fontSize: "1.3rem",
-              }}
-            />
-          </Button>
-        </div>
-        {showNewLocation && (
-          <>
-            <div className={styles["row"]}>
+      <div className={styles["location-appointment-container"]}>
+        <div className={styles["location"]}>
+          <div className={styles["row"]}>
+            {!showNewLocation ? (
+              <Select
+                required={true}
+                defaultValue={defaultValues?.locationId.toString()}
+                placeholder={"Kérem válasszon helyszínt!"}
+                options={
+                  locations?.map((location) => ({
+                    id: location.id.toString(),
+                    value: location.name,
+                  })) || []
+                }
+                name={"location"}
+                styles={{ width: "85%" }}
+                onChange={() => {}}
+              />
+            ) : (
               <Input
                 type={"text"}
-                ref={newLocationRef}
-                placeholder={"Helyszín címe..."}
+                ref={newLocationNameRef}
+                placeholder={"Új helyszín neve..."}
                 onChange={() => {}}
-                name={"newLocation"}
+                name={"newEventName"}
                 styles={{
-                  width: "100%",
-                  border: errors?.location
+                  width: "85%",
+                  border: errors?.name
                     ? "3px solid var(--red)"
                     : "2px solid var(--dark-blue)",
                 }}
               />
-            </div>
-            <div className={styles["row"]}>
-              <div className={styles["capacity"]}>
-                <label className={styles["form-label"]} htmlFor={"capacity"}>
-                  Férőhely:
-                </label>
+            )}
+            <Button
+              buttonEvent={() => {
+                setShowNewLocation(!showNewLocation);
+                setErrors(null);
+              }}
+              styles={{
+                backgroundColor:
+                  !showNewLocation && type === "Signed"
+                    ? "var(--blue)"
+                    : !showNewLocation && type === "Pending"
+                      ? "var(--dark-green)"
+                      : "var(--red)",
+                borderRadius: "50%",
+                color: "var(--white)",
+                width: "1.8rem",
+                height: "1.8rem",
+              }}
+            >
+              <FontAwesomeIcon
+                icon={faPlus}
+                style={{
+                  rotate: !showNewLocation ? "0deg" : "45deg",
+                  fontSize: "1.3rem",
+                }}
+              />
+            </Button>
+          </div>
+          {showNewLocation && (
+            <>
+              <div className={styles["row"]}>
                 <Input
-                  type={"number"}
-                  min={1}
-                  ref={newCapacityRef}
+                  type={"text"}
+                  ref={newLocationRef}
+                  placeholder={"Helyszín címe..."}
                   onChange={() => {}}
-                  name={"capacity"}
-                  id={"capacity"}
+                  name={"newLocation"}
                   styles={{
-                    width: "3.5rem",
-                    border: errors?.capacity
+                    width: "100%",
+                    border: errors?.location
                       ? "3px solid var(--red)"
                       : "2px solid var(--dark-blue)",
                   }}
                 />
               </div>
-              <Button
-                buttonEvent={async () => await addEvent()}
-                styles={{
-                  padding: "0.5rem 0.8rem",
-                  backgroundColor: "var(--bright-green)",
-                  color: "var(--white)",
-                }}
-              >
-                Hozzáadás
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-      <div className={styles["appointment"]}>
-        <label htmlFor={"date"}>
-          <FontAwesomeIcon
-            icon={faCalendarDays}
-            className={styles["appointment-icon"]}
-            style={{
-              color:
-                type === "Signed"
-                  ? "var(--blue)"
-                  : type === "Pending"
-                    ? "var(--dark-green)"
-                    : "",
-            }}
-          />
-        </label>
-        <div className={styles["appointment-input-item"]}>
-          <Input
-            type="date"
-            name={"date"}
-            defaultValue={defaultValues?.date}
-            id="date"
-            onChange={() => {}}
-            required={true}
-            styles={
-              {
-                //border: errors?.date ? "3px solid var(--red)" : "none",
-              }
-            }
-          />
+              <div className={styles["row"]}>
+                <div className={styles["capacity"]}>
+                  <label className={styles["form-label"]} htmlFor={"capacity"}>
+                    Férőhely:
+                  </label>
+                  <Input
+                    type={"number"}
+                    min={1}
+                    ref={newCapacityRef}
+                    onChange={() => {}}
+                    name={"capacity"}
+                    id={"capacity"}
+                    styles={{
+                      width: "3.5rem",
+                      border: errors?.capacity
+                        ? "3px solid var(--red)"
+                        : "2px solid var(--dark-blue)",
+                    }}
+                  />
+                </div>
+                <Button
+                  buttonEvent={async () => await addEvent()}
+                  styles={{
+                    padding: "0.5rem 0.8rem",
+                    backgroundColor: "var(--bright-green)",
+                    color: "var(--white)",
+                  }}
+                >
+                  Hozzáadás
+                </Button>
+              </div>
+            </>
+          )}
         </div>
-        <label htmlFor={"time"}>
-          <FontAwesomeIcon
-            icon={faClock}
-            className={styles["appointment-icon"]}
-            style={{
-              color:
-                type === "Signed"
-                  ? "var(--blue)"
-                  : type === "Pending"
-                    ? "var(--dark-green)"
-                    : "",
-            }}
-          />
-        </label>
-        <div className={styles["appointment-input-item"]}>
-          <Input
-            type="time"
-            name={"time"}
-            defaultValue={defaultValues?.time}
-            id="time"
-            onChange={() => {}}
-            required={true}
-            styles={
-              {
-                //border: errors?.time ? "3px solid var(--red)" : "none",
+        <div className={styles["appointment"]}>
+          <label htmlFor={"date"}>
+            <FontAwesomeIcon
+              icon={faCalendarDays}
+              className={styles["appointment-icon"]}
+              style={{
+                color:
+                  type === "Signed"
+                    ? "var(--blue)"
+                    : type === "Pending"
+                      ? "var(--dark-green)"
+                      : "",
+              }}
+            />
+          </label>
+          <div className={styles["appointment-input-item"]}>
+            <Input
+              type="date"
+              name={"date"}
+              defaultValue={defaultValues?.date}
+              id="date"
+              onChange={() => {}}
+              required={true}
+              styles={
+                {
+                  //border: errors?.date ? "3px solid var(--red)" : "none",
+                }
               }
-            }
-          />
+            />
+          </div>
+          <label htmlFor={"time"}>
+            <FontAwesomeIcon
+              icon={faClock}
+              className={styles["appointment-icon"]}
+              style={{
+                color:
+                  type === "Signed"
+                    ? "var(--blue)"
+                    : type === "Pending"
+                      ? "var(--dark-green)"
+                      : "",
+              }}
+            />
+          </label>
+          <div className={styles["appointment-input-item"]}>
+            <Input
+              type="time"
+              name={"time"}
+              defaultValue={defaultValues?.time}
+              id="time"
+              onChange={() => {}}
+              required={true}
+              styles={
+                {
+                  //border: errors?.time ? "3px solid var(--red)" : "none",
+                }
+              }
+            />
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

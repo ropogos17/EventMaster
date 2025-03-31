@@ -28,7 +28,7 @@ const Textarea: React.FC<TextareaProps> = ({
   styles,
   placeholder,
   required = false,
-    maxLength = 1000,
+  maxLength = 1000,
   onChange,
 }) => {
   const propStyles = styles

@@ -142,22 +142,24 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
         </div>
         <div className={styles["item"]}>
           <h2 className={styles["item-title"]}>Ajándékok</h2>
-          {gifts?.map((gift) => (
+          <div className={styles["gifts"]}>
+            {gifts?.map((gift) => (
+              <ServiceCard
+                key={gift}
+                title={gift}
+                status={"Default"}
+                serviceStyles={{ margin: "0.5rem 0" }}
+                removeCard={() =>
+                  setGifts(gifts?.filter((g) => g !== gift) || null)
+                }
+              />
+            ))}
             <ServiceCard
-              key={gift}
-              title={gift}
+              addCard={addGift}
               status={"Default"}
               serviceStyles={{ margin: "0.5rem 0" }}
-              removeCard={() =>
-                setGifts(gifts?.filter((g) => g !== gift) || null)
-              }
             />
-          ))}
-          <ServiceCard
-            addCard={addGift}
-            status={"Default"}
-            serviceStyles={{ margin: "0.5rem 0" }}
-          />
+          </div>
         </div>
         <LocationAndAppointment type={"Pending"} />
         <div className={styles["buttons"]}>

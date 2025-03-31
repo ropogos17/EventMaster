@@ -110,91 +110,98 @@ const Dashboard = () => {
         )}
       </Modal>
 
-      <div
-        className={styles["section-title"]}
-        onClick={() => setShowPendingEvents(!showPendingEvents)}
-      >
-        <h2 className={styles["section-title-text"]}>
-          {user?.role === "Client"
-            ? "Függőben lévő események"
-            : "Beérkezett események"}
-        </h2>
-        <div className={styles["line"]}></div>
-        <FontAwesomeIcon
-          className={styles["section-title-icon"]}
-          icon={showPendingEvents ? faChevronUp : faChevronDown}
-        />
-      </div>
-
-      {showPendingEvents && (
-        <div className={styles["pending-events"]}>
-          {events?.pendingEvents?.length ? (
-            <>
-              {events?.pendingEvents?.map((event) => (
-                <ShortInfoCard
-                  key={event.id}
-                  event={event}
-                  setChosenEvent={setChosenPendingEvent}
-                  type={"light"}
-                  title={event.name}
-                  modalRef={modalRef}
-                >
-                  <>
-                    {event.topData?.name || event?.eventType}{" "}
-                    <FontAwesomeIcon
-                      icon={faCircle}
-                      className={styles["circle-icon"]}
-                    />{" "}
-                    {event.placeAndDate?.date
-                      ? new Date(event.placeAndDate?.date).toLocaleDateString()
-                      : event?.date
-                        ? new Date(event.date).toLocaleDateString()
-                        : ""}
-                  </>
-                </ShortInfoCard>
-              ))}
-            </>
-          ) : (
-            <span className={styles["no-event"]}>
-              Jelenleg nincs megjeleníthető esemény!
-            </span>
+      <div className={styles["events-container"]}>
+        <div className={styles["events-container-item"]}>
+          <div
+            className={styles["section-title"]}
+            onClick={() => setShowPendingEvents(!showPendingEvents)}
+          >
+            <h2 className={styles["section-title-text"]}>
+              {user?.role === "Client"
+                ? "Függőben lévő események"
+                : "Beérkezett események"}
+            </h2>
+            <div className={styles["line"]}></div>
+            <FontAwesomeIcon
+              className={styles["section-title-icon"]}
+              icon={showPendingEvents ? faChevronUp : faChevronDown}
+            />
+          </div>
+          {showPendingEvents && (
+            <div className={styles["pending-events"]}>
+              {events?.pendingEvents?.length ? (
+                <>
+                  {events?.pendingEvents?.map((event) => (
+                    <ShortInfoCard
+                      key={event.id}
+                      event={event}
+                      setChosenEvent={setChosenPendingEvent}
+                      type={"light"}
+                      title={event.name}
+                      modalRef={modalRef}
+                    >
+                      <>
+                        {event.topData?.name || event?.eventType}{" "}
+                        <FontAwesomeIcon
+                          icon={faCircle}
+                          className={styles["circle-icon"]}
+                        />{" "}
+                        {event.placeAndDate?.date
+                          ? new Date(
+                              event.placeAndDate?.date,
+                            ).toLocaleDateString()
+                          : event?.date
+                            ? new Date(event.date).toLocaleDateString()
+                            : ""}
+                      </>
+                    </ShortInfoCard>
+                  ))}
+                </>
+              ) : (
+                <span className={styles["no-event"]}>
+                  Jelenleg nincs megjeleníthető esemény!
+                </span>
+              )}
+            </div>
           )}
         </div>
-      )}
 
-      <div
-        className={styles["section-title"]}
-        onClick={() => setShowSignedEvents(!showSignedEvents)}
-      >
-        <h2 className={styles["section-title-text"]}>Események</h2>
-        <div className={styles["line"]}></div>
-        <FontAwesomeIcon
-          className={styles["section-title-icon"]}
-          icon={showSignedEvents ? faChevronUp : faChevronDown}
-        />
-      </div>
+        <div className={styles["events-container-item"]}>
+          <div
+            className={styles["section-title"]}
+            onClick={() => setShowSignedEvents(!showSignedEvents)}
+          >
+            <h2 className={styles["section-title-text"]}>Események</h2>
+            <div className={styles["line"]}></div>
+            <FontAwesomeIcon
+              className={styles["section-title-icon"]}
+              icon={showSignedEvents ? faChevronUp : faChevronDown}
+            />
+          </div>
 
-      {showSignedEvents && (
-        <div className={styles["signed-events"]}>
-          {sortedEvents?.length ? (
-            <>
-              {sortedEvents?.map((event) => (
-                <EventInfoCard
-                  key={event.id}
-                  event={event}
-                  infoModalRef={modalRef}
-                  setIsSignedEventEdit={setIsSignedEventEdit}
-                  setChosenSignedEvent={setChosenSignedEvent}
-                />
-              ))}
-            </>
-          ) : (
-            <span className={styles["no-event"]}>
-              Jelenleg nincs megjeleníthető esemény!
-            </span>
+          {showSignedEvents && (
+            <div className={styles["signed-events"]}>
+              {sortedEvents?.length ? (
+                <>
+                  {sortedEvents?.map((event) => (
+                    <EventInfoCard
+                      key={event.id}
+                      event={event}
+                      infoModalRef={modalRef}
+                      setIsSignedEventEdit={setIsSignedEventEdit}
+                      setChosenSignedEvent={setChosenSignedEvent}
+                    />
+                  ))}
+                </>
+              ) : (
+                <span className={styles["no-event"]}>
+                  Jelenleg nincs megjeleníthető esemény!
+                </span>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 };

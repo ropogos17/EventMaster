@@ -1,0 +1,17 @@
+.chat-container{
+    display: flex;
+    max-width: 80%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+
+    .time{
+        color: var(--grey);
+        font-weight: bold;
+    }
+
+    .message{
+        padding: 0.5rem;
+        font-weight: bold;
+    }
+}
