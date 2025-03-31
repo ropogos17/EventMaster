@@ -3,6 +3,10 @@
     margin: 4rem auto;
     width: 90%;
 
+    @media(min-width: 768px){
+        width: 50%;
+    }
+
     .danger-text{
         color: var(--red);
     }
