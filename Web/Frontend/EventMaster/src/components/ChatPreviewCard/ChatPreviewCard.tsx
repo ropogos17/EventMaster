@@ -4,7 +4,7 @@ import styles from "./ChatPreviewCard.module.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { setIsLoading, User } from "../../../store/user/slice.ts";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 
 type ChatPreviewCardProps = {
   title: string;
@@ -21,6 +21,7 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
   time,
   hasSeen,
 }) => {
+  const { user } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<string | null>(null);
 
@@ -54,7 +55,12 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
           <span className={styles["title"]}>{title}</span>
           <span
             className={styles["children"]}
-            style={{ fontWeight: hasSeen ? "bold" : "normal" }}
+            style={{
+              fontWeight:
+                hasSeen === false && chatUser?.id !== user?.id
+                  ? "bold"
+                  : "normal",
+            }}
           >
             {children}
           </span>

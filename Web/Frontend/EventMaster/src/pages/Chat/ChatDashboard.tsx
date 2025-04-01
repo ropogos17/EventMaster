@@ -47,7 +47,7 @@ const ChatDashboard = () => {
               key={chat.id}
             >
               <ChatPreviewCard
-                chatUser={user}
+                chatUser={chat?.partner}
                 time={formatTime(
                   new Date(chat.lastMessage.createdAt).toString(),
                 )}

@@ -1,4 +1,4 @@
-import React, { SetStateAction, useState } from "react";
+import React, { SetStateAction, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faAngleDown,
@@ -19,9 +19,19 @@ type MobileMenuProps = {
 
 const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
   const [showChooseLanguage, setShowChooseLanguage] = useState(false);
+  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
   const { user } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+
+  const fetchUnreadMessageCount = async () => {
+    const res = await axiosInstance.get("/api/chat/unread-messages-count");
+    setUnreadMessagesCount(res?.data?.unreadMessagesCount);
+  };
+
+  useEffect(() => {
+    fetchUnreadMessageCount();
+  }, []);
 
   const logout = async () => {
     dispatch(setIsLoading(true));
@@ -67,7 +77,9 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
               </Link>
               <Link to={"/chat"} onClick={() => setShowMobileMenu(false)}>
                 Chat
-                <span className={styles["chat-notification"]}>0</span>
+                <span className={styles["chat-notification"]}>
+                  {unreadMessagesCount || 0}
+                </span>
               </Link>
             </>
           ) : (
