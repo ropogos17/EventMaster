@@ -337,5 +337,42 @@ namespace EventMaster.Controllers
                 });
             }
         }
+
+        [HttpGet("unread-messages-count")]
+        public async Task<IActionResult> GetUnreadMessagesCount()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (userId == null)
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is logged out."
+                });
+            var user = await _context.Users
+                .Include(u => u.Organizer)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+            if (user == null || user.IsDeleted)
+                return NotFound(new
+                {
+                    Type = "NotFound",
+                    Message = "The user was not found."
+                });
+            var userRole = _userManager.GetRolesAsync(user).Result[0];
+            if (!(userRole == "SuperAdmin" || userRole == "Admin" || userRole == "Organizer" || userRole == "Client"))
+            {
+                return Unauthorized(new
+                {
+                    Type = "Unauthorized",
+                    Message = "The account is not authorized to get unread messages count."
+                });
+            }
+            var unreadMessagesCount = await _chatService.GetUnreadMessagesCount(userId);
+            return Ok(new
+            {
+                Type = "Success",
+                Message = "Unread messages count fetched successfully.",
+                UnreadMessagesCount = unreadMessagesCount
+            });
+        }
     }
 }

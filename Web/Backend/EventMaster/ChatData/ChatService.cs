@@ -203,5 +203,21 @@ namespace EventMaster.ChatData
 
             await _context.SaveChangesAsync();
         }
+
+        public async Task<int> GetUnreadMessagesCount(string userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found");
+            var chats = await _context.Chats
+                .Include(c => c.Messages)
+                .Include(c => c.Organizer)
+                .ThenInclude(o => o.User)
+                .Include(c => c.Client)
+                .Where(c => c.ClientId == userId || c.Organizer.User.Id == userId)
+                .ToListAsync();
+            var unreadMessagesCount = chats
+                .Select(c => c.Messages.Count(m => m.SenderId != userId && m.SeenAt == null))
+                .Sum();
+            return unreadMessagesCount;
+        }
     }
 }
