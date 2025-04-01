@@ -69,99 +69,103 @@ const Contact = () => {
   return (
     <>
       <div className={styles["container"]}>
-        <Title styles={{ fontSize: "1.8rem" }}>Kapcsolat</Title>
-        <ContactInfos
-          contactData={{
-            email: "info@eventmaster.de",
-            phoneNumber: "+49 157 3636 8182",
-            location: "86150 Augsburg Rathaus Platz 2.",
-          }}
-        />
+        <div className={styles["content"]}>
+          <Title styles={{ fontSize: "1.8rem" }}>Kapcsolat</Title>
+          <ContactInfos
+            contactData={{
+              email: "info@eventmaster.de",
+              phoneNumber: "+49 157 3636 8182",
+              location: "86150 Augsburg Rathaus Platz 2.",
+            }}
+          />
+        </div>
       </div>
       <form className={styles["contact-form"]} onSubmit={onSubmit}>
-        <div className={styles["form-group"]}>
-          <h2>Üzenj nekünk!</h2>
-        </div>
-        <div className={styles["form-group"]}>
-          <label htmlFor="name" className={styles["form-label"]}>
-            Név
-          </label>
-          <Input
-            type="text"
-            name={"name"}
-            id="name"
-            styles={{
-              border: validationErrors?.name
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {validationErrors?.name && (
-            <span className={styles["danger-text"]}>
-              {validationErrors?.name}
-            </span>
-          )}
-        </div>
+        <div className={styles["content"]}>
+          <div className={styles["form-group"]}>
+            <h2>Üzenj nekünk!</h2>
+          </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="name" className={styles["form-label"]}>
+              Név
+            </label>
+            <Input
+              type="text"
+              name={"name"}
+              id="name"
+              styles={{
+                border: validationErrors?.name
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {validationErrors?.name && (
+              <span className={styles["danger-text"]}>
+                {validationErrors?.name}
+              </span>
+            )}
+          </div>
 
-        <div className={styles["form-group"]}>
-          <label htmlFor="email" className={styles["form-label"]}>
-            E-mail cím
-          </label>
-          <Input
-            type="email"
-            name={"email"}
-            id="email"
-            styles={{
-              border: validationErrors?.email
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-            required={true}
-            onChange={() => {}}
-          />
-          {validationErrors?.email && (
-            <span className={styles["danger-text"]}>
-              {validationErrors?.email}
-            </span>
-          )}
-        </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="email" className={styles["form-label"]}>
+              E-mail cím
+            </label>
+            <Input
+              type="email"
+              name={"email"}
+              id="email"
+              styles={{
+                border: validationErrors?.email
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+              required={true}
+              onChange={() => {}}
+            />
+            {validationErrors?.email && (
+              <span className={styles["danger-text"]}>
+                {validationErrors?.email}
+              </span>
+            )}
+          </div>
 
-        <div className={styles["form-group"]}>
-          <label htmlFor="message" className={styles["form-label"]}>
-            Üzenet
-          </label>
-          <Textarea
-            name={"message"}
-            id={"message"}
-            onChange={() => {}}
-            required={true}
-            styles={{
-              border: validationErrors?.message
-                ? "3px solid var(--red)"
-                : "2px solid var(--dark-blue)",
-            }}
-          />
-          {validationErrors?.message && (
-            <span className={styles["danger-text"]}>
-              {validationErrors?.message}
-            </span>
-          )}
-        </div>
+          <div className={styles["form-group"]}>
+            <label htmlFor="message" className={styles["form-label"]}>
+              Üzenet
+            </label>
+            <Textarea
+              name={"message"}
+              id={"message"}
+              onChange={() => {}}
+              required={true}
+              styles={{
+                border: validationErrors?.message
+                  ? "3px solid var(--red)"
+                  : "2px solid var(--dark-blue)",
+              }}
+            />
+            {validationErrors?.message && (
+              <span className={styles["danger-text"]}>
+                {validationErrors?.message}
+              </span>
+            )}
+          </div>
 
-        <div className={`${styles["form-group"]} ${styles["form-button"]}`}>
-          <Button
-            buttonEvent={() => {}}
-            type={"submit"}
-            styles={{
-              backgroundColor: "var(--cyan)",
-              color: "var(--white)",
-              padding: "0.5rem 0.8rem",
-            }}
-          >
-            Küldés
-          </Button>
+          <div className={`${styles["form-group"]} ${styles["form-button"]}`}>
+            <Button
+              buttonEvent={() => {}}
+              type={"submit"}
+              styles={{
+                backgroundColor: "var(--cyan)",
+                color: "var(--white)",
+                padding: "0.5rem 0.8rem",
+              }}
+            >
+              Küldés
+            </Button>
+          </div>
         </div>
       </form>
     </>

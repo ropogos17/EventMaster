@@ -10,6 +10,15 @@
         font-weight: bold;
     }
 
+    .content{
+        width: 100%;
+        margin: auto;
+
+        @media(min-width: 768px){
+            width: 50%;
+        }
+    }
+
 }
 
 .contact-form {
@@ -20,6 +29,15 @@
     color: #fff;
     clip-path: polygon(0% 0%, 100% 13%, 100% 100%, 0% 100%);
     transform: translateY(1px);
+
+    .content{
+        width: 100%;
+        margin: auto;
+
+        @media(min-width: 768px){
+            width: 50%;
+        }
+    }
 
     .form-group {
         width: 95%;
