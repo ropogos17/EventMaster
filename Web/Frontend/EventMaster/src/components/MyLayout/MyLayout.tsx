@@ -67,7 +67,8 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         axios.isAxiosError(e) &&
         pathname !== "/" &&
         pathname !== "/organizers" &&
-        pathname !== "/contact"
+        pathname !== "/contact" &&
+        pathname !== "/about-us"
       ) {
         navigate("/auth/login");
       }

@@ -10,6 +10,7 @@ import Contact from "./pages/Contact/Contact.tsx";
 import NewEvent from "./pages/NewEvent/NewEvent.tsx";
 import Offers from "./pages/Offers/Offers.tsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import AboutUs from "./pages/AboutUs/AboutUsPage.tsx";
 import Review from "./pages/Review/Review.tsx";
 import ChatDashboard from "./pages/Chat/ChatDashboard.tsx";
 import Chat from "./pages/Chat/Chat.tsx";
@@ -23,6 +24,7 @@ const App = () => {
         <MyLayout>
           <Routes>
             <Route index element={<HomePage />} />
+            <Route path={"about-us"} element={<AboutUs />} />
             <Route path="/auth">
               <Route path={"login"} element={<LoginPage />} />
               <Route path={"register"} element={<RegistrationPage />} />
