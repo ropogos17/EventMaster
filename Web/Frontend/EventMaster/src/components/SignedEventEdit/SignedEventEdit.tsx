@@ -35,7 +35,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
   setChosenSignedEvent,
 }) => {
   const { locations } = useAppSelector((state) => state.events);
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user, accessToken, chats } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const invoiceRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -349,7 +349,19 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
       <div className={`${styles["section"]} ${styles["buttons"]}`}>
         <Button
           type={"button"}
-          buttonEvent={() => {}}
+          buttonEvent={() => {
+            const found = chats
+              ?.filter((chat) => !!chat.partner)
+              ?.find(
+                (chat) => chat.partner.userName === event?.client.userName,
+              );
+            navigate(`/chat/${found ? found?.id : -1}`, {
+              state: {
+                newPartnerId: !found ? user?.id?.toString() : null,
+                newPartnerUsername: found?.partner?.userName,
+              },
+            });
+          }}
           styles={{
             backgroundColor: "var(--bright-green)",
             color: "var(--white)",

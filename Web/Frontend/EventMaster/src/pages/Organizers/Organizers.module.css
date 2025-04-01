@@ -128,4 +128,12 @@
             font-weight: bold;
         }
     }
+
+    .buttons{
+        width: 90%;
+        margin: 3rem auto 1.5rem;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+    }
 }

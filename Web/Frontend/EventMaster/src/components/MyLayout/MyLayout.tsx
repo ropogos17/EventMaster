@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import {
+  fetchChats,
   fetchDetailedUserData,
   fetchUserProfile,
   login,
@@ -31,7 +32,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   useEffect(() => {
     dispatch(fetchOrganizers());
     refreshToken();
-  }, []);
+  }, [pathname]);
 
   const refreshToken = async () => {
     try {
@@ -55,6 +56,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
           }),
         );
         dispatch(fetchLocations(res?.data?.accessToken));
+        dispatch(fetchChats(res?.data?.accessToken));
         if (
           userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")

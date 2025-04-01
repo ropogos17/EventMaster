@@ -1,5 +1,5 @@
-import React from "react";
-import { SignedEvent } from "../../../store/events/slice.ts";
+import React, { SetStateAction } from "react";
+import { PendingEvent, SignedEvent } from "../../../store/events/slice.ts";
 import styles from "./SignedEventInfo.module.css";
 import Button from "../Button/Button.tsx";
 import { useNavigate } from "react-router-dom";
@@ -19,13 +19,17 @@ import toast, { Toaster } from "react-hot-toast";
 type SignedEventInfoProps = {
   event?: SignedEvent | null;
   modalRef: React.RefObject<HTMLDialogElement>;
+  setChosenSignedEvent?: React.Dispatch<SetStateAction<SignedEvent | null>>;
+  setChosenPendingEvent?: React.Dispatch<SetStateAction<PendingEvent | null>>;
 };
 
 const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
   event,
   modalRef,
+  setChosenSignedEvent,
+  setChosenPendingEvent,
 }) => {
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user, accessToken, chats } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const isEventInProgress =
@@ -205,7 +209,29 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
       </div>
       <div className={`${styles["item"]} ${styles["buttons"]}`}>
         <Button
-          buttonEvent={() => {}}
+          buttonEvent={() => {
+            let found = null;
+            if (user?.role === "Organizer") {
+              found = chats
+                ?.filter((chat) => !!chat.partner)
+                ?.find(
+                  (chat) => chat.partner.userName === event?.client.userName,
+                );
+            } else if (user?.role === "Client") {
+              found = chats
+                ?.filter((chat) => !!chat.partner)
+                ?.find(
+                  (chat) =>
+                    chat.partner.organizerId === event?.topData?.organizer?.id,
+                );
+            }
+            navigate(`/chat/${found ? found?.id : -1}`, {
+              state: {
+                newPartnerId: !found ? user?.id?.toString() : null,
+                newPartnerUsername: found?.partner?.userName,
+              },
+            });
+          }}
           styles={{
             backgroundColor: "var(--bright-green)",
             color: "var(--white)",
@@ -215,7 +241,11 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
           Chat
         </Button>
         <Button
-          buttonEvent={() => modalRef?.current?.close()}
+          buttonEvent={() => {
+            if (setChosenSignedEvent) setChosenSignedEvent(null);
+            if (setChosenPendingEvent) setChosenPendingEvent(null);
+            modalRef?.current?.close();
+          }}
           styles={{
             backgroundColor: "var(--blue)",
             color: "var(--white)",

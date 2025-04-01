@@ -92,13 +92,27 @@ const Dashboard = () => {
         modalRef={modalRef}
         title={chosenPendingEvent?.name || chosenSignedEvent?.name || ""}
         type={chosenPendingEvent ? "pendingEvent" : "bookedEvent"}
+        onClose={() => {
+          setChosenPendingEvent(null);
+          setChosenSignedEvent(null);
+        }}
       >
         {user?.role === "Client" && !!chosenPendingEvent ? (
-          <PendingClientEvent event={chosenPendingEvent} modalRef={modalRef} />
+          <PendingClientEvent
+            event={chosenPendingEvent}
+            modalRef={modalRef}
+            setChosenPendingEvent={setChosenPendingEvent}
+            setChosenSignedEvent={setChosenSignedEvent}
+          />
         ) : user?.role === "Organizer" && !!chosenPendingEvent ? (
           <SendOfferForm event={chosenPendingEvent} modalRef={modalRef} />
         ) : chosenSignedEvent && !isSignedEventEdit ? (
-          <SignedEventInfo event={chosenSignedEvent} modalRef={modalRef} />
+          <SignedEventInfo
+            event={chosenSignedEvent}
+            modalRef={modalRef}
+            setChosenPendingEvent={setChosenPendingEvent}
+            setChosenSignedEvent={setChosenSignedEvent}
+          />
         ) : chosenSignedEvent && isSignedEventEdit ? (
           <SignedEventEdit
             event={chosenSignedEvent}

@@ -1,5 +1,9 @@
-import React, { FormEvent, useRef } from "react";
-import { fetchEvents, PendingEvent } from "../../../store/events/slice.ts";
+import React, { FormEvent, SetStateAction, useRef } from "react";
+import {
+  fetchEvents,
+  PendingEvent,
+  SignedEvent,
+} from "../../../store/events/slice.ts";
 import styles from "./PendingClientEvent.module.css";
 import Button from "../Button/Button.tsx";
 import PendingEventServiceList from "../PendingEventServiceList/PendingEventServiceList.tsx";
@@ -14,11 +18,15 @@ import { Link } from "react-router-dom";
 type PendingClientEventProps = {
   event: PendingEvent;
   modalRef: React.RefObject<HTMLDialogElement>;
+  setChosenSignedEvent?: React.Dispatch<SetStateAction<SignedEvent | null>>;
+  setChosenPendingEvent?: React.Dispatch<SetStateAction<PendingEvent | null>>;
 };
 
 const PendingClientEvent: React.FC<PendingClientEventProps> = ({
   event,
   modalRef,
+  setChosenPendingEvent,
+  setChosenSignedEvent,
 }) => {
   const { accessToken } = useAppSelector((state) => state.user);
   const deleteModalRef = useRef<HTMLDialogElement | null>(null);
@@ -159,6 +167,8 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
           <Button
             buttonEvent={() => {
               modalRef?.current?.close();
+              if (setChosenPendingEvent) setChosenPendingEvent(null);
+              if (setChosenSignedEvent) setChosenSignedEvent(null);
             }}
             styles={{
               backgroundColor: "var(--dark-green)",

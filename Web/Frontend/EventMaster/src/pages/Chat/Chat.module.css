@@ -1,5 +1,7 @@
 .container {
-    min-height: calc(100vh - 65px - 30px - 2rem);
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 65px - 30px - 2rem);
     width: 95%;
     margin: 1rem auto;
 
@@ -33,11 +35,13 @@
         }
     }
 
-    .chat-body{
+    .chat-body {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
-        margin-top: 2rem;
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-bottom: 5rem;
+        min-height: 0;
     }
 
     .input-container{
@@ -47,6 +51,7 @@
         position: fixed;
         bottom: 35px;
         border: 2px solid var(--dark-blue);
+        background-color: var(--light-purple);
         width: 95%;
 
         .icon{

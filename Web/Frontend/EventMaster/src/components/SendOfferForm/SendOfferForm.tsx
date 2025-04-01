@@ -20,7 +20,7 @@ type SendOfferFormProps = {
 };
 
 const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
-  const { accessToken } = useAppSelector((state) => state.user);
+  const { user, chats, accessToken } = useAppSelector((state) => state.user);
   const navigate = useNavigate();
   const [gifts, setGifts] = useState<string[] | null>(null);
   const danger = (message: string) => {
@@ -165,7 +165,17 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
         <div className={styles["buttons"]}>
           <div className={`${styles["item"]} ${styles["buttons"]}`}>
             <Button
-              buttonEvent={() => {}}
+              buttonEvent={() => {
+                const found = chats
+                  ?.filter((chat) => !!chat.partner)
+                  ?.find((chat) => chat.partner.userName === event?.clientName);
+                navigate(`/chat/${found ? found?.id : -1}`, {
+                  state: {
+                    newPartnerId: !found ? user?.id?.toString() : null,
+                    newPartnerUsername: found?.partner?.userName,
+                  },
+                });
+              }}
               styles={{
                 backgroundColor: "var(--bright-green)",
                 color: "var(--white)",

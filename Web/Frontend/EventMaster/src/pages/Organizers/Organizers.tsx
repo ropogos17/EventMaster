@@ -12,9 +12,12 @@ import Modal from "../../components/Modal/Modal.tsx";
 import RatingStars from "../../components/RatingStars/RatingStars.tsx";
 import ReviewCard from "../../components/ReviewCard/ReviewCard.tsx";
 import ContactInfos from "../../components/ContactInfos/ContactInfos.tsx";
+import Button from "../../components/Button/Button.tsx";
+import { useNavigate } from "react-router-dom";
 
 const Organizers = () => {
   const { organizers } = useAppSelector((state) => state.organizers);
+  const { user, chats } = useAppSelector((state) => state.user);
   const [selectedFilterCategory, setSelectedFilterCategory] = useState<
     string | null
   >(null);
@@ -27,6 +30,7 @@ const Organizers = () => {
     null,
   );
   const modalRef = useRef<HTMLDialogElement | null>(null);
+  const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
 
@@ -144,6 +148,47 @@ const Organizers = () => {
             </span>
           )}
         </div>
+
+        {user?.role === "Client" && (
+          <div className={styles["buttons"]}>
+            <Button
+              buttonEvent={() => {
+                const found = chats
+                  ?.filter((chat) => !!chat.partner)
+                  ?.find(
+                    (chat) => chat.partner.organizerId === chosenOrganizer?.id,
+                  );
+                navigate(`/chat/${found ? found?.id : -1}`, {
+                  state: {
+                    newPartnerId: !found
+                      ? chosenOrganizer?.id?.toString()
+                      : null,
+                    newPartnerUsername: chosenOrganizer?.userName,
+                  },
+                });
+              }}
+              styles={{
+                backgroundColor: "var(--bright-green)",
+                color: "var(--white)",
+                padding: "0.5rem 2rem",
+              }}
+            >
+              Chat
+            </Button>
+            <Button
+              buttonEvent={() => {
+                modalRef?.current?.close();
+              }}
+              styles={{
+                backgroundColor: "var(--blue)",
+                color: "var(--white)",
+                padding: "0.5rem 2rem",
+              }}
+            >
+              Bezárás
+            </Button>
+          </div>
+        )}
       </Modal>
 
       <Title styles={{ fontSize: "1.8rem" }}>Szervezők</Title>
@@ -214,7 +259,7 @@ const Organizers = () => {
         <div className={styles["organizers"]}>
           {filteredOrganizers.map((organizer) => {
             return (
-              <div className={styles["organizer-item"]}>
+              <div className={styles["organizer-item"]} key={organizer.id}>
                 <ShortInfoCard
                   type={"dark"}
                   key={organizer.id}

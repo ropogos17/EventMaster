@@ -89,7 +89,9 @@ namespace EventMaster.Controllers
                 .Include(o => o.Events)
                 .ThenInclude(e => e.EventType)
                 .Include(o => o.EventTypes)
-                .Include(o => o.Chats).Include(o => o.Reviews)
+                .Include(o => o.Chats)
+                .ThenInclude(c => c.Messages)
+                .Include(o => o.Reviews)
                 .FirstOrDefaultAsync(o => o.Id == organizerId);
             if (organizer == null)
                 return NotFound(new

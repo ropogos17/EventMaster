@@ -102,6 +102,7 @@ type BaseEvent = {
 };
 
 export type PendingEvent = BaseEvent & {
+  clientName?: string;
   eventType?: string;
   topData?: {
     name: string;
@@ -132,6 +133,10 @@ export type SignedEvent = BaseEvent & {
       id: number;
       userName: string;
     };
+  };
+  client: {
+    id: string;
+    userName: string;
   };
   otherInformation: {
     createdAt: string;

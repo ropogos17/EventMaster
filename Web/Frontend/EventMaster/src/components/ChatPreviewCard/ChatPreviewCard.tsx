@@ -11,6 +11,7 @@ type ChatPreviewCardProps = {
   time?: string;
   chatUser?: User | null;
   children?: React.ReactNode;
+  hasSeen: boolean;
 };
 
 const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
@@ -18,6 +19,7 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
   chatUser,
   children,
   time,
+  hasSeen,
 }) => {
   const { accessToken } = useAppSelector((state) => state.user);
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -51,7 +53,12 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
         )}
         <div className={styles["children-data"]}>
           <span className={styles["title"]}>{title}</span>
-          <span className={styles["children"]}>{children}</span>
+          <span
+            className={styles["children"]}
+            style={{ fontWeight: hasSeen ? "bold" : "normal" }}
+          >
+            {children}
+          </span>
         </div>
       </div>
       <span>{time}</span>

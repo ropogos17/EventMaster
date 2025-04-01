@@ -25,6 +25,7 @@ export type Organizer = {
   description?: string;
   allEvents?: number;
   eventTypes?: string[];
+  userId: string;
   contact: {
     email: string;
     phoneNumber: string;

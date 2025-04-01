@@ -24,6 +24,7 @@ export type User = {
   userName: string;
   role: string;
   gender?: number;
+  organizerId?: number
   twoFA: {
     id: number;
     authenticator: boolean;
@@ -79,17 +80,50 @@ export type DetailedUserDataType = {
   };
 };
 
+type Chat = {
+  id: number;
+  hasSeenLastMessage: boolean;
+  isSupport: boolean;
+  lastMessage: {
+    id: number;
+    createdAt: Date;
+    messageText: string;
+    seenAt?: Date;
+    senderId: string;
+    sender: User;
+  };
+  partner: User
+};
+
 type UserState = {
   user: User | null;
   detailedUserData: DetailedUserDataType | null;
   accessToken: string | null;
+  chats: Chat[] | null;
 };
 
 const initialState: UserState = {
   user: null,
   detailedUserData: null,
   accessToken: null,
+  chats: null,
 };
+
+export const fetchChats = createAsyncThunk(
+  "user/fetchChats",
+  async (accessToken: string, { dispatch }) => {
+    try {
+      const res = await axiosInstance.get("/api/chat", {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      dispatch(setChats(res?.data?.chats));
+    } catch (e) {
+      console.error(e);
+    }
+  },
+);
 
 export const fetchUserProfile = createAsyncThunk(
   "user/fetchUserProfile",
@@ -156,11 +190,15 @@ export const userSlice = createSlice({
     ) => {
       state.detailedUserData = action.payload;
     },
+    setChats: (state, action: PayloadAction<Chat[] | null>) => {
+      state.chats = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addCase("LOGOUT", () => initialState);
   },
 });
 
-export const { login, setUser, setDetailedUserData } = userSlice.actions;
+export const { login, setUser, setDetailedUserData, setChats } =
+  userSlice.actions;
 export default userSlice.reducer;

@@ -12,6 +12,7 @@ type ModalProps = {
   backButtonFontSize?: string;
   maxWidth?: number;
   children?: React.ReactNode;
+  onClose?: () => void;
 };
 
 const Modal: React.FC<ModalProps> = ({
@@ -22,6 +23,7 @@ const Modal: React.FC<ModalProps> = ({
   backButtonFontSize = "1.5rem",
   maxWidth,
   children,
+  onClose,
 }) => {
   return (
     <dialog
@@ -36,6 +38,7 @@ const Modal: React.FC<ModalProps> = ({
               : "var(--pale-green)",
         maxWidth: maxWidth || 1100,
       }}
+      onClose={onClose}
     >
       <header>
         <FontAwesomeIcon
