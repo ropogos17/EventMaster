@@ -767,6 +767,9 @@ const MyAccount = () => {
             ? "Kétlépcsős azonosítás kikapcsolása"
             : "Kétlépcsős azonosítás bekapcsolása"
         }
+        onClose={() => {
+          setVerifyTwoFaSetup(false);
+        }}
       >
         <div className={styles["twofa-container"]}>
           <Toaster position={"bottom-center"} />
