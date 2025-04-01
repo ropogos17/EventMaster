@@ -17,6 +17,7 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import {
   fetchDetailedUserData,
   fetchUserProfile,
+  setIsLoading,
 } from "../../../store/user/slice.ts";
 import axios from "axios";
 
@@ -45,9 +46,7 @@ export type CouponType = {
 const NewEvent = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, accessToken, detailedUserData } = useAppSelector(
-    (state) => state.user,
-  );
+  const { user, detailedUserData } = useAppSelector((state) => state.user);
   const { eventTypes } = useAppSelector((state) => state.events);
   const [chosenTemplate, setChosenTemplate] = useState<NewEventTemplate | null>(
     null,
@@ -178,24 +177,17 @@ const NewEvent = () => {
       }
 
       if (!!errors === false) {
-        const res = await axiosInstance.post(
-          "/api/client/event/add",
-          {
-            EventType: type,
-            Name: name,
-            Description: description,
-            Date: combinedDate,
-            PreferedCity: preferredCity,
-            PreferedCapacity: capacity,
-            Services: chosenTemplate?.services,
-            CouponIds: usedCoupons.map((item) => item.id),
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        );
+        dispatch(setIsLoading(true));
+        const res = await axiosInstance.post("/api/client/event/add", {
+          EventType: type,
+          Name: name,
+          Description: description,
+          Date: combinedDate,
+          PreferedCity: preferredCity,
+          PreferedCapacity: capacity,
+          Services: chosenTemplate?.services,
+          CouponIds: usedCoupons.map((item) => item.id),
+        });
 
         if (res.status === 200) {
           navigate("/");
@@ -203,15 +195,12 @@ const NewEvent = () => {
             variant: "success",
             autoHideDuration: 5000,
           });
-          if (accessToken) {
-            dispatch(
-              fetchDetailedUserData({
-                role: user?.role || "",
-                accessToken: accessToken,
-              }),
-            );
-            dispatch(fetchUserProfile(accessToken));
-          }
+          dispatch(
+            fetchDetailedUserData({
+              role: user?.role || "",
+            }),
+          );
+          dispatch(fetchUserProfile());
         }
       }
     } catch (e) {
@@ -241,6 +230,7 @@ const NewEvent = () => {
         });
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const addService = (newService: string | null) => {

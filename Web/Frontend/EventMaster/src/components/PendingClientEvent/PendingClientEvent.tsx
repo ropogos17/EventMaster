@@ -9,10 +9,13 @@ import Button from "../Button/Button.tsx";
 import PendingEventServiceList from "../PendingEventServiceList/PendingEventServiceList.tsx";
 import Modal from "../Modal/Modal.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import { useAppDispatch } from "../../../store/hooks.ts";
 import { enqueueSnackbar } from "notistack";
 import axios from "axios";
-import { fetchDetailedUserData } from "../../../store/user/slice.ts";
+import {
+  fetchDetailedUserData,
+  setIsLoading,
+} from "../../../store/user/slice.ts";
 import { Link } from "react-router-dom";
 
 type PendingClientEventProps = {
@@ -28,27 +31,21 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
   setChosenPendingEvent,
   setChosenSignedEvent,
 }) => {
-  const { accessToken } = useAppSelector((state) => state.user);
   const deleteModalRef = useRef<HTMLDialogElement | null>(null);
   const dispatch = useAppDispatch();
 
   const deleteEvent = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    dispatch(setIsLoading(true));
     try {
-      const res = await axiosInstance.delete(`api/client/event/${event.id}`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const res = await axiosInstance.delete(`api/client/event/${event.id}`);
       if (res.status === 200) {
         enqueueSnackbar("Esemény törlése sikeres!", {
           variant: "success",
           autoHideDuration: 5000,
         });
-        if (accessToken) {
-          dispatch(fetchEvents({ accessToken, role: "Client" }));
-          dispatch(fetchDetailedUserData({ accessToken, role: "Client" }));
-        }
+        dispatch(fetchEvents({ role: "Client" }));
+        dispatch(fetchDetailedUserData({ role: "Client" }));
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -57,13 +54,11 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
             variant: "error",
             autoHideDuration: 5000,
           });
-          return;
         } else if (e?.status === 400 || e?.status === 422) {
           enqueueSnackbar(e?.response?.data?.message, {
             variant: "error",
             autoHideDuration: 5000,
           });
-          return;
         }
       } else {
         enqueueSnackbar("Hiba történt a törlés során!", {
@@ -71,6 +66,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
           autoHideDuration: 5000,
         });
       }
+      dispatch(setIsLoading(false));
     }
     deleteModalRef.current?.close();
     modalRef.current?.close();

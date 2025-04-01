@@ -15,6 +15,7 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { fetchLocations } from "../../../store/events/slice.ts";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type LocationAndAppointmentType = {
   type: "Signed" | "Pending";
@@ -37,7 +38,6 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
 }) => {
   const dispatch = useAppDispatch();
   const { locations } = useAppSelector((state) => state.events);
-  const { accessToken } = useAppSelector((state) => state.user);
   const [showNewLocation, setShowNewLocation] = useState<boolean>(false);
   const newLocationNameRef = useRef<HTMLInputElement | null>(null);
   const newLocationRef = useRef<HTMLInputElement | null>(null);
@@ -115,19 +115,12 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
       }
 
       if (!!errors === false) {
-        const res = await axiosInstance.post(
-          "/api/organizer/add-location",
-          {
-            Name: name,
-            Address: address,
-            Capacity: capacity,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        );
+        dispatch(setIsLoading(true));
+        const res = await axiosInstance.post("/api/organizer/add-location", {
+          Name: name,
+          Address: address,
+          Capacity: capacity,
+        });
 
         if (res.status === 200) {
           if (newLocationRef.current) newLocationRef.current.value = "";
@@ -135,7 +128,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           if (newCapacityRef.current) newCapacityRef.current.value = "";
           success("Sikeres mentés!");
           setShowNewLocation(false);
-          if (accessToken) dispatch(fetchLocations(accessToken));
+          dispatch(fetchLocations());
         }
       }
     } catch (e) {
@@ -143,6 +136,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
         danger(e?.response?.data?.message);
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

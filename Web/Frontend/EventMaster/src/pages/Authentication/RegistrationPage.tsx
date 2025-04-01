@@ -10,6 +10,8 @@ import Select from "../../components/Select/Select.tsx";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
+import { setIsLoading } from "../../../store/user/slice.ts";
+import { useAppDispatch } from "../../../store/hooks.ts";
 
 type ValidationErrorType = {
   name?: string;
@@ -21,6 +23,7 @@ type ValidationErrorType = {
 };
 
 const RegistrationPage = () => {
+  const dispatch = useAppDispatch();
   const [errors, setErrors] = useState<ValidationErrorType | null>(null);
   const navigate = useNavigate();
 
@@ -87,6 +90,7 @@ const RegistrationPage = () => {
       }
 
       if (!!errors === false) {
+        dispatch(setIsLoading(true));
         const res = await axiosInstance.post("/api/auth/register", {
           Username: name,
           Email: email,
@@ -134,6 +138,7 @@ const RegistrationPage = () => {
         });
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

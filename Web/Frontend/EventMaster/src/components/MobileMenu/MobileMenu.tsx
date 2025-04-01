@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type MobileMenuProps = {
   setShowMobileMenu: React.Dispatch<SetStateAction<boolean>>;
@@ -18,17 +19,14 @@ type MobileMenuProps = {
 
 const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
   const [showChooseLanguage, setShowChooseLanguage] = useState(false);
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const logout = async () => {
+    dispatch(setIsLoading(true));
     try {
-      const res = await axiosInstance.post("/api/auth/logout", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const res = await axiosInstance.post("/api/auth/logout");
       if (res.status === 200) {
         navigate("/auth/login");
         setShowMobileMenu(false);
@@ -38,6 +36,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
       console.error(e);
       alert("Hiba történt a kijelentkezés során!");
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

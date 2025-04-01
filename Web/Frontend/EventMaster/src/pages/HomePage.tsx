@@ -9,16 +9,14 @@ import HomeReviewCard from "../components/HomeReviewCard/HomeReviewCard.tsx";
 import { useNavigate } from "react-router-dom";
 
 const HomePage = () => {
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user && accessToken) {
-      dispatch(
-        fetchDetailedUserData({ accessToken: accessToken, role: user?.role }),
-      );
-      dispatch(fetchEventTypes(accessToken));
+    if (user) {
+      dispatch(fetchDetailedUserData({ role: user?.role }));
+      dispatch(fetchEventTypes());
     }
   }, [user]);
 

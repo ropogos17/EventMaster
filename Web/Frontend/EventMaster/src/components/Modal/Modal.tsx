@@ -3,6 +3,7 @@ import styles from "./Modal.module.css";
 import Title from "../Title/Title.tsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronLeft } from "@fortawesome/free-solid-svg-icons";
+import { useAppSelector } from "../../../store/hooks.ts";
 
 type ModalProps = {
   title: string;
@@ -25,6 +26,7 @@ const Modal: React.FC<ModalProps> = ({
   children,
   onClose,
 }) => {
+  const { isLoading } = useAppSelector((state) => state.user);
   return (
     <dialog
       ref={modalRef}

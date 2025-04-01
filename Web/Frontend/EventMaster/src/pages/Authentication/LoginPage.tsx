@@ -14,10 +14,7 @@ import { FormEvent, useState } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import {
-  fetchUserProfile,
-  login as userLogin,
-} from "../../../store/user/slice";
+import { fetchUserProfile, setIsLoading } from "../../../store/user/slice";
 import { useAppDispatch } from "../../../store/hooks.ts";
 
 const LoginPage = () => {
@@ -43,8 +40,7 @@ const LoginPage = () => {
         if (res.data?.type === "TwoFactorAuth") {
           setTwoFaUserId(res.data?.userId);
         } else {
-          dispatch(userLogin(res?.data?.accessToken));
-          dispatch(fetchUserProfile(res?.data?.accessToken));
+          dispatch(fetchUserProfile());
           navigate("/");
         }
       }
@@ -76,6 +72,8 @@ const LoginPage = () => {
         return;
       }
 
+      dispatch(setIsLoading(true));
+
       const res = await axiosInstance.post("/api/2fa/verify-login", {
         userId: twoFaUserId,
         code: twoFaCode,
@@ -85,8 +83,7 @@ const LoginPage = () => {
 
       if (res.status === 200) {
         setTwoFaUserId(null);
-        dispatch(userLogin(res?.data?.accessToken));
-        dispatch(fetchUserProfile(res?.data?.accessToken));
+        dispatch(fetchUserProfile());
         navigate("/");
       }
     } catch (e) {
@@ -94,6 +91,7 @@ const LoginPage = () => {
         setError(e?.response?.data?.message);
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

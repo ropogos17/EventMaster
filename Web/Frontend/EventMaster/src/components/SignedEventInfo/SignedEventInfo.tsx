@@ -15,6 +15,7 @@ import ProgressBar from "../ProgessBar/ProgressBar.tsx";
 import axios from "axios";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import toast, { Toaster } from "react-hot-toast";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type SignedEventInfoProps = {
   event?: SignedEvent | null;
@@ -29,7 +30,7 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
   setChosenSignedEvent,
   setChosenPendingEvent,
 }) => {
-  const { user, accessToken, chats } = useAppSelector((state) => state.user);
+  const { user, chats } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const isEventInProgress =
@@ -52,13 +53,11 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
         danger("Számlázási cím nélkül nem tekinthető meg a számla!");
         return;
       }
+      dispatch(setIsLoading(true));
       const res = await axiosInstance.get(
         `/api/client/events/${event?.id}/generate-pdf`,
         {
           responseType: "blob",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
         },
       );
       if (res.status === 200) {
@@ -75,6 +74,7 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

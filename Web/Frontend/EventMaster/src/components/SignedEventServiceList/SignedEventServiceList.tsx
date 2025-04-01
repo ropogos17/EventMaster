@@ -13,6 +13,7 @@ import {
   faPlus,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type SignedEventServiceListProps = {
   currentEvent?: SignedEvent | null;
@@ -26,7 +27,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
   setCurrentEvent,
 }) => {
   const navigate = useNavigate();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const eventServices = currentEvent?.eventServices || currentEvent?.services;
   const dispatch = useAppDispatch();
@@ -56,27 +57,22 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
       return;
     }
 
+    dispatch(setIsLoading(true));
+
     try {
       const res = await axiosInstance.put(
         `/api/organizer/events/${eventId}/change-event-status/${eventServiceId}`,
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
       if (res.status === 200) {
-        if (accessToken) {
-          if (events) {
-            dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
-          }
-          if (setCurrentEvent)
-            setCurrentEvent({
-              ...res?.data?.event,
-              location: currentEvent?.location,
-            });
+        if (events) {
+          dispatch(fetchEvents({ role: user?.role || "" }));
         }
+        if (setCurrentEvent)
+          setCurrentEvent({
+            ...res?.data?.event,
+            location: currentEvent?.location,
+          });
         success("Sikeres módosítás!");
       }
     } catch (e) {
@@ -89,6 +85,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

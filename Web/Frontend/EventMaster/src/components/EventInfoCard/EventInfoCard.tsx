@@ -10,6 +10,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../Modal/Modal.tsx";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type EventInfoCardProps = {
   event: SignedEvent;
@@ -26,22 +27,18 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   const isEventInProgress =
     new Date(event?.topData?.date || event?.date || "") > new Date();
 
   const cancelEvent = async () => {
+    dispatch(setIsLoading(true));
     try {
       const res = await axiosInstance.put(
         `/api/client/event/${event.id}/cancel`,
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
       if (res.status === 200) {
         enqueueSnackbar(
@@ -51,8 +48,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
             autoHideDuration: 5000,
           },
         );
-        if (accessToken)
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        dispatch(fetchEvents({ role: user?.role || "" }));
         modalRef?.current?.close();
       }
     } catch (e) {
@@ -68,30 +64,22 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const cancelDecision = async (decision: "Accept" | "Decline") => {
+    dispatch(setIsLoading(true));
     try {
       let res;
       if (decision === "Decline") {
         res = await axiosInstance.put(
           `/api/organizer/events/${event.id}/cancel-decline`,
           {},
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
         );
       } else {
         res = await axiosInstance.put(
           `/api/organizer/events/${event.id}/cancel-accept`,
           {},
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
         );
       }
       if (res.status === 200) {
@@ -102,8 +90,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
             autoHideDuration: 5000,
           },
         );
-        if (accessToken)
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        dispatch(fetchEvents({ role: user?.role || "" }));
         modalRef?.current?.close();
       }
     } catch (e) {
@@ -119,6 +106,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

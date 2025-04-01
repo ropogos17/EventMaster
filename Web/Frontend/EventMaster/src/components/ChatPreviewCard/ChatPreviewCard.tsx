@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useAppSelector } from "../../../store/hooks.ts";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import styles from "./ChatPreviewCard.module.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
-import { User } from "../../../store/user/slice.ts";
+import { setIsLoading, User } from "../../../store/user/slice.ts";
+import { useAppDispatch } from "../../../store/hooks.ts";
 
 type ChatPreviewCardProps = {
   title: string;
@@ -21,7 +21,7 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
   time,
   hasSeen,
 }) => {
-  const { accessToken } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<string | null>(null);
 
   useEffect(() => {
@@ -31,14 +31,13 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
   }, [chatUser]);
 
   const fetchAvatar = async () => {
+    dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
       responseType: "blob",
     });
     const imageUrl = URL.createObjectURL(res.data);
     setAvatar(imageUrl);
+    dispatch(setIsLoading(false));
   };
 
   return (

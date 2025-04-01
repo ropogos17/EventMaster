@@ -12,6 +12,7 @@ import Button from "../../components/Button/Button.tsx";
 import PendingEventServiceList from "../../components/PendingEventServiceList/PendingEventServiceList.tsx";
 import { enqueueSnackbar } from "notistack";
 import axios from "axios";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 export type OfferType = {
   id: number;
@@ -41,10 +42,9 @@ export type OfferType = {
 
 const fetchOffers = async (
   eventId: string | undefined,
-  token: string | null,
   role: string | undefined,
 ) => {
-  if (!eventId || !token) return [];
+  if (!eventId) return [];
 
   const endpoint =
     role === "Client"
@@ -55,16 +55,14 @@ const fetchOffers = async (
 
   if (!endpoint) return [];
 
-  const res = await axiosInstance.get(endpoint, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const res = await axiosInstance.get(endpoint);
 
   return res.data.offers;
 };
 
 const Offers = () => {
   const dispatch = useAppDispatch();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const { id } = useParams();
   const navigate = useNavigate();
@@ -78,7 +76,7 @@ const Offers = () => {
 
   const { data: offers, isLoading } = useQuery<OfferType[]>({
     queryKey: ["offers", id, role],
-    queryFn: () => fetchOffers(id, accessToken, role),
+    queryFn: () => fetchOffers(id, role),
     enabled: !!id && (role === "Client" || role === "Organizer"),
   });
 
@@ -89,18 +87,14 @@ const Offers = () => {
   }, [id, navigate]);
 
   const acceptOffer = async () => {
+    dispatch(setIsLoading(true));
     try {
       const res = await axiosInstance.post(
         `/api/client/event/${id}/accept-offer/${chosenOffer?.id}`,
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
       if (res.status === 200) {
-        if (accessToken) dispatch(fetchEvents({ role: "Client", accessToken }));
+        dispatch(fetchEvents({ role: "Client" }));
         navigate("/");
         enqueueSnackbar("Ajánlat sikeresen elfogadva!", {
           variant: "success",
@@ -115,17 +109,14 @@ const Offers = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const deleteOffer = async () => {
+    dispatch(setIsLoading(true));
     try {
       const res = await axiosInstance.delete(
         `/api/organizer/offers/${chosenOffer?.id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
 
       if (res.status === 200) {
@@ -144,6 +135,7 @@ const Offers = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

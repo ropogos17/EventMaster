@@ -28,7 +28,7 @@ import SignedEventEdit from "../SignedEventEdit/SignedEventEdit.tsx";
 const Dashboard = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const [showPendingEvents, setShowPendingEvents] = useState<boolean>(false);
   const [showSignedEvents, setShowSignedEvents] = useState<boolean>(false);
@@ -40,10 +40,8 @@ const Dashboard = () => {
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
-    if (accessToken) {
-      dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
-      dispatch(fetchLocations(accessToken));
-    }
+    dispatch(fetchEvents({ role: user?.role || "" }));
+    dispatch(fetchLocations());
   }, []);
 
   const sortedEvents = [...(events?.signedEvents || [])].sort((a, b) => {

@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../Modal/Modal.tsx";
 import Input from "../Input/Input.tsx";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type SignedEventEditProps = {
   event?: SignedEvent | null;
@@ -35,7 +36,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
   setChosenSignedEvent,
 }) => {
   const { locations } = useAppSelector((state) => state.events);
-  const { user, accessToken, chats } = useAppSelector((state) => state.user);
+  const { user, chats } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const invoiceRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -88,22 +89,18 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         return;
       }
 
+      dispatch(setIsLoading(true));
+
       const res = await axiosInstance.put(
         `/api/organizer/events/${currentEvent?.id}/date-and-location`,
         {
           newLocationId: location,
           newDate: combinedDate,
         },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
 
       if (res.status === 200) {
-        if (accessToken)
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        dispatch(fetchEvents({ role: user?.role || "" }));
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
           autoHideDuration: 5000,
@@ -119,25 +116,22 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const payEvent = async () => {
+    dispatch(setIsLoading(true));
     try {
       const res = await axiosInstance.put(
         `/api/organizer/events/${currentEvent?.id}/pay`,
         {},
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
       );
       if (res.status === 200) {
         success("Esemény sikeresen kifizetve!");
-        if (accessToken)
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        dispatch(fetchEvents({ role: user?.role || "" }));
         if (setChosenSignedEvent) setChosenSignedEvent(res?.data?.event);
         payModalRef?.current?.close();
+        modalRef?.current?.close();
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -149,9 +143,11 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(setIsLoading(true));
     const file = e.target.files?.[0];
     if (file) {
       const formData = new FormData();
@@ -161,15 +157,8 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         await axiosInstance.post(
           `/api/organizer/events/${currentEvent?.id}/upload-invoice-pdf`,
           formData,
-          {
-            headers: {
-              "Content-Type": "multipart/form-data",
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
         );
-        if (accessToken)
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
+        dispatch(fetchEvents({ role: user?.role || "" }));
         success("Sikeres számlabeküldés!");
       } catch (e) {
         if (axios.isAxiosError(e)) {
@@ -182,15 +171,14 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const getInvoicePdf = async (pdfApi: string) => {
+    dispatch(setIsLoading(true));
     try {
       const res = await axiosInstance.get(pdfApi, {
         responseType: "blob",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
       });
       if (res.status === 200) {
         const url = window.URL.createObjectURL(
@@ -206,6 +194,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

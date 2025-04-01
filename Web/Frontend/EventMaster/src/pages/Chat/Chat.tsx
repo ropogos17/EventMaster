@@ -1,5 +1,5 @@
 import styles from "./Chat.module.css";
-import { useAppSelector } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { FormEvent, useEffect, useState, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -13,7 +13,7 @@ import ChatMessage from "../../components/ChatMessage/ChatMessage.tsx";
 import Input from "../../components/Input/Input.tsx";
 import Button from "../../components/Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { User } from "../../../store/user/slice.ts";
+import { setIsLoading, User } from "../../../store/user/slice.ts";
 import axios from "axios";
 import { enqueueSnackbar } from "notistack";
 
@@ -27,10 +27,11 @@ type Message = {
 };
 
 const Chat = () => {
+  const dispatch = useAppDispatch();
   const location = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, accessToken, chats } = useAppSelector((state) => state.user);
+  const { user, chats } = useAppSelector((state) => state.user);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const chat = id ? chats?.find((c) => c.id === parseInt(id)) : null;
   const messageRef = useRef<HTMLInputElement | null>(null);
@@ -50,12 +51,10 @@ const Chat = () => {
   }, [chat]);
 
   const fetchMessages = async () => {
-    const res = await axiosInstance.get(`/api/chat/${chat?.id}/messages`, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    });
+    dispatch(setIsLoading(true));
+    const res = await axiosInstance.get(`/api/chat/${chat?.id}/messages`);
     setMessages(res.data.messages);
+    dispatch(setIsLoading(false));
   };
 
   const sendMessageForm = async (e: FormEvent<HTMLFormElement>) => {
@@ -74,11 +73,6 @@ const Chat = () => {
           {
             messageText: message,
           },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
         );
         if (res.status === 200) {
           e.currentTarget?.reset();
@@ -88,18 +82,10 @@ const Chat = () => {
           await fetchMessages();
         }
       } else {
-        const res = await axiosInstance.post(
-          `/api/chat/create`,
-          {
-            partnerId: newPartnerId,
-            message: message,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        );
+        const res = await axiosInstance.post(`/api/chat/create`, {
+          partnerId: newPartnerId,
+          message: message,
+        });
         if (res.status === 200) {
           navigate(`/chat/${res?.data?.chat?.id}`);
         }

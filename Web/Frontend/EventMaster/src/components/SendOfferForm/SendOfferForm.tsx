@@ -9,10 +9,11 @@ import { enqueueSnackbar } from "notistack";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { useAppSelector } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import toast, { Toaster } from "react-hot-toast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { setIsLoading } from "../../../store/user/slice.ts";
 
 type SendOfferFormProps = {
   event: PendingEvent;
@@ -20,7 +21,8 @@ type SendOfferFormProps = {
 };
 
 const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
-  const { user, chats, accessToken } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  const { user, chats } = useAppSelector((state) => state.user);
   const navigate = useNavigate();
   const [gifts, setGifts] = useState<string[] | null>(null);
   const danger = (message: string) => {
@@ -78,6 +80,8 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
         return;
       }
 
+      dispatch(setIsLoading(true));
+
       const res = await axiosInstance.post(
         `/api/organizer/events/${event.id}/add-offer`,
         {
@@ -85,11 +89,6 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
           LocationId: location,
           OfferEventServices: priceFields,
           OfferGifts: gifts || [],
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
         },
       );
 
@@ -112,6 +111,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

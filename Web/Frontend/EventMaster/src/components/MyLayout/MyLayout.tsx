@@ -7,7 +7,6 @@ import {
   fetchChats,
   fetchDetailedUserData,
   fetchUserProfile,
-  login,
 } from "../../../store/user/slice.ts";
 import Header from "../Header/Header.tsx";
 import {
@@ -17,6 +16,7 @@ import {
 } from "../../../store/events/slice.ts";
 import Footer from "../Footer/Footer.tsx";
 import { fetchOrganizers } from "../../../store/organizers/slice.ts";
+import LoadingOverlay from "@speedy4all/react-loading-overlay";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -27,7 +27,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const location = useLocation();
   const { pathname } = location;
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, isLoading } = useAppSelector((state) => state.user);
 
   useEffect(() => {
     dispatch(fetchOrganizers());
@@ -37,26 +37,21 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const refreshToken = async () => {
     try {
       const res = await axiosInstance.post("/api/auth/refresh-token");
-      dispatch(login(res?.data?.accessToken));
       if (res.status === 200) {
-        const userRes = await dispatch(
-          fetchUserProfile(res?.data?.accessToken),
-        ).unwrap();
+        const userRes = await dispatch(fetchUserProfile()).unwrap();
         dispatch(
           fetchDetailedUserData({
-            accessToken: res?.data?.accessToken,
             role: userRes?.data?.roles[0],
           }),
         );
-        dispatch(fetchEventTypes(res?.data?.accessToken));
+        dispatch(fetchEventTypes());
         dispatch(
           fetchEvents({
-            accessToken: res?.data?.accessToken,
             role: userRes?.data?.roles[0],
           }),
         );
-        dispatch(fetchLocations(res?.data?.accessToken));
-        dispatch(fetchChats(res?.data?.accessToken));
+        dispatch(fetchLocations());
+        dispatch(fetchChats());
         if (
           userRes?.status === 200 &&
           (pathname === "/auth/login" || pathname === "/auth/register")
@@ -89,11 +84,13 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
 
   return (
     <>
-      {isHeader && <Header />}
-      {children}
-      {pathname !== "/auth/login" && pathname !== "/auth/register" && (
-        <Footer />
-      )}
+      <LoadingOverlay active={isLoading} spinner text={"Kérem várjon..."}>
+        {isHeader && <Header />}
+        {children}
+        {pathname !== "/auth/login" && pathname !== "/auth/register" && (
+          <Footer />
+        )}
+      </LoadingOverlay>
     </>
   );
 };

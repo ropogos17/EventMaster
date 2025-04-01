@@ -18,6 +18,7 @@ import { useNavigate } from "react-router-dom";
 import {
   fetchDetailedUserData,
   fetchUserProfile,
+  setIsLoading,
 } from "../../../store/user/slice.ts";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../../components/Modal/Modal.tsx";
@@ -54,9 +55,7 @@ type ChangePasswordValidationType = {
 const MyAccount = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, detailedUserData, accessToken } = useAppSelector(
-    (state) => state.user,
-  );
+  const { user, detailedUserData } = useAppSelector((state) => state.user);
   const { eventTypes } = useAppSelector((state) => state.events);
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
@@ -108,18 +107,18 @@ const MyAccount = () => {
   }, [detailedUserData]);
 
   const fetchAvatar = async () => {
+    dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
       responseType: "blob",
     });
     const imageUrl = URL.createObjectURL(res.data);
     setAvatar(imageUrl);
+    dispatch(setIsLoading(false));
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    dispatch(setIsLoading(true));
     if (file) {
       const formData = new FormData();
       formData.append("avatar", file);
@@ -128,10 +127,9 @@ const MyAccount = () => {
         await axiosInstance.put("/api/user/avatar", formData, {
           headers: {
             "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${accessToken}`,
           },
         });
-        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        dispatch(fetchUserProfile());
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
           autoHideDuration: 5000,
@@ -153,6 +151,7 @@ const MyAccount = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const saveBasicData = async (e: FormEvent<HTMLFormElement>) => {
@@ -231,10 +230,10 @@ const MyAccount = () => {
     }
 
     if (!!basicDataErrors === false) {
+      dispatch(setIsLoading(true));
       try {
         if (role === "Client") {
           const numberGender = gender === "male" ? 0 : 1;
-
           const res = await axiosInstance.put(
             "/api/client/profile",
             {
@@ -250,14 +249,13 @@ const MyAccount = () => {
             },
             {
               headers: {
-                Authorization: `Bearer ${accessToken}`,
                 "Content-Type": "application/json",
               },
             },
           );
 
           if (res.status === 200) {
-            if (accessToken) dispatch(fetchUserProfile(accessToken));
+            dispatch(fetchUserProfile());
             enqueueSnackbar("Sikeres mentés!", {
               variant: "success",
               autoHideDuration: 5000,
@@ -279,18 +277,15 @@ const MyAccount = () => {
               },
               {
                 headers: {
-                  Authorization: `Bearer ${accessToken}`,
                   "Content-Type": "application/json",
                 },
               },
             );
 
             if (res.status === 200) {
-              if (accessToken) {
-                dispatch(fetchUserProfile(accessToken));
-                dispatch(fetchDetailedUserData({ role, accessToken }));
-                dispatch(fetchEventTypes(accessToken));
-              }
+              dispatch(fetchUserProfile());
+              dispatch(fetchDetailedUserData({ role }));
+              dispatch(fetchEventTypes());
               enqueueSnackbar("Sikeres mentés!", {
                 variant: "success",
                 autoHideDuration: 5000,
@@ -304,7 +299,6 @@ const MyAccount = () => {
           if (e?.status === 401 || e?.status === 404) {
             navigate("/auth/login");
             dispatch({ type: "LOGOUT" });
-            return;
           }
           switch (e?.response?.data?.type) {
             case "EmailError":
@@ -328,6 +322,7 @@ const MyAccount = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const saveBillingData = async (e: FormEvent<HTMLFormElement>) => {
@@ -355,25 +350,17 @@ const MyAccount = () => {
         }));
         return;
       }
-
-      const res = await axiosInstance.put(
-        "/api/user/billing",
-        {
-          Name: fullName,
-          Country: country,
-          City: city,
-          Zip: zip,
-          Address: address,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
+      dispatch(setIsLoading(true));
+      const res = await axiosInstance.put("/api/user/billing", {
+        Name: fullName,
+        Country: country,
+        City: city,
+        Zip: zip,
+        Address: address,
+      });
 
       if (res.status === 200) {
-        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        dispatch(fetchUserProfile());
         enqueueSnackbar("Sikeres mentés!", {
           variant: "success",
           autoHideDuration: 5000,
@@ -385,7 +372,6 @@ const MyAccount = () => {
         if (e?.status === 401 || e?.status === 404) {
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
-          return;
         }
 
         if (e?.status === 400) {
@@ -396,6 +382,7 @@ const MyAccount = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const changePassword = async (e: FormEvent<HTMLFormElement>) => {
@@ -442,25 +429,18 @@ const MyAccount = () => {
       }
 
       if (!!changePasswordErrors === false) {
-        const res = await axiosInstance.put(
-          "/api/user/change-password",
-          {
-            OldPassword: oldPassword,
-            NewPassword: newPassword,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          },
-        );
+        dispatch(setIsLoading(true));
+        const res = await axiosInstance.put("/api/user/change-password", {
+          OldPassword: oldPassword,
+          NewPassword: newPassword,
+        });
 
         if (res.status === 200) {
           enqueueSnackbar("Sikeres jelszóváltoztatás!", {
             variant: "success",
             autoHideDuration: 5000,
           });
-          if (accessToken) dispatch(fetchUserProfile(accessToken));
+          dispatch(fetchUserProfile());
           (e.target as HTMLFormElement).reset();
           modalRef?.current?.close();
         }
@@ -497,16 +477,14 @@ const MyAccount = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const deleteAccount = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    dispatch(setIsLoading(true));
     try {
-      const res = await axiosInstance.delete("/api/user/profile", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const res = await axiosInstance.delete("/api/user/profile");
 
       if (res.status === 200) {
         enqueueSnackbar("Sikeres fióktörlés!", {
@@ -524,13 +502,11 @@ const MyAccount = () => {
             variant: "error",
             autoHideDuration: 5000,
           });
-          return;
         } else if (e?.status === 400) {
           enqueueSnackbar(e?.response?.data?.message, {
             variant: "error",
             autoHideDuration: 5000,
           });
-          return;
         }
       } else {
         enqueueSnackbar("Hiba történt a törlés során!", {
@@ -539,15 +515,13 @@ const MyAccount = () => {
         });
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const setupAuthenticator = async () => {
     try {
-      const res = await axiosInstance.get("/api/2fa/setup", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      dispatch(setIsLoading(true));
+      const res = await axiosInstance.get("/api/2fa/setup");
       if (res.status === 200) {
         setQrCodeBase64(`data:image/png;base64,${res.data?.qrCodeBase64}`);
         setQrCodeKey(res.data?.formattedKey);
@@ -562,6 +536,7 @@ const MyAccount = () => {
         }
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const finishTwoFaSetup = async (e: FormEvent<HTMLFormElement>) => {
@@ -579,23 +554,16 @@ const MyAccount = () => {
         });
         return;
       }
-      const res = await axiosInstance.post(
-        "/api/2fa/verify-setup",
-        {
-          code,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
+      dispatch(setIsLoading(true));
+      const res = await axiosInstance.post("/api/2fa/verify-setup", {
+        code,
+      });
       if (res.status === 200) {
         enqueueSnackbar("Kétfaktoros hitelesítés beállítása sikeres!", {
           variant: "success",
           autoHideDuration: 5000,
         });
-        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        dispatch(fetchUserProfile());
         setQrCodeBase64(null);
         setQrCodeKey(null);
         setVerifyTwoFaSetup(false);
@@ -606,6 +574,7 @@ const MyAccount = () => {
         danger(e?.response?.data?.message);
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   const disableTwoFa = async (e: FormEvent<HTMLFormElement>) => {
@@ -615,7 +584,6 @@ const MyAccount = () => {
       const { twoFaPassword } = Object.fromEntries(
         formData.entries(),
       ) as Record<string, string>;
-      console.log(twoFaPassword);
       if (twoFaPassword.trim().length === 0) {
         enqueueSnackbar("A verifikációs kód megadása kötelező!", {
           variant: "error",
@@ -623,19 +591,12 @@ const MyAccount = () => {
         });
         return;
       }
-      const res = await axiosInstance.post(
-        "/api/2fa/disable",
-        {
-          password: twoFaPassword,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        },
-      );
+      dispatch(setIsLoading(true));
+      const res = await axiosInstance.post("/api/2fa/disable", {
+        password: twoFaPassword,
+      });
       if (res.status === 200) {
-        if (accessToken) dispatch(fetchUserProfile(accessToken));
+        dispatch(fetchUserProfile());
         enqueueSnackbar("Kétfaktoros azonosítás sikeresen kikapcsolva!", {
           variant: "success",
           autoHideDuration: 5000,
@@ -647,6 +608,7 @@ const MyAccount = () => {
         danger(e?.response?.data?.message);
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

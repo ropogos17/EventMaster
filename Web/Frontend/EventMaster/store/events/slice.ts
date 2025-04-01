@@ -3,13 +3,9 @@ import { axiosInstance } from "../../src/utils/axiosInstance.ts";
 
 export const fetchEventTypes = createAsyncThunk(
   "events/fetchEventTypes",
-  async (accessToken: string, { dispatch }) => {
+  async (_, { dispatch }) => {
     try {
-      const res = await axiosInstance.get("/api/user/event-types", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const res = await axiosInstance.get("/api/user/event-types");
 
       dispatch(
         setEventTypes(
@@ -26,13 +22,9 @@ export const fetchEventTypes = createAsyncThunk(
 
 export const fetchLocations = createAsyncThunk(
   "events/locations",
-  async (accessToken: string, { dispatch }) => {
+  async (_, { dispatch }) => {
     try {
-      const res = await axiosInstance.get("/api/user/locations", {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
-      });
+      const res = await axiosInstance.get("/api/user/locations");
       if (res?.status === 200) {
         dispatch(setLocations(res.data?.locations));
       }
@@ -44,26 +36,15 @@ export const fetchLocations = createAsyncThunk(
 
 export const fetchEvents = createAsyncThunk(
   "events/fetchEvents",
-  async (
-    { accessToken, role }: { accessToken: string; role: string },
-    { dispatch },
-  ) => {
+  async ({ role }: { role: string }, { dispatch }) => {
     try {
       let res;
 
       if (role === "Client") {
-        res = await axiosInstance.get("/api/client/events", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
+        res = await axiosInstance.get("/api/client/events");
         dispatch(setEvents(res.data));
       } else {
-        res = await axiosInstance.get("/api/organizer/events", {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-        });
+        res = await axiosInstance.get("/api/organizer/events");
         dispatch(setEvents(res.data.events));
       }
     } catch (e) {

@@ -4,10 +4,11 @@ import { Organizer } from "../../../store/organizers/slice.ts";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { useAppSelector } from "../../../store/hooks.ts";
 import Button from "../Button/Button.tsx";
 import { PendingEvent } from "../../../store/events/slice.ts";
 import { OfferType } from "../../pages/Offers/Offers.tsx";
+import { setIsLoading } from "../../../store/user/slice.ts";
+import { useAppDispatch } from "../../../store/hooks.ts";
 
 type ShortInfoCardProps = {
   title: string;
@@ -34,7 +35,7 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
   setChosenOffer,
   setChosenEvent,
 }) => {
-  const { accessToken } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<string | null>(null);
 
   useEffect(() => {
@@ -44,14 +45,13 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
   }, [organizer]);
 
   const fetchAvatar = async () => {
+    dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
       responseType: "blob",
     });
     const imageUrl = URL.createObjectURL(res.data);
     setAvatar(imageUrl);
+    dispatch(setIsLoading(false));
   };
 
   return (

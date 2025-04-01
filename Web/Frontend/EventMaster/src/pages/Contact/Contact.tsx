@@ -7,6 +7,8 @@ import Textarea from "../../components/Textarea/Textarea.tsx";
 import Button from "../../components/Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { enqueueSnackbar } from "notistack";
+import { setIsLoading } from "../../../store/user/slice.ts";
+import { useAppDispatch } from "../../../store/hooks.ts";
 
 type validationErrors = {
   name?: string;
@@ -15,6 +17,7 @@ type validationErrors = {
 };
 
 const Contact = () => {
+  const dispatch = useAppDispatch();
   const [validationErrors, setValidationErrors] =
     useState<validationErrors | null>(null);
 
@@ -51,6 +54,7 @@ const Contact = () => {
     }
 
     if (!!validationErrors === false) {
+      dispatch(setIsLoading(true));
       const res = await axiosInstance.post("/api/email", {
         Name: name,
         Email: email,
@@ -64,6 +68,7 @@ const Contact = () => {
         });
       }
     }
+    dispatch(setIsLoading(false));
   };
 
   return (

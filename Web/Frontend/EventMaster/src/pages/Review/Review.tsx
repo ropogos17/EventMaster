@@ -15,12 +15,13 @@ import { fetchEvents } from "../../../store/events/slice.ts";
 import {
   fetchDetailedUserData,
   fetchUserProfile,
+  setIsLoading,
 } from "../../../store/user/slice.ts";
 
 const Review = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, accessToken } = useAppSelector((state) => state.user);
+  const { user } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const [rating, setRating] = useState(5);
   const [textAreaLength, setTextAreLength] = useState<number>(0);
@@ -61,16 +62,13 @@ const Review = () => {
         return;
       }
 
+      dispatch(setIsLoading(true));
+
       const res = await axiosInstance.post(
         `/api/client/event/${event?.id}/review`,
         {
           rating,
           comment: review,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
         },
       );
       if (res.status === 200) {
@@ -78,13 +76,9 @@ const Review = () => {
           variant: "success",
           autoHideDuration: 5000,
         });
-        if (accessToken) {
-          dispatch(fetchEvents({ accessToken, role: user?.role || "" }));
-          dispatch(fetchUserProfile(accessToken));
-          dispatch(
-            fetchDetailedUserData({ accessToken, role: user?.role || "" }),
-          );
-        }
+        dispatch(fetchEvents({ role: user?.role || "" }));
+        dispatch(fetchUserProfile());
+        dispatch(fetchDetailedUserData({ role: user?.role || "" }));
         navigate("/");
       }
     } catch (e) {
@@ -95,6 +89,8 @@ const Review = () => {
         }
       }
     }
+
+    dispatch(setIsLoading(true));
   };
 
   return (
