@@ -8,7 +8,7 @@ import { FormEvent, useState } from "react";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import Select from "../../components/Select/Select.tsx";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
 import { setIsLoading } from "../../../store/user/slice.ts";
 import { useAppDispatch } from "../../../store/hooks.ts";
@@ -276,7 +276,7 @@ const RegistrationPage = () => {
                 onChange={() => {}}
               />
               <label htmlFor="license" className={styles["form-label"]}>
-                Elfogadom az ÁSZF-et
+                <Link to={"/terms-and-conditions"}>Elfogadom az ÁSZF-et</Link>
               </label>
             </div>
             {errors?.license && (

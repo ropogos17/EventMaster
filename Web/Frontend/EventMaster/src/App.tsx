@@ -14,6 +14,7 @@ import AboutUs from "./pages/AboutUs/AboutUsPage.tsx";
 import Review from "./pages/Review/Review.tsx";
 import ChatDashboard from "./pages/Chat/ChatDashboard.tsx";
 import Chat from "./pages/Chat/Chat.tsx";
+import TermsAndConditions from "./pages/TermsAndConditions/TermsAndConditions.tsx";
 
 const App = () => {
   const queryClient = new QueryClient();
@@ -37,6 +38,10 @@ const App = () => {
             <Route path={"review/:id"} element={<Review />} />
             <Route path={"chat"} element={<ChatDashboard />} />
             <Route path={"chat/:id"} element={<Chat />} />
+            <Route
+              path={"terms-and-conditions"}
+              element={<TermsAndConditions />}
+            />
           </Routes>
         </MyLayout>
       </BrowserRouter>

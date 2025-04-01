@@ -65,7 +65,9 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
         pathname !== "/" &&
         pathname !== "/organizers" &&
         pathname !== "/contact" &&
-        pathname !== "/about-us"
+        pathname !== "/about-us" &&
+        pathname !== "/auth/register" &&
+        pathname !== "/terms-and-conditions"
       ) {
         navigate("/auth/login");
       }
