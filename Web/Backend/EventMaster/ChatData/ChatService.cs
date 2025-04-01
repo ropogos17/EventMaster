@@ -34,7 +34,7 @@ namespace EventMaster.ChatData
                 ClientId = clientId,
                 OrganizerId = organizerId,
                 IsSupport = false,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
             _context.Chats.Add(chat);
             await _context.SaveChangesAsync();
@@ -63,7 +63,7 @@ namespace EventMaster.ChatData
             var chat = new Chat
             {
                 IsSupport = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
         
             if (organizer != null)
@@ -76,8 +76,6 @@ namespace EventMaster.ChatData
             }
         
             _context.Chats.Add(chat);
-
-            _context.Entry(chat).State = EntityState.Modified;
             await _context.SaveChangesAsync();
             await AddMessage(chat.Id, userId, message);
             return chat;
@@ -93,7 +91,7 @@ namespace EventMaster.ChatData
                 SenderId = senderId,
                 ChatId = chatId,
                 MessageText = messageText,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
 
             _context.Messages.Add(message);
@@ -111,9 +109,7 @@ namespace EventMaster.ChatData
                 .Include(o => o.User)
                 .ToListAsync();
             var organizer = organizers.FirstOrDefault(o => o.UserId == userId);
-
             var query = _context.Chats.AsQueryable();
-
             if (organizer != null)
             {
                 query = query.Where(c => c.OrganizerId == organizer.Id);
@@ -125,10 +121,10 @@ namespace EventMaster.ChatData
             }
 
             return await query
-                .Include(c => c.Messages.OrderByDescending(m => m.CreatedAt).Take(1))
                 .Include(c => c.Organizer)
                 .ThenInclude(o => o.User)
                 .Include(c => c.Client)
+                .Include(c => c.Messages)
                 .ToListAsync();
         }
 
@@ -143,12 +139,11 @@ namespace EventMaster.ChatData
             var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found");
 
             bool hasAccess = false;
-
-            if (chat.IsSupport && await _userManager.IsInRoleAsync(user, "Admin"))
+            if (chat.ClientId == userId)
             {
                 hasAccess = true;
             }
-            else if (chat.ClientId == userId)
+            else if (chat.IsSupport && await _userManager.IsInRoleAsync(user, "Admin"))
             {
                 hasAccess = true;
             }
@@ -159,16 +154,21 @@ namespace EventMaster.ChatData
                 {
                     hasAccess = true;
                 }
+                hasAccess = await _context.Organizers.AnyAsync(o => o.UserId == userId && o.Id == chat.OrganizerId);
             }
 
             if (!hasAccess)
                 throw new UnauthorizedAccessException("User does not have access to this chat");
 
-            return await _context.Messages
-                .Include(m => m.Sender)
-                .Where(m => m.ChatId == chatId)
-                .OrderByDescending(m => m.CreatedAt)
-                .ToListAsync();
+            return chat.Messages.Select(m => new Message
+            {
+                Id = m.Id,
+                MessageText = m.MessageText,
+                SenderId = m.SenderId,
+                Sender = m.Sender,
+                CreatedAt = m.CreatedAt,
+                SeenAt = m.SeenAt
+            });
         }
 
         public async Task<IEnumerable<string>> GetAdminUserIds()
@@ -190,7 +190,7 @@ namespace EventMaster.ChatData
 
         public async Task MarkMessagesAsRead(int chatId, string userId)
         {
-            var now = DateTime.UtcNow;
+            var now = DateTime.Now;
             var messages = await _context.Messages
                 .Where(m => m.ChatId == chatId && m.SenderId != userId && m.SeenAt == null)
                 .ToListAsync();

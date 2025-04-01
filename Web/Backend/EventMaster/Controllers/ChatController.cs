@@ -68,18 +68,27 @@ namespace EventMaster.Controllers
                 });
 
             var chats = await _chatService.GetUserChats(userId);
-            chats = chats.OrderByDescending(c => c.Messages.MaxBy(x => x.CreatedAt)).ToList();
+            chats = chats.OrderByDescending(c =>
+            {
+                var lastMessage = c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault();
+                return lastMessage?.CreatedAt ?? c.CreatedAt;
+            }).ToList();
             return Ok(new
             {
                 Type = "Success",
                 Message = "Chats fetched successfully.",
-                Chats = chats.Select(c => new
+                Chats = chats.Select(c =>
                 {
-                    c.Id,
-                    Partner = c.ClientId == userId ? c.Organizer.User : c.Client,
-                    c.IsSupport,
-                    LastMessage = c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault(),
-                    HasSeenLastMessage = c.Messages.OrderByDescending(m => m.CreatedAt)?.FirstOrDefault()?.SenderId == userId || c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault()?.SeenAt != null
+                    var lastMessage = c.Messages.OrderByDescending(m => m.CreatedAt).FirstOrDefault();
+                    var partner = c.IsSupport ? null : c.ClientId == userId ? c.Organizer.User : c.Client;
+                    return new
+                    {
+                        c.Id,
+                        Partner = partner,
+                        c.IsSupport,
+                        LastMessage = lastMessage,
+                        HasSeenLastMessage = lastMessage?.SenderId == userId || lastMessage?.SeenAt != null
+                    };
                 })
             });
         }
@@ -190,29 +199,45 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "MissingMessageError",
                     Message = "Message is required."
                 });
             }
 
             if (createChatDto.PartnerId != null)
             {
-                var partner = await _context.Users
+                var users = await _context.Users
                     .Include(u => u.Organizer)
-                    .FirstOrDefaultAsync(u => u.Id == createChatDto.PartnerId);
+                    .ToListAsync();
+                var partner = users.FirstOrDefault(u =>
+                {
+                    if (u.OrganizerId != null && u.Organizer != null)
+                        return u.Organizer.Id.ToString() == createChatDto.PartnerId;
+                    if (u.OrganizerId == null && u.Organizer == null)
+                        return u.Id == createChatDto.PartnerId;
+                    return false;
+                });
                 if (partner == null || partner.IsDeleted)
                     return NotFound(new
                     {
                         Type = "NotFound",
                         Message = "The partner was not found."
                     });
+                if (partner.Id == userId)
+                {
+                    return BadRequest(new
+                    {
+                        Type = "OwnChatError",
+                        Message = "You cannot create a chat with yourself."
+                    });
+                }
                 var organizerId = userRole == "Organizer" && user.Organizer != null ? user.Organizer.Id : partner.Organizer?.Id;
                 var clientId = userRole == "Client" && user.Organizer == null ? user.Id : partner.Id;
                 if (organizerId == null || clientId == null || user.Id == partner.Id)
                 {
                     return BadRequest(new
                     {
-                        Type = "BadRequest",
+                        Type = "PartnerError",
                         Message = "Invalid partner."
                     });
                 }

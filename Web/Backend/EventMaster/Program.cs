@@ -74,6 +74,37 @@ builder.Services.AddAuthentication(options =>
     };
     options.Events = new JwtBearerEvents
     {
+        OnMessageReceived = context =>
+        {
+            var request = context.Request;
+            var accessToken = context.Request.Query["access_token"];
+
+            // If not in query string, try to get it from the Authorization header
+            if (string.IsNullOrEmpty(accessToken))
+            {
+                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+                if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+                {
+                    accessToken = authHeader.Substring("Bearer ".Length).Trim();
+                }
+            }
+
+            // Get the request path
+            var path = context.HttpContext.Request.Path;
+
+            // If we have a token and the request is for the SignalR hub
+            if (!string.IsNullOrEmpty(accessToken) &&
+                (path.StartsWithSegments("/chathub")))
+            {
+                // Set the token for validation
+                context.Token = accessToken;
+
+                // Log for debugging
+                Console.WriteLine($"JWT token extracted for SignalR connection: {path}");
+            }
+
+            return Task.CompletedTask;
+        },
         OnAuthenticationFailed = context =>
         {
             // Log the error

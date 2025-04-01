@@ -5,39 +5,42 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace EventMaster.ChatData
 {
-    //[Authorize]
     public class ChatHub : Hub
     {
         private readonly ChatService _chatService;
         private readonly EventMasterDbContext _context;
+        private readonly ILogger<ChatHub> _logger;
 
-        public ChatHub(ChatService chatService, EventMasterDbContext context)
+        public ChatHub(ChatService chatService, EventMasterDbContext context, ILogger<ChatHub> logger)
         {
             _chatService = chatService;
             _context = context;
+            _logger = logger;
         }
 
         public override async Task OnConnectedAsync()
         {
-            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
             var user = await _context.Users
                 .Include(u => u.Organizer)
                 .FirstOrDefaultAsync(u => u.Id == userId);
             if (user == null || user.IsDeleted)
                 throw new InvalidOperationException("User not found or deleted.");
 
+            Clients.User(userId).SendAsync("Connected", Context.ConnectionId);
             await Groups.AddToGroupAsync(Context.ConnectionId, userId);
             await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception exception)
         {
-            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
             var user = await _context.Users
                 .Include(u => u.Organizer)
                 .FirstOrDefaultAsync(u => u.Id == userId);
@@ -50,7 +53,7 @@ namespace EventMaster.ChatData
 
         public async Task SendMessage(int chatId, string message)
         {
-            string senderId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            string senderId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
             var user = await _context.Users
                 .Include(u => u.Organizer)
                 .FirstOrDefaultAsync(u => u.Id == senderId);
@@ -111,7 +114,7 @@ namespace EventMaster.ChatData
 
         public async Task JoinChat(int chatId)
         {
-            string userId = Context.User?.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new InvalidOperationException("User ID not found in claims.");
+            string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
             var user = await _context.Users
                 .Include(u => u.Organizer)
                 .FirstOrDefaultAsync(u => u.Id == userId);

@@ -1,6 +1,6 @@
 import styles from "./Chat.module.css";
 import { useAppSelector } from "../../../store/hooks.ts";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -35,32 +35,48 @@ interface Message {
 const Chat = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, accessToken } = useAppSelector((state) => state.user);
   const [senderUser, setSenderUser] = useState<string | null>("PMMBT Kft.");
 
   const [connection, setConnection] = useState<signalR.HubConnection | null>(
-    null,
+    null
   );
   const [chats, setChats] = useState<Chat[]>([]);
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [messageInput, setMessageInput] = useState<string>("");
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
 
   useEffect(() => {
     if (!id) {
       navigate(-1);
+    } else {
+      setSelectedChat(id);
     }
-  }, [id]);
+  }, [id, navigate]);
 
+  // Set up SignalR connection with bearer token
   useEffect(() => {
+    if (!accessToken) return;
+
     const newConnection = new signalR.HubConnectionBuilder()
-      .withUrl("/chathub")
+      .withUrl("https://localhost:7204/chathub", {
+        accessTokenFactory: () => accessToken, // Add the bearer token
+      })
       .withAutomaticReconnect()
       .build();
 
     newConnection
       .start()
-      .then(() => console.log("Connected to chat hub"))
+      .then(() => {
+        console.log("Connected to chat hub");
+        // Join the chat room if we have a selectedChat
+        if (selectedChat) {
+          newConnection.invoke("JoinChat", selectedChat)
+            .catch(err => console.error("Error joining chat:", err));
+        }
+      })
       .catch((err) => console.error("Error connecting to chat hub:", err));
 
     newConnection.on(
@@ -70,13 +86,13 @@ const Chat = () => {
         senderId: string,
         message: string,
         messageId: string,
-        timestamp: string,
+        timestamp: string
       ) => {
         setMessages((prevMessages) => [
           ...prevMessages,
           { chatId, senderId, message, messageId, timestamp },
         ]);
-      },
+      }
     );
 
     setConnection(newConnection);
@@ -84,13 +100,28 @@ const Chat = () => {
     return () => {
       newConnection.stop();
     };
-  }, []);
+  }, [accessToken, selectedChat]);
 
+  // Scroll to bottom when messages change
   useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Load chats with authentication
+  useEffect(() => {
+    if (!accessToken) return;
+
     async function fetchChats() {
       try {
-        const response = await fetch("/api/chat");
+        const response = await fetch("/api/chat", {
+          headers: {
+            "Authorization": `Bearer ${accessToken}` // Add bearer token
+          }
+        });
         if (!response.ok) throw new Error("Failed to load chats");
+        console.log("----------")
+        console.log(response)
+        console.log("----------")
         const data: Chat[] = await response.json();
         setChats(data);
       } catch (error) {
@@ -98,17 +129,40 @@ const Chat = () => {
       }
     }
     fetchChats();
-  }, []);
+  }, [accessToken]);
+
+  // Load messages when selectedChat changes
+  useEffect(() => {
+    if (!selectedChat || !accessToken) return;
+
+    async function fetchMessages() {
+      try {
+        const response = await fetch(`/api/chat/${selectedChat}/messages`, {
+          headers: {
+            "Authorization": `Bearer ${accessToken}` // Add bearer token
+          }
+        });
+        if (!response.ok) throw new Error("Failed to load messages");
+        const data: Message[] = await response.json();
+        setMessages(data);
+      } catch (error) {
+        console.error(`Error loading messages for chat ${selectedChat}:`, error);
+      }
+    }
+    fetchMessages();
+  }, [selectedChat, accessToken]);
 
   const selectChat = async (chatId: string) => {
     setSelectedChat(chatId);
-    try {
-      const response = await fetch(`/api/chat/${chatId}/messages`);
-      if (!response.ok) throw new Error("Failed to load messages");
-      const data: Message[] = await response.json();
-      setMessages(data);
-    } catch (error) {
-      console.error(`Error loading messages for chat ${chatId}:`, error);
+    // The messages will be loaded by the useEffect
+    
+    // Join the chat room via SignalR
+    if (connection) {
+      try {
+        await connection.invoke("JoinChat", chatId);
+      } catch (error) {
+        console.error(`Error joining chat ${chatId}:`, error);
+      }
     }
   };
 
@@ -120,11 +174,38 @@ const Chat = () => {
       setMessageInput("");
     } catch (error) {
       console.error(`Error sending message to chat ${selectedChat}:`, error);
+      
+      // Fallback to REST API if SignalR fails
+      try {
+        const response = await fetch("/api/message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({
+            chatId: selectedChat,
+            messageText: messageInput
+          })
+        });
+        
+        if (!response.ok) throw new Error("Failed to send message");
+        setMessageInput("");
+      } catch (fallbackError) {
+        console.error("Fallback message sending failed:", fallbackError);
+      }
     }
   };
 
   const sendMessageForm = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    await sendMessage();
+  };
+
+  // Format message timestamp
+  const formatTime = (timestamp: string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   return (
@@ -145,27 +226,41 @@ const Chat = () => {
         <div className={styles["right"]}></div>
       </div>
       <div className={styles["chat-body"]}>
-        <ChatMessage message={"Szervusz Béla!"} time={"11:51"} type={"Other"} />
-        <ChatMessage
-          message={"Szia Miklós! Hogy áll a rendezés?"}
-          time={"12:00"}
-          type={"Me"}
-        />
-        <ChatMessage
-          message={"Szuperül! Már majdnem kész."}
-          time={"12:10"}
-          type={"Other"}
-        />
-        <ChatMessage
-          message={"Mindenkinek jut egy sós meg egy édes."}
-          time={"12:12"}
-          type={"Other"}
-        />
-        <ChatMessage
-          message={"Köszönöm, figyelmes tőled!"}
-          time={"12:15"}
-          type={"Me"}
-        />
+        {messages.length > 0 ? (
+          messages.map((msg, index) => (
+            <ChatMessage
+              key={msg.messageId || index}
+              message={msg.message}
+              time={formatTime(msg.timestamp)}
+              type={msg.senderId === user?.id ? "Me" : "Other"}
+            />
+          ))
+        ) : (
+          <>
+            <ChatMessage message={"Szervusz Béla!"} time={"11:51"} type={"Other"} />
+            <ChatMessage
+              message={"Szia Miklós! Hogy áll a rendezés?"}
+              time={"12:00"}
+              type={"Me"}
+            />
+            <ChatMessage
+              message={"Szuperül! Már majdnem kész."}
+              time={"12:10"}
+              type={"Other"}
+            />
+            <ChatMessage
+              message={"Mindenkinek jut egy sós meg egy édes."}
+              time={"12:12"}
+              type={"Other"}
+            />
+            <ChatMessage
+              message={"Köszönöm, figyelmes tőled!"}
+              time={"12:15"}
+              type={"Me"}
+            />
+          </>
+        )}
+        <div ref={messagesEndRef} />
       </div>
       <form className={styles["input-container"]} onSubmit={sendMessageForm}>
         <Input
@@ -173,7 +268,8 @@ const Chat = () => {
           name={"text"}
           id={"text"}
           required={true}
-          onChange={() => {}}
+          defaultValue={messageInput}
+          onChange={(e) => setMessageInput(e.target.value)}
           styles={{
             borderRadius: "0",
             border: "none",

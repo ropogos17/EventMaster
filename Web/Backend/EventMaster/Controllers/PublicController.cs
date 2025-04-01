@@ -64,6 +64,7 @@ namespace EventMaster.Controllers
                     {
                         o!.Id,
                         Rating = rating,
+                        UserId = o.User.Id,
                         o.User.UserName,
                         AvatarUrl = o.User.HasAvatar ? Url.Action("GetOrganzierAvatar", "Public", new { organizerId = o.Id }) : null,
                         o.Description,
