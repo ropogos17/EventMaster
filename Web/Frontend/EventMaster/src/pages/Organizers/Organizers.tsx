@@ -255,7 +255,7 @@ const Organizers = () => {
         )}
       </div>
 
-      {organizers && (
+      {organizers ? (
         <div className={styles["organizers"]}>
           {filteredOrganizers.map((organizer) => {
             return (
@@ -273,6 +273,12 @@ const Organizers = () => {
               </div>
             );
           })}
+        </div>
+      ) : (
+        <div className={styles["organizers"]}>
+          <span className={styles["not-found"]}>
+            Nincs a feltételek szerint megjeleníthető szervező!
+          </span>
         </div>
       )}
     </div>

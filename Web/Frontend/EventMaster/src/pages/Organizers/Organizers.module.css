@@ -61,6 +61,11 @@
             }
         }
 
+        .not-found{
+            color: var(--grey);
+            font-weight: bold;
+        }
+
     }
 
     /* Modal styles */

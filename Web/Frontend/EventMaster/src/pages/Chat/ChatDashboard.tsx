@@ -35,7 +35,7 @@ const ChatDashboard = () => {
   return (
     <div className={styles["container"]}>
       <Title styles={{ margin: "2rem 0 1.5rem" }}>Üzenetek</Title>
-      {!!chats &&
+      {!!chats?.length ? (
         [...chats]
           .sort((a, b) => {
             return Number(b.isSupport) - Number(a.isSupport);
@@ -60,7 +60,12 @@ const ChatDashboard = () => {
                 {chat.lastMessage.messageText}
               </ChatPreviewCard>
             </Link>
-          ))}
+          ))
+      ) : (
+        <span className={styles["not-found"]}>
+          Még nincs egy beszélgetésed sem!
+        </span>
+      )}
     </div>
   );
 };

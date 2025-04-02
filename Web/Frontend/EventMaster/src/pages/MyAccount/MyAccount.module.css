@@ -55,6 +55,7 @@ body{
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
+            justify-content: space-between;
         }
     }
 
@@ -64,6 +65,7 @@ body{
 
         @media(min-width: 768px){
             width: 48%;
+            margin: 2rem 0;
         }
 
         .form-group {
@@ -160,7 +162,7 @@ body{
 
         @media(min-width: 768px){
             width: 48%;
-            margin: 3.5rem 0 auto;
+            margin: 3.5rem 0;
         }
 
         .secure-group{

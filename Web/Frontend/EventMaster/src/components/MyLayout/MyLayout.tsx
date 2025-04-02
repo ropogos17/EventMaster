@@ -16,7 +16,9 @@ import {
 } from "../../../store/events/slice.ts";
 import Footer from "../Footer/Footer.tsx";
 import { fetchOrganizers } from "../../../store/organizers/slice.ts";
-import LoadingOverlay from "@speedy4all/react-loading-overlay";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import styles from "./MyLayout.module.css";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -86,13 +88,36 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
 
   return (
     <>
-      <LoadingOverlay active={isLoading} spinner text={"Kérem várjon..."}>
-        {isHeader && <Header />}
-        {children}
-        {pathname !== "/auth/login" && pathname !== "/auth/register" && (
-          <Footer />
-        )}
-      </LoadingOverlay>
+      {isLoading && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            zIndex: 100,
+            height: "100vh",
+            width: "100vw",
+            backgroundColor: "rgba(0,0,0,.5)",
+            color: "white",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            fontSize: "3rem",
+          }}
+        >
+          <FontAwesomeIcon
+            icon={faSpinner}
+            className={styles["spinner"]}
+            style={{ marginRight: 20 }}
+          />
+          Kérem várjon
+        </div>
+      )}
+      {isHeader && <Header />}
+      {children}
+      {pathname !== "/auth/login" && pathname !== "/auth/register" && (
+        <Footer />
+      )}
     </>
   );
 };
