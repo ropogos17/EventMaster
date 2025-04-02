@@ -223,7 +223,7 @@ namespace EventMaster.Controllers
                     <script>
                         window.opener.postMessage({{
                                 type: 'ExternalLoginError',
-                                message: $'Error retrieving {provider} account information.'
+                                message: 'Error retrieving {provider} account information.'
                         }}, '*');
                         window.close();
                     </script>";
@@ -238,7 +238,7 @@ namespace EventMaster.Controllers
                     <script>
                         window.opener.postMessage({{
                                 type: 'AlreadyLinked',
-                                message: $'This {provider} account is already linked to another user.'
+                                message: 'This {provider} account is already linked to another user.'
                         }}, '*');
                         window.close();
                     </script>";
@@ -247,14 +247,15 @@ namespace EventMaster.Controllers
             }
 
             var linkResult = await _userManager.AddLoginAsync(user, info);
+            var externalUserLogins = await _externalLoginService.GetExternalLoginsAsync(user);
 
-            if (!linkResult.Succeeded)
+            if (!linkResult.Succeeded && linkResult.Errors.Any(e => e.Code == "LoginAlreadyAssociated") && !externalUserLogins.Any(ul => ul.LoginProvider == provider))
             {
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
                                 type: 'LinkError',
-                                message: $'Error linking {provider} account.'
+                                message: 'Error linking {provider} account.'
                         }}, '*');
                         window.close();
                     </script>";
@@ -265,7 +266,7 @@ namespace EventMaster.Controllers
                     <script>
                         window.opener.postMessage({{
                                 type: 'Success',
-                                message: $'{provider} account linked successfully.'
+                                message: '{provider} account linked successfully.'
                         }}, '*');
                         window.close();
                     </script>";

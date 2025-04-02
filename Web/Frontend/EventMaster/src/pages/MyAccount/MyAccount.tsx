@@ -132,7 +132,7 @@ const MyAccount = () => {
       setLinkedAccounts(res?.data?.linkedAccounts);
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        enqueueSnackbar(e?.response?.data?.message || "Hiba történt!", {
+        enqueueSnackbar(e?.response?.data?.message, {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -647,21 +647,63 @@ const MyAccount = () => {
 
   const linkAccount = async (provider: "Google" | "Facebook" | "Microsoft") => {
     if (!linkedAccounts.find((acc) => acc.provider === provider)) {
-      window.open(
+      const popup = window.open(
         `https://localhost:7204/api/external-login/link-account/${provider}`,
         "_blank",
         "width=600,height=600",
       );
+
+      const messageListener = async (event: MessageEvent) => {
+        if (event.origin !== "https://localhost:7204") return;
+
+        const { type, message } = event.data as {
+          type?: string;
+          message?: string;
+        };
+
+        if (type !== "Success") {
+          enqueueSnackbar(message || "Hiba történt!", {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
+        } else {
+          enqueueSnackbar("Sikeres összekapcsolás!", {
+            variant: "success",
+            autoHideDuration: 5000,
+          });
+          fetchLinkedAccounts();
+        }
+
+        window.removeEventListener("message", messageListener);
+        popup?.close();
+        await fetchLinkedAccounts();
+      };
+
+      window.addEventListener("message", messageListener);
     } else {
       try {
         const res = await axiosInstance.delete(
           `/api/external-login/linked-accounts/${provider}`,
         );
+
         if (res.status === 200) {
-          enqueueSnackbar("Sikeres mentés!", {
-            variant: "success",
-            autoHideDuration: 5000,
-          });
+          const { type, message } = res.data as {
+            type: string;
+            message: string;
+          };
+
+          if (type !== "Success") {
+            enqueueSnackbar(message || "Hiba történt!", {
+              variant: "error",
+              autoHideDuration: 5000,
+            });
+          } else {
+            enqueueSnackbar("Sikeres törlés!", {
+              variant: "success",
+              autoHideDuration: 5000,
+            });
+            await fetchLinkedAccounts();
+          }
         }
       } catch (e) {
         if (axios.isAxiosError(e)) {
@@ -672,7 +714,6 @@ const MyAccount = () => {
         }
       }
     }
-    await fetchLinkedAccounts();
   };
 
   return (

@@ -27,8 +27,7 @@ const Timeline: React.FC<TimelineProps> = ({
   // Update scroll progress when the page scrolls
   useEffect(() => {
     const handleScroll = () => {
-      if (!targetRef.current) return;
-      if (!aboutUsContainerRef.current) return;
+      if (!targetRef.current || !aboutUsContainerRef.current) return;
 
       const sectionTop = targetRef.current.offsetTop;
       const sectionHeight = targetRef.current.clientHeight;
@@ -42,9 +41,15 @@ const Timeline: React.FC<TimelineProps> = ({
       setScrollProgress(progress);
     };
 
-    aboutUsContainerRef.current!.addEventListener("scroll", handleScroll);
-    return () =>
-      aboutUsContainerRef.current!.removeEventListener("scroll", handleScroll);
+    if (aboutUsContainerRef.current) {
+      aboutUsContainerRef.current.addEventListener("scroll", handleScroll);
+    }
+
+    return () => {
+      if (aboutUsContainerRef.current) {
+        aboutUsContainerRef.current.removeEventListener("scroll", handleScroll);
+      }
+    };
   }, [aboutUsContainerRef, targetRef]);
 
   // Apply the horizontal transformation based on scroll progress
