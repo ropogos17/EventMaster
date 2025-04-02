@@ -16,6 +16,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { fetchUserProfile, setIsLoading } from "../../../store/user/slice";
 import { useAppDispatch } from "../../../store/hooks.ts";
+import { enqueueSnackbar } from "notistack";
 
 const LoginPage = () => {
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +93,48 @@ const LoginPage = () => {
       }
     }
     dispatch(setIsLoading(false));
+  };
+
+  const loginWithExternalAccount = (
+    provider: "google" | "facebook" | "microsoft",
+  ) => {
+    const popup = window.open(
+      `https://localhost:7204/api/auth/${provider}-signin`,
+      "_blank",
+      "width=600,height=600",
+    );
+
+    const messageListener = (event: MessageEvent) => {
+      if (event.origin !== "https://localhost:7204") return;
+      dispatch(setIsLoading(true));
+
+      const { accessToken } = event.data as {
+        accessToken?: string;
+      };
+
+      if (accessToken) {
+        enqueueSnackbar("Sikeres bejelentkezés!", {
+          variant: "success",
+          autoHideDuration: 5000,
+        });
+        popup?.close();
+        dispatch(setIsLoading(false));
+        navigate("/");
+      } else {
+        enqueueSnackbar(
+          `A ${provider.charAt(0).toUpperCase()}${provider.slice(1)} nincs összekötve egy külső fiókkal sem!`,
+          {
+            variant: "error",
+            autoHideDuration: 5000,
+          },
+        );
+        dispatch(setIsLoading(false));
+      }
+
+      window.removeEventListener("message", messageListener);
+    };
+
+    window.addEventListener("message", messageListener);
   };
 
   return (
@@ -173,7 +216,9 @@ const LoginPage = () => {
                   backgroundColor: "var(--white)",
                   padding: "0.5rem",
                 }}
-                buttonEvent={() => {}}
+                buttonEvent={() => {
+                  loginWithExternalAccount("google");
+                }}
               >
                 <FontAwesomeIcon
                   icon={faGoogle}
@@ -189,7 +234,9 @@ const LoginPage = () => {
                   padding: "0.5rem",
                   color: "var(--blue)",
                 }}
-                buttonEvent={() => {}}
+                buttonEvent={() => {
+                  loginWithExternalAccount("facebook");
+                }}
               >
                 <FontAwesomeIcon
                   icon={faFacebook}
@@ -203,7 +250,9 @@ const LoginPage = () => {
                   backgroundColor: "var(--white)",
                   padding: "0.5rem",
                 }}
-                buttonEvent={() => {}}
+                buttonEvent={() => {
+                  loginWithExternalAccount("microsoft");
+                }}
               >
                 <FontAwesomeIcon
                   icon={faMicrosoft}

@@ -39,6 +39,8 @@ namespace EventMaster.Models
         public virtual ICollection<Review> Reviews { get; set; }
         [JsonIgnore]
         public virtual ICollection<Chat> Chats { get; set; }
+        [JsonIgnore]
+        public virtual ICollection<UserExternalLogin> UserExternalLogins { get; set; }
 
         private static string GenerateRandomSalt()
         {

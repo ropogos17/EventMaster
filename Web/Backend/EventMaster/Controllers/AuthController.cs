@@ -2,6 +2,7 @@
 using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Email.Services;
+using EventMaster.ExternalLogin;
 using EventMaster.Models;
 using EventMaster.TwoFaAuth;
 using Humanizer;
@@ -9,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.DotNet.Scaffolding.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages;
@@ -37,6 +39,8 @@ namespace EventMaster.Controllers
         private readonly ILogger<AuthController> _logger;
         private readonly IEmailService _emailService;
         private readonly TwoFactorAuthService _twoFactorAuthService;
+        private readonly IExternalLoginService _externalLoginService;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
         public AuthController(
             UserManager<User> userManager,
@@ -47,8 +51,9 @@ namespace EventMaster.Controllers
             RoleManager<IdentityRole> roleManager,
             ILogger<AuthController> logger,
             IEmailService emailService,
-            TwoFactorAuthService twoFactorAuthService
-            )
+            TwoFactorAuthService twoFactorAuthService,
+            IExternalLoginService externalLoginService,
+            IHttpContextAccessor httpContextAccessor)
         {
             _userManager = userManager;
             _tokenService = tokenService;
@@ -59,6 +64,8 @@ namespace EventMaster.Controllers
             _logger = logger;
             _emailService = emailService;
             _twoFactorAuthService = twoFactorAuthService;
+            _externalLoginService = externalLoginService;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         [HttpPost("login")]
@@ -93,7 +100,8 @@ namespace EventMaster.Controllers
                     Type = "InvalidPassword",
                     Message = "Invalid password"
                 });
-            } else if (result.IsLockedOut)
+            }
+            else if (result.IsLockedOut)
             {
                 return Unauthorized(new
                 {
@@ -112,7 +120,8 @@ namespace EventMaster.Controllers
             }
 
             bool isTwoFactorEnabled = await _userManager.GetTwoFactorEnabledAsync(user);
-            if (isTwoFactorEnabled) {
+            if (isTwoFactorEnabled)
+            {
                 return Ok(new
                 {
                     Type = "TwoFactorAuth",
@@ -405,7 +414,12 @@ namespace EventMaster.Controllers
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken()
         {
-            var refreshToken = Request.Cookies["jwt"];
+            var cookies = _httpContextAccessor?.HttpContext?.Request.Cookies;
+            string? refreshToken = null;
+            if (Request.Cookies.TryGetValue("jwt", out string? jwt))
+            {
+                refreshToken = jwt;
+            }
             if (string.IsNullOrEmpty(refreshToken))
             {
                 return Unauthorized(new
@@ -441,19 +455,130 @@ namespace EventMaster.Controllers
             }
         }
 
+        #region External Account Login
+
+        [HttpGet("{provider}-signin")]
+        public IActionResult GoogleSignIn(string provider)
+        {
+            provider = char.ToUpper(provider[0]) + provider.Substring(1);
+            var properties = _signInManager.ConfigureExternalAuthenticationProperties(
+            provider,
+            Url.Action(nameof(ExternalLoginCallback)));
+
+            return Challenge(properties, [provider]);
+        }
+
+        // Handle the callback from external provider
+        [HttpGet("external-login-callback")]
+        public async Task<IActionResult> ExternalLoginCallback()
+        {
+            var info = await _signInManager.GetExternalLoginInfoAsync();
+            if (info == null)
+            {
+                var html = $@"
+                    <script>
+                        window.opener.postMessage({{
+                                type: 'Error',
+                                message: 'Error loading external login information'
+                        }}, '*');
+                        window.close();
+                    </script>";
+
+                return Content(html, "text/html");
+            }
+
+            // First, check if the external login is linked to an existing account
+            var user = await _externalLoginService.FindUserByExternalLoginAsync(info);
+
+
+            if (user == null)
+            {
+                // Fall back to the standard ASP.NET Core Identity external login check
+                var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+
+                if (signInResult.Succeeded)
+                {
+                    user = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+                }
+                else
+                {
+                    // The user doesn't have a linked account and no ASP.NET Core Identity external login
+                    var html = $@"
+                    <script>
+                        window.opener.postMessage({{
+                                type: 'Error',
+                                message: 'Error logging in with external provider'
+                        }}, '*');
+                        window.close();
+                    </script>";
+
+                    return Content(html, "text/html");
+                }
+            }
+
+            if (user != null)
+            {
+                List<UserExternalLogin> userExternalLogins = await _externalLoginService.GetExternalLoginsAsync(user) as List<UserExternalLogin>;
+                if (userExternalLogins == null || !userExternalLogins.Any(ul => ul.LoginProvider == info.LoginProvider))
+                {
+                    var res1 = $@"
+                    <script>
+                        window.opener.postMessage({{
+                                type: 'RemovedLoginMethodError',
+                                message: 'This login method has been removed from the account.'
+                        }}, '*');
+                        window.close();
+                    </script>";
+
+                    return Content(res1, "text/html");
+                }
+
+                var userSession = await _tokenService.CreateUserSessionAsync(user);
+                var token = _tokenService.GenerateAccessToken(user);
+                SetJwtCookie(userSession.RefreshToken, userSession.ExpiresAt);
+
+                var html = $@"
+                <script>
+                    window.opener.postMessage({{
+                            type: 'Success',
+                            message: 'Logged in successfully',
+                            accessToken: '{token}'
+                    }}, '*');
+                    window.close();
+                </script>";
+
+                return Content(html, "text/html");
+            }
+
+            var res = $@"
+                    <script>
+                        window.opener.postMessage({{
+                                type: 'Error',
+                                message: 'Error logging in with external provider'
+                        }}, '*');
+                        window.close();
+                    </script>";
+
+            return Content(res, "text/html");
+        }
+
+        #endregion
+
+        #region Helper Functions
         private void SetJwtCookie(string token, DateTime expiration)
         {
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
                 Secure = true, // For HTTPS
-                SameSite = SameSiteMode.Strict, // Protect against CSRF
-                Expires = expiration
+                SameSite = SameSiteMode.None, // Protect against CSRF
+                Expires = expiration,
+                Path = "/"
             };
 
             Response.Cookies.Append("jwt", token, cookieOptions);
         }
-
+        #endregion
     }
 
     // DTOs (Data Transfer Objects)

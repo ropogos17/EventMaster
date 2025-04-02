@@ -3,8 +3,10 @@ using EventMaster.Classes;
 using EventMaster.Data;
 using EventMaster.Email.Models;
 using EventMaster.Email.Services;
+using EventMaster.ExternalLogin;
 using EventMaster.Models;
 using EventMaster.TwoFaAuth;
+using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +24,7 @@ using System.Text.Encodings.Web;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
@@ -52,6 +55,7 @@ builder.Services.AddScoped<IPasswordHasher<User>, PwdHasher>();
 builder.Services.AddSingleton<TokenBlacklistService>();
 
 builder.Services.AddScoped<TwoFactorAuthService>();
+builder.Services.AddScoped<IExternalLoginService, ExternalLoginService>();
 
 builder.Services.AddAuthentication(options =>
 {
@@ -74,37 +78,6 @@ builder.Services.AddAuthentication(options =>
     };
     options.Events = new JwtBearerEvents
     {
-        OnMessageReceived = context =>
-        {
-            var request = context.Request;
-            var accessToken = context.Request.Query["access_token"];
-
-            // If not in query string, try to get it from the Authorization header
-            if (string.IsNullOrEmpty(accessToken))
-            {
-                var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-                if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
-                {
-                    accessToken = authHeader.Substring("Bearer ".Length).Trim();
-                }
-            }
-
-            // Get the request path
-            var path = context.HttpContext.Request.Path;
-
-            // If we have a token and the request is for the SignalR hub
-            if (!string.IsNullOrEmpty(accessToken) &&
-                (path.StartsWithSegments("/chathub")))
-            {
-                // Set the token for validation
-                context.Token = accessToken;
-
-                // Log for debugging
-                Console.WriteLine($"JWT token extracted for SignalR connection: {path}");
-            }
-
-            return Task.CompletedTask;
-        },
         OnAuthenticationFailed = context =>
         {
             // Log the error
@@ -112,6 +85,50 @@ builder.Services.AddAuthentication(options =>
             return Task.CompletedTask;
         }
     };
+})
+// Add Google authentication
+.AddGoogle(options =>
+{
+    options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
+    options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+    options.SaveTokens = true;
+})
+// Add Facebook authentication
+.AddFacebook(options =>
+{
+    options.AppId = builder.Configuration["Authentication:Facebook:AppId"];
+    options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"];
+    options.SaveTokens = true;
+    options.CallbackPath = "/signin-facebook";
+
+    options.Events.OnRedirectToAuthorizationEndpoint = (redirectContext) =>
+    {
+        Console.WriteLine(redirectContext.RedirectUri);
+        redirectContext.Response.Redirect(redirectContext.RedirectUri);
+        return Task.CompletedTask;
+    };
+    options.Events.OnTicketReceived = (context) =>
+    {
+        Console.WriteLine(context.HttpContext.User);
+        return Task.CompletedTask;
+    };
+    options.Events.OnCreatingTicket = (context) =>
+    {
+        Console.WriteLine(context.Identity);
+        return Task.CompletedTask;
+    };
+    options.Events.OnAccessDenied = (context) =>
+    {
+        Console.WriteLine(context.HttpContext.User);
+        return Task.CompletedTask;
+    };
+})
+// Add Microsoft authentication
+.AddMicrosoftAccount(options =>
+{
+    options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
+    options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"];
+    options.SaveTokens = true;
 });
 
 builder.Services.AddAuthorization();

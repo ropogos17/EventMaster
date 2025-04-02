@@ -624,6 +624,49 @@ namespace EventMaster.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("EventMaster.Models.UserExternalLogin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("LinkedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LoginProvider")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProviderKey")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("UserId1")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId1");
+
+                    b.ToTable("UserExternalLogins");
+                });
+
             modelBuilder.Entity("EventMaster.Models.UserSession", b =>
                 {
                     b.Property<int>("Id")
@@ -1037,6 +1080,21 @@ namespace EventMaster.Migrations
                     b.Navigation("Organizer");
                 });
 
+            modelBuilder.Entity("EventMaster.Models.UserExternalLogin", b =>
+                {
+                    b.HasOne("EventMaster.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EventMaster.Models.User", null)
+                        .WithMany("UserExternalLogins")
+                        .HasForeignKey("UserId1");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("EventMaster.Models.UserSession", b =>
                 {
                     b.HasOne("EventMaster.Models.User", "User")
@@ -1186,6 +1244,8 @@ namespace EventMaster.Migrations
 
                     b.Navigation("TwoFA")
                         .IsRequired();
+
+                    b.Navigation("UserExternalLogins");
 
                     b.Navigation("UserSession")
                         .IsRequired();

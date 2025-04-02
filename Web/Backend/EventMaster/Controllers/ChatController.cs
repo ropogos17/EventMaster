@@ -360,7 +360,7 @@ namespace EventMaster.Controllers
             var userRole = _userManager.GetRolesAsync(user).Result[0];
             if (!(userRole == "SuperAdmin" || userRole == "Admin" || userRole == "Organizer" || userRole == "Client"))
             {
-                return Unauthorized(new
+                return BadRequest(new
                 {
                     Type = "Unauthorized",
                     Message = "The account is not authorized to get unread messages count."

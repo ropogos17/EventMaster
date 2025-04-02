@@ -24,6 +24,7 @@ namespace EventMaster.Data
         public DbSet<Message> Messages { get; set; }
         public DbSet<Offer> Offers { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
+        public DbSet<UserExternalLogin> UserExternalLogins { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -39,6 +40,13 @@ namespace EventMaster.Data
                 .HasOne(u => u.User)
                 .WithOne(b => b.Billing)
                 .HasForeignKey<Billing>(u => u.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UserExternalLogin>()
+                .HasOne(u => u.User)
+                .WithMany()
+                .HasForeignKey(u => u.UserId)
+                .IsRequired()
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<UserSession>();

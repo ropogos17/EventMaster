@@ -26,6 +26,11 @@ import ServiceCard from "../../components/ServiceCard/ServiceCard.tsx";
 import { fetchEventTypes } from "../../../store/events/slice.ts";
 import Textarea from "../../components/Textarea/Textarea.tsx";
 import toast, { Toaster } from "react-hot-toast";
+import {
+  faFacebook,
+  faGoogle,
+  faMicrosoft,
+} from "@fortawesome/free-brands-svg-icons";
 
 type BasicDataValidationType = {
   name?: string;
@@ -50,6 +55,14 @@ type ChangePasswordValidationType = {
   oldPassword?: string;
   newPassword?: string;
   newPasswordRepeat?: string;
+};
+
+type LinkedAccount = {
+  provider: string;
+  email: string;
+  providerKey: string;
+  displayName: string;
+  linkedDate: Date;
 };
 
 const MyAccount = () => {
@@ -80,6 +93,7 @@ const MyAccount = () => {
   const [qrCodeBase64, setQrCodeBase64] = useState<string | null>(null);
   const [qrCodeKey, setQrCodeKey] = useState<string | null>(null);
   const [verifyTwoFaSetup, setVerifyTwoFaSetup] = useState<boolean>(false);
+  const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
   const otherInfos = detailedUserData?.otherInfos;
 
   const danger = (message: string) => {
@@ -94,6 +108,10 @@ const MyAccount = () => {
   };
 
   useEffect(() => {
+    fetchLinkedAccounts();
+  }, []);
+
+  useEffect(() => {
     if (user?.hasAvatar) {
       fetchAvatar();
     }
@@ -105,6 +123,22 @@ const MyAccount = () => {
         [],
     );
   }, [detailedUserData]);
+
+  const fetchLinkedAccounts = async () => {
+    try {
+      const res = await axiosInstance.get(
+        "/api/external-login/linked-accounts",
+      );
+      setLinkedAccounts(res?.data?.linkedAccounts);
+    } catch (e) {
+      if (axios.isAxiosError(e)) {
+        enqueueSnackbar(e?.response?.data?.message || "Hiba történt!", {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
+      }
+    }
+  };
 
   const fetchAvatar = async () => {
     dispatch(setIsLoading(true));
@@ -609,6 +643,36 @@ const MyAccount = () => {
       }
     }
     dispatch(setIsLoading(false));
+  };
+
+  const linkAccount = async (provider: "Google" | "Facebook" | "Microsoft") => {
+    if (!linkedAccounts.find((acc) => acc.provider === provider)) {
+      window.open(
+        `https://localhost:7204/api/external-login/link-account/${provider}`,
+        "_blank",
+        "width=600,height=600",
+      );
+    } else {
+      try {
+        const res = await axiosInstance.delete(
+          `/api/external-login/linked-accounts/${provider}`,
+        );
+        if (res.status === 200) {
+          enqueueSnackbar("Sikeres mentés!", {
+            variant: "success",
+            autoHideDuration: 5000,
+          });
+        }
+      } catch (e) {
+        if (axios.isAxiosError(e)) {
+          enqueueSnackbar(e?.response?.data?.message || "Hiba történt!", {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
+        }
+      }
+    }
+    await fetchLinkedAccounts();
   };
 
   return (
@@ -1340,6 +1404,84 @@ const MyAccount = () => {
               Fiók törlése
             </Button>
             <span>Nem visszavonható!</span>
+          </div>
+          <h3>Külső fiókhoz hozzárendelés</h3>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={async () => linkAccount("Google")}
+              styles={{
+                backgroundColor: "var(--white)",
+                color: !linkedAccounts.find((acc) => acc.provider === "Google")
+                  ? "var(--dark-blue)"
+                  : "var(--red)",
+                padding: "0.5rem 1rem",
+                border: !linkedAccounts.find((acc) => acc.provider === "Google")
+                  ? "2px solid var(--blue)"
+                  : "2px solid var(--red)",
+              }}
+            >
+              <FontAwesomeIcon icon={faGoogle} style={{ marginRight: 10 }} />{" "}
+              <p style={{ fontWeight: "bold" }}>
+                Google fiók{" "}
+                {!linkedAccounts.find((acc) => acc.provider === "Google")
+                  ? "hozzáadása"
+                  : "eltávolítása"}
+              </p>
+            </Button>
+          </div>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={async () => linkAccount("Facebook")}
+              styles={{
+                backgroundColor: "var(--white)",
+                color: !linkedAccounts.find(
+                  (acc) => acc.provider === "Facebook",
+                )
+                  ? "var(--dark-blue)"
+                  : "var(--red)",
+                padding: "0.5rem 1rem",
+                border: !linkedAccounts.find(
+                  (acc) => acc.provider === "Facebook",
+                )
+                  ? "2px solid var(--blue)"
+                  : "2px solid var(--red)",
+              }}
+            >
+              <FontAwesomeIcon icon={faFacebook} style={{ marginRight: 10 }} />{" "}
+              <p style={{ fontWeight: "bold" }}>
+                Facebook fiók{" "}
+                {!linkedAccounts.find((acc) => acc.provider === "Facebook")
+                  ? "hozzáadása"
+                  : "eltávolítása"}
+              </p>
+            </Button>
+          </div>
+          <div className={styles["secure-group"]}>
+            <Button
+              buttonEvent={async () => linkAccount("Microsoft")}
+              styles={{
+                backgroundColor: "var(--white)",
+                color: !linkedAccounts.find(
+                  (acc) => acc.provider === "Microsoft",
+                )
+                  ? "var(--dark-blue)"
+                  : "var(--red)",
+                padding: "0.5rem 1rem",
+                border: !linkedAccounts.find(
+                  (acc) => acc.provider === "Microsoft",
+                )
+                  ? "2px solid var(--blue)"
+                  : "2px solid var(--red)",
+              }}
+            >
+              <FontAwesomeIcon icon={faMicrosoft} style={{ marginRight: 10 }} />{" "}
+              <p style={{ fontWeight: "bold" }}>
+                Microsoft fiók{" "}
+                {!linkedAccounts.find((acc) => acc.provider === "Microsoft")
+                  ? "hozzáadása"
+                  : "eltávolítása"}
+              </p>
+            </Button>
           </div>
         </div>
 
