@@ -1,7 +1,10 @@
-﻿using EventMaster.Models;
+﻿using CsvHelper.Configuration;
+using EventMaster.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.CodeAnalysis.Elfie.Serialization;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace EventMaster.Data
 {
@@ -25,6 +28,7 @@ namespace EventMaster.Data
         public DbSet<Offer> Offers { get; set; }
         public DbSet<Coupon> Coupons { get; set; }
         public DbSet<UserExternalLogin> UserExternalLogins { get; set; }
+        public DbSet<Dictionary> Translations { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -57,6 +61,50 @@ namespace EventMaster.Data
                     new EventState { Id = 2, Name = EventStateType.Pending },
                     new EventState { Id = 3, Name = EventStateType.Completed }
                 );
+
+            LoadDictionaryFromCsv(modelBuilder);
+        }
+
+        private void LoadDictionaryFromCsv(ModelBuilder modelBuilder)
+        {
+            //try
+            //{
+            string filePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Files", "Dictionary", "wortlist.csv");
+
+            if (!File.Exists(filePath))
+            {
+                throw new FileNotFoundException("Dictionary file not found", filePath);
+            }
+
+            List<Dictionary> dictionary = [];
+
+            var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+            {
+                HasHeaderRecord = false,
+                Delimiter = ";"
+            };
+
+            using (var reader = new StreamReader(filePath))
+            using (var csv = new CsvHelper.CsvReader(reader, config))
+            {
+                csv.Read();
+                while (csv.Read())
+                {
+                    var record = csv.GetRecord<Dictionary>();
+                    record.Id = dictionary.Count + 1;
+                    dictionary.Add(record);
+                }
+                reader.Close();
+                csv.Dispose();
+            }
+            modelBuilder.Entity<Dictionary>().HasData(dictionary);
+
+            //}
+            //catch (Exception ex)
+            //{
+            //    //Console.WriteLine(ex.Message);
+            //    throw new Exception("Error loading dictionary from CSV", ex);
+            //}
         }
     }
 }
