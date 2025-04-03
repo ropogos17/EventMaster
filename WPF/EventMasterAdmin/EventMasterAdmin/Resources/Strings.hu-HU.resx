@@ -564,4 +564,22 @@
   <data name="CouponsPage.Header.Info" xml:space="preserve">
     <value>A második, szám paraméter a kupon pénzben kifejezett értékét takarja, ami a végösszegből a végén levonódik. Szolgáltatás kupon esetén ezt a mezőt 0 értéken kell hagyni.</value>
   </data>
+  <data name="2fa_required" xml:space="preserve">
+    <value>Ezen a fiókon két faktoros hitelesítés lett beállítva, amit a WPF nem támogat.</value>
+  </data>
+  <data name="invalid_credentials" xml:space="preserve">
+    <value>Hibás email vagy jelszó</value>
+  </data>
+  <data name="login_success" xml:space="preserve">
+    <value>Sikeres bejelentkezés</value>
+  </data>
+  <data name="fill_all_fields" xml:space="preserve">
+    <value>Kérjük, töltsön ki minden mezőt.</value>
+  </data>
+  <data name="no_role" xml:space="preserve">
+    <value>A felhasználónak nincsenek szerepkörei.</value>
+  </data>
+  <data name="role_no_permission" xml:space="preserve">
+    <value>szerepkörnek nincs jogosultsága ehhez.</value>
+  </data>
 </root>

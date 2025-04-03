@@ -61,6 +61,15 @@ namespace EventMasterAdmin.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This account is configured with two-factor authentication, which is not supported by WPF..
+        /// </summary>
+        public static string _2fa_required {
+            get {
+                return ResourceManager.GetString("2fa_required", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Active.
         /// </summary>
         public static string Active {
@@ -610,6 +619,15 @@ namespace EventMasterAdmin.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Please fill in all fields..
+        /// </summary>
+        public static string fill_all_fields {
+            get {
+                return ResourceManager.GetString("fill_all_fields", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Filter....
         /// </summary>
         public static string FilterPlaceholder {
@@ -624,6 +642,15 @@ namespace EventMasterAdmin.Resources {
         public static string Inactive {
             get {
                 return ResourceManager.GetString("Inactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid email or password.
+        /// </summary>
+        public static string invalid_credentials {
+            get {
+                return ResourceManager.GetString("invalid_credentials", resourceCulture);
             }
         }
         
@@ -759,6 +786,15 @@ namespace EventMasterAdmin.Resources {
         public static string LogDetail_UsersCount {
             get {
                 return ResourceManager.GetString("LogDetail.UsersCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Login successful.
+        /// </summary>
+        public static string login_success {
+            get {
+                return ResourceManager.GetString("login_success", resourceCulture);
             }
         }
         
@@ -1159,6 +1195,15 @@ namespace EventMasterAdmin.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to User has no role assigned..
+        /// </summary>
+        public static string no_role {
+            get {
+                return ResourceManager.GetString("no_role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Not set.
         /// </summary>
         public static string NotSet {
@@ -1245,6 +1290,15 @@ namespace EventMasterAdmin.Resources {
         public static string Role {
             get {
                 return ResourceManager.GetString("Role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to has no permission to access this application..
+        /// </summary>
+        public static string role_no_permission {
+            get {
+                return ResourceManager.GetString("role_no_permission", resourceCulture);
             }
         }
         

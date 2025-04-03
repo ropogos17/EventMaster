@@ -36,11 +36,6 @@ namespace EventMasterAdmin
             _window.RootNavigation.ClearJournal();
         }
 
-        /// <summary>
-        /// Open the EventMasterAdmin selection dialog
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void EmptyStatus_OnClick(object sender, EventArgs e)
         {
             _window = (MainWindow)Application.Current.MainWindow!;
@@ -52,7 +47,7 @@ namespace EventMasterAdmin
             // Validate user input
             if (string.IsNullOrEmpty(tbEmail.Text) || string.IsNullOrEmpty(pbPassword.Password))
             {
-                _window.RootSnackbarService.Show("Error", "Please fill in all fields.", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("fill_all_fields"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 tbEmail.BorderBrush = new SolidColorBrush(Colors.Red);
                 pbPassword.BorderBrush = new SolidColorBrush(Colors.Red);
                 tbEmail.Focus();
@@ -73,19 +68,19 @@ namespace EventMasterAdmin
                     email,
                     password);
 
-                if (response.Type == "Success")
+                if (response.Type == "login_success_exclamation")
                 {
                     // Get user profile data
                     UserProfileResponse userData = await _window.AuthClient.GetUserProfileAsync();
                     string? role = userData.Roles.FirstOrDefault();
                     if (role == null)
                     {
-                        _window.RootSnackbarService.Show("Error", "User has no role assigned.", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
+                        _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("no_role"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
                         return;
                     }
                     if (role.ToLower() != "admin" && role.ToLower() != "superadmin")
                     {
-                        _window.RootSnackbarService.Show("Error", $"{role} has no permission to access this application.", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
+                        _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), role + " " + TranslationSource.T("role_no_permission"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
                         return;
                     }
 
@@ -93,18 +88,22 @@ namespace EventMasterAdmin
 
                     _window.ToggleEnableNavigationItems(false);
                     _window.RootSnackbarPresenter.ClearValue(VisibilityProperty);
-                    _window.RootSnackbarService.Show("Success", "Login successful.", ControlAppearance.Success, new SymbolIcon(SymbolRegular.Checkmark24), TimeSpan.FromSeconds(10));
+                    _window.RootSnackbarService.Show(TranslationSource.T("Success"), TranslationSource.T("login_success"), ControlAppearance.Success, new SymbolIcon(SymbolRegular.Checkmark24), TimeSpan.FromSeconds(10));
                     _window.RootNavigation.Navigate(typeof(DashboardPage));
 
                 }
+                else if (response.Type == "2fa_required")
+                {
+                    _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("2fa_required"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
+                }
                 else
                 {
-                    _window.RootSnackbarService.Show("Error", "Invalid email or password.", ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
+                    _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("invalid_credentials"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
                 }
             }
             catch (Exception ex)
             {
-                _window.RootSnackbarService.Show("Error", ex.Message, ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("invalid_credentials"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.ErrorCircle24), TimeSpan.FromSeconds(10));
             }
             finally
             {

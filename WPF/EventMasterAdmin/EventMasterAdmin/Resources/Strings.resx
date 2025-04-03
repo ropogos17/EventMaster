@@ -564,4 +564,22 @@
   <data name="CouponsPage.Header.Info" xml:space="preserve">
     <value>The second parameter, which is a number, represents the value of the coupon in monetary terms, which will be deducted from the final amount at the end. In the case of a service coupon, this field should be left at a value of 0.</value>
   </data>
+  <data name="2fa_required" xml:space="preserve">
+    <value>This account is configured with two-factor authentication, which is not supported by WPF.</value>
+  </data>
+  <data name="invalid_credentials" xml:space="preserve">
+    <value>Invalid email or password</value>
+  </data>
+  <data name="login_success" xml:space="preserve">
+    <value>Login successful</value>
+  </data>
+  <data name="fill_all_fields" xml:space="preserve">
+    <value>Please fill in all fields.</value>
+  </data>
+  <data name="no_role" xml:space="preserve">
+    <value>User has no role assigned.</value>
+  </data>
+  <data name="role_no_permission" xml:space="preserve">
+    <value>has no permission to access this application.</value>
+  </data>
 </root>
