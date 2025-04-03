@@ -21,42 +21,56 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Encodings.Web;
 
+/// <summary>
+/// Application entry point and configuration for the EventMaster application.
+/// Sets up the dependency injection container, configures middleware, and starts the web application.
+/// Includes configuration for database, authentication, authorization, and API documentation.
+/// </summary>
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddOpenApi();
 
+// Database configuration
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-
 builder.Services.AddDbContext<EventMasterDbContext>(options => options.UseSqlServer(connectionString));
 
+// Identity configuration
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
+    // Configure lockout settings
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     options.Lockout.MaxFailedAccessAttempts = 5;
 
+    // Configure authenticator token settings
     options.Tokens.AuthenticatorIssuer = "EventMaster";
     options.Tokens.AuthenticatorTokenProvider = TokenOptions.DefaultAuthenticatorProvider;
 
+    // Configure user settings
     options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
+
+    // Configure password requirements
     options.Password.RequireDigit = true;
     options.Password.RequireLowercase = true;
     options.Password.RequireUppercase = true;
     options.Password.RequireNonAlphanumeric = true;
     options.Password.RequiredUniqueChars = 1;
+
+    // Configure valid username characters including international characters
     options.User.AllowedUserNameCharacters =
         "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyzAÁBCDEÉFGHIÍJKLMNOÓÖŐPQRSTUÚÜŰVWXYZ0123456789-._@+#&ß'\" ";
 })
-                .AddEntityFrameworkStores<EventMasterDbContext>()
-                .AddDefaultTokenProviders();
+.AddEntityFrameworkStores<EventMasterDbContext>()
+.AddDefaultTokenProviders();
 
+// Custom services
 builder.Services.AddScoped<IPasswordHasher<User>, PwdHasher>();
 builder.Services.AddSingleton<TokenBlacklistService>();
-
 builder.Services.AddScoped<TwoFactorAuthService>();
 builder.Services.AddScoped<IExternalLoginService, ExternalLoginService>();
 
+// Authentication configuration
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -64,6 +78,7 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
+    // JWT token validation parameters
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
@@ -86,14 +101,13 @@ builder.Services.AddAuthentication(options =>
         }
     };
 })
-// Add Google authentication
+// External authentication providers
 .AddGoogle(options =>
 {
     options.ClientId = builder.Configuration["Authentication:Google:ClientId"];
     options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
     options.SaveTokens = true;
 })
-// Add Facebook authentication
 .AddFacebook(options =>
 {
     options.AppId = builder.Configuration["Authentication:Facebook:AppId"];
@@ -101,12 +115,14 @@ builder.Services.AddAuthentication(options =>
     options.SaveTokens = true;
     options.CallbackPath = "/signin-facebook";
 
+    // Facebook authentication event handlers
     options.Events.OnRedirectToAuthorizationEndpoint = (redirectContext) =>
     {
         Console.WriteLine(redirectContext.RedirectUri);
         redirectContext.Response.Redirect(redirectContext.RedirectUri);
         return Task.CompletedTask;
     };
+    // Additional event handlers for monitoring authentication flow
     options.Events.OnTicketReceived = (context) =>
     {
         Console.WriteLine(context.HttpContext.User);
@@ -123,7 +139,6 @@ builder.Services.AddAuthentication(options =>
         return Task.CompletedTask;
     };
 })
-// Add Microsoft authentication
 .AddMicrosoftAccount(options =>
 {
     options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
@@ -131,9 +146,12 @@ builder.Services.AddAuthentication(options =>
     options.SaveTokens = true;
 });
 
+// Additional services configuration
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddSingleton<InvoiceGenerator>();
+
+// CORS configuration
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(
@@ -146,27 +164,30 @@ builder.Services.AddCors(options =>
         });
 });
 
+// Email service configuration
 builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
 builder.Services.AddScoped<IEmailService, EmailService>();
 
-
-//builder.Services.AddHttpContextAccessor();
-
+// MVC and API services
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// SignalR for real-time communication
 builder.Services.AddSignalR();
 builder.Services.AddScoped<ChatService>();
 
+// Swagger configuration
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "EventMaster", Version = "v1" });
 
+    // Include XML comments in Swagger documentation
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     if (File.Exists(xmlPath))
         c.IncludeXmlComments(xmlPath);
 
+    // Configure JWT authentication in Swagger
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
@@ -191,11 +212,11 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 });
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 
+// Build the application
 var app = builder.Build();
 
+// Ensure database is migrated on startup
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<EventMasterDbContext>();
@@ -205,7 +226,7 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Configure the HTTP request pipeline.
+// Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
     app.MapOpenApi();
@@ -220,17 +241,22 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 app.UseRouting();
 app.UseHttpsRedirection();
 
+// Authentication and authorization middleware
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Initialize user roles on startup
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await UserRole.CreateRolesAsync(services);
 }
+
 app.UseCors();
 
+// Configure endpoints
 app.MapControllers();
 app.MapHub<ChatHub>("/chathub");
 
+// Run the application
 app.Run();

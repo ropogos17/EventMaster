@@ -7,6 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for handling public-facing endpoints that don't require authentication.
+    /// Provides access to information about organizers, including profile data and avatars.
+    /// Used to display available event organizers to potential clients.
+    /// </summary>
     [Route("api")]
     [ApiController]
     public class PublicController : ControllerBase
@@ -34,6 +39,11 @@ namespace EventMaster.Controllers
             _roleManager = roleManager;
         }
 
+        /// <summary>
+        /// Retrieves a list of all active event organizers with their details.
+        /// Includes organizer profiles, ratings, event types, and contact information.
+        /// </summary>
+        /// <returns>List of organizers with their detailed information.</returns>
         [HttpGet("organizers")]
         public async Task<IActionResult> GetOrganizers()
         {
@@ -93,6 +103,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves the avatar image for a specific organizer.
+        /// Returns the appropriate image file if it exists, or updates the database if the avatar is missing.
+        /// </summary>
+        /// <param name="organizerId">The ID of the organizer whose avatar is requested.</param>
+        /// <returns>The organizer's avatar image file.</returns>
         [HttpGet("organizers/{organizerId}/avatar")]
         public async Task<IActionResult> GetOrganzierAvatar(int organizerId)
         {

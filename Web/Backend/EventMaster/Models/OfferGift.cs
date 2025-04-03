@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a gift associated with an offer.
+    /// </summary>
     public class OfferGift
     {
         [Key]

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a review in the system.
+    /// </summary>
     public class Review
     {
         [Key]

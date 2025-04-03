@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a service that can be associated with an event.
+    /// </summary>
     public class Service
     {
         [Key]

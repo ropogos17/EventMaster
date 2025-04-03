@@ -13,6 +13,12 @@ using EventMaster.Models;
 
 namespace EventMaster.Email.Services
 {
+    /// <summary>
+    /// Implements the email service for the EventMaster application.
+    /// Uses MailKit to send emails through configured SMTP servers.
+    /// Supports multiple email types with localization capabilities.
+    /// Handles email composition, sending, and error logging.
+    /// </summary>
     public class EmailService : IEmailService
     {
         private readonly EmailSettings _emailSettings;
@@ -26,6 +32,18 @@ namespace EventMaster.Email.Services
             _context = context;
         }
 
+        /// <summary>
+        /// Sends an email with the specified parameters.
+        /// Configures sender, recipient, subject, and body based on inputs.
+        /// Handles both HTML and plain text email formats.
+        /// Logs success or failure of email transmission.
+        /// </summary>
+        /// <param name="to">Recipient email address</param>
+        /// <param name="subject">Email subject line</param>
+        /// <param name="body">Email content</param>
+        /// <param name="fromEmail">Sender email address</param>
+        /// <param name="fromName">Sender display name</param>
+        /// <param name="isHtml">Whether the body contains HTML content</param>
         public async Task SendEmailAsync(string to, string subject, string body, string fromEmail, string fromName, bool isHtml = true)
         {
             try
@@ -71,11 +89,22 @@ namespace EventMaster.Email.Services
             }
         }
 
+        /// <summary>
+        /// Sends a notification email using the system's default sender information.
+        /// </summary>
+        /// <param name="to">Recipient email address</param>
+        /// <param name="subject">Email subject line</param>
+        /// <param name="body">Email content</param>
         public async Task SendNotificationEmailAsync(string to, string subject, string body)
         {
             await SendEmailAsync(to, subject, body, _emailSettings.SenderEmail, _emailSettings.SenderName);
         }
 
+        /// <summary>
+        /// Sends an email from a contact form submission.
+        /// Formats the message with the submitter's information and sends it to the system's default recipient.
+        /// </summary>
+        /// <param name="contactForm">Contact form data including name, email, and message</param>
         public async Task SendContactFormEmailAsync(ContactFormModel contactForm)
         {
             string subject = $"Contact Form: {contactForm.Name}";
@@ -97,6 +126,13 @@ namespace EventMaster.Email.Services
             );
         }
 
+        /// <summary>
+        /// Sends an email confirmation message with a verification link.
+        /// Uses localized text based on the specified language.
+        /// </summary>
+        /// <param name="to">Recipient email address</param>
+        /// <param name="lang">Language code for localization</param>
+        /// <param name="url">Confirmation URL to include in the email</param>
         public async Task SendEmailConfirmation(string to, string lang, string url)
         {
             var dictionary = await _context.Translations.ToListAsync();
@@ -111,6 +147,11 @@ namespace EventMaster.Email.Services
             await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
         }
 
+        /// <summary>
+        /// Sends a password reset email with a reset link.
+        /// </summary>
+        /// <param name="to">Recipient email address</param>
+        /// <param name="url">Password reset URL to include in the email</param>
         public async Task SendPasswordReset(string to, string url)
         {
             string subject = "EventMaster Password Reset";
@@ -122,6 +163,14 @@ namespace EventMaster.Email.Services
             await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
         }
 
+        /// <summary>
+        /// Retrieves translations for the specified language from the dictionary.
+        /// Supports multiple languages: Hungarian, English, German, Italian, Czech, Russian, and Japanese.
+        /// </summary>
+        /// <param name="dictionary">The dictionary containing translations</param>
+        /// <param name="lang">The language code</param>
+        /// <returns>Collection of translated text for the specified language</returns>
+        /// <exception cref="ArgumentException">Thrown when an unsupported language is specified</exception>
         private IEnumerable<LangDictionaryDto> GetTranslations(IEnumerable<Dictionary> dictionary, string lang)
         {
             return lang switch
@@ -172,6 +221,9 @@ namespace EventMaster.Email.Services
             };
         }
 
+        /// <summary>
+        /// Data Transfer Object (DTO) for language dictionary entries.
+        /// </summary>
         public class LangDictionaryDto
         {
             public int Id { get; set; }

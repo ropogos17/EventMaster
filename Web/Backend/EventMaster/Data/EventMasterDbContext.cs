@@ -8,6 +8,9 @@ using System.Globalization;
 
 namespace EventMaster.Data
 {
+    /// <summary>
+    /// EventMasterDbContext is the main database context for the EventMaster application.
+    /// </summary>
     public class EventMasterDbContext : IdentityDbContext<User>
     {
         public EventMasterDbContext(DbContextOptions options) : base(options)

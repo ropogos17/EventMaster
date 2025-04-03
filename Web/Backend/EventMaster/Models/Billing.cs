@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents the billing information for a user in the EventMaster application.
+    /// </summary>
     public class Billing
     {
         [Key]

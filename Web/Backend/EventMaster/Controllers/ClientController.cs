@@ -14,6 +14,12 @@ using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for client-specific operations.
+    /// Handles client profile management, event creation and management, 
+    /// offer acceptance, event reviews, and invoice generation.
+    /// Access is restricted to users with Client or SuperAdmin roles.
+    /// </summary>
     [Route("api/client")]
     [ApiController]
     [Authorize(Roles = "Client, SuperAdmin")]
@@ -38,6 +44,11 @@ namespace EventMaster.Controllers
             _emailService = emailService;
         }
 
+        /// <summary>
+        /// Retrieves the profile information for the authenticated client.
+        /// Includes personal data, billing information, coupons, and event statistics.
+        /// </summary>
+        /// <returns>Detailed client profile information.</returns>
         [HttpGet("profile")]
         public async Task<IActionResult> GetClientProfile()
         {
@@ -125,6 +136,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates the profile information of the authenticated client.
+        /// </summary>
         public class UpdateClientDto
         {
             public string? UserName { get; set; }
@@ -134,7 +148,12 @@ namespace EventMaster.Controllers
             public int? Gender { get; set; }
         }
 
-
+        /// <summary>
+        /// Updates the profile information for the authenticated client.
+        /// Validates and updates username, email, phone number, birth date, and gender.
+        /// </summary>
+        /// <param name="updateClientDto">The updated client profile data.</param>
+        /// <returns>Confirmation of the profile update.</returns>
         [HttpPut("profile")]
         public async Task<IActionResult> UpdateClientProfile([FromBody] UpdateClientDto updateClientDto)
         {
@@ -187,6 +206,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all events associated with the authenticated client.
+        /// Groups events into pending (not yet accepted by organizer) and signed (contract signed).
+        /// </summary>
+        /// <returns>List of client events with their details.</returns>
         [HttpGet("events")]
         public async Task<IActionResult> GetClientEvents()
         {
@@ -306,6 +330,11 @@ namespace EventMaster.Controllers
             return Ok(events);
         }
 
+        /// <summary>
+        /// Retrieves details for a specific event associated with the authenticated client.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to retrieve.</param>
+        /// <returns>Detailed information about the requested event.</returns>
         [HttpGet("event/{eventId}")]
         public async Task<IActionResult> GetClientEvent(int eventId)
         {
@@ -347,6 +376,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all coupons available to the authenticated client.
+        /// </summary>
+        /// <returns>List of client coupons with their details.</returns>
         [HttpGet("coupons")]
         public async Task<IActionResult> GetClientCoupons()
         {
@@ -383,6 +416,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        ///     Creates a new event for the authenticated client.
+        /// </summary>
         public class NewEventData
         {
             [Required]
@@ -399,6 +435,12 @@ namespace EventMaster.Controllers
             public List<int> CouponIds { get; set; } = [];
         }
 
+        /// <summary>
+        /// Creates a new event request for the authenticated client.
+        /// Includes event details, service requirements, and applied coupons.
+        /// </summary>
+        /// <param name="newEventData">Data for creating the new event.</param>
+        /// <returns>The newly created event.</returns>
         [HttpPost("event/add")]
         public async Task<IActionResult> AddClientEvent([FromBody] NewEventData newEventData)
         {
@@ -639,7 +681,11 @@ namespace EventMaster.Controllers
             });
         }
 
-        //TODO: Test this out
+        /// <summary>
+        /// Retrieves all offers from organizers for a specific event.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to retrieve offers for.</param>
+        /// <returns>List of organizer offers for the specified event.</returns>
         [HttpGet("event/{eventId}/offers")]
         public async Task<IActionResult> GetClientEventOffers(int eventId)
         {
@@ -743,6 +789,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Accepts an organizer's offer for a specific event.
+        /// Updates the event with the offer details and marks the contract as signed.
+        /// </summary>
+        /// <param name="eventId">The ID of the event.</param>
+        /// <param name="offerId">The ID of the offer to accept.</param>
+        /// <returns>Confirmation of the offer acceptance.</returns>
         [HttpPost("event/{eventId}/accept-offer/{offerId}")]
         public async Task<IActionResult> AcceptClientEventOffer(int eventId, int offerId)
         {
@@ -837,6 +890,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Deletes an event that has not yet had its contract signed.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to delete.</param>
+        /// <returns>Confirmation of the event deletion.</returns>
         [HttpDelete("event/{eventId}")]
         public async Task<IActionResult> DeleteClientEvent(int eventId)
         {
@@ -872,7 +930,6 @@ namespace EventMaster.Controllers
                     Message = "The event was not found."
                 });
 
-            //TODO: Find a correct way to cancel the event that is already signed
             if (@event.IsContractSigned || @event.OrganizerId != null)
                 return UnprocessableEntity(new
                 {
@@ -892,6 +949,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Adds a review for an event by the authenticated client.
+        /// </summary>
         public class ReviewDto
         {
             [Required]
@@ -903,6 +963,13 @@ namespace EventMaster.Controllers
             public string Comment { get; set; }
         }
 
+        /// <summary>
+        /// Adds a review for a completed event.
+        /// The review is associated with both the event and the organizer.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to review.</param>
+        /// <param name="reviewData">The review data including rating and comment.</param>
+        /// <returns>Confirmation of the review creation.</returns>
         [HttpPost("event/{eventId}/review")]
         public async Task<IActionResult> AddClientEventReview(int eventId, [FromBody] ReviewDto reviewData)
         {
@@ -992,6 +1059,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Requests cancellation of a signed event contract.
+        /// The request must be approved by the organizer.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to request cancellation for.</param>
+        /// <returns>Confirmation of the cancellation request.</returns>
         [HttpPut("event/{eventId}/cancel")]
         public async Task<IActionResult> RequestCancelClientEvent(int eventId)
         {
@@ -1056,6 +1129,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Generates a PDF invoice for a paid event.
+        /// The PDF is localized based on the specified language.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to generate the invoice for.</param>
+        /// <param name="lang">The language code for the invoice localization.</param>
+        /// <returns>The generated PDF invoice file.</returns>
         [HttpGet("events/{eventId}/generate-pdf/{lang}")]
         public async Task<IActionResult> GenerateEventPdf(int eventId, string lang)
         {

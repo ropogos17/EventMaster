@@ -11,6 +11,9 @@ using System.Threading.Tasks;
 
 namespace EventMaster.ChatData
 {
+    /// <summary>
+    /// SignalR hub for handling chat messages and connections.
+    /// </summary>
     public class ChatHub : Hub
     {
         private readonly ChatService _chatService;
@@ -24,6 +27,11 @@ namespace EventMaster.ChatData
             _logger = logger;
         }
 
+        /// <summary>
+        /// Called when a new connection is established.
+        /// </summary>
+        /// <returns> A task representing the asynchronous operation.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user ID is not found in claims or when the user is not found or deleted.</exception>
         public override async Task OnConnectedAsync()
         {
             string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
@@ -38,6 +46,12 @@ namespace EventMaster.ChatData
             await base.OnConnectedAsync();
         }
 
+        /// <summary>
+        /// Called when a connection is disconnected.
+        /// </summary>
+        /// <param name="exception"> The exception that caused the disconnection, if any.</param>
+        /// <returns> A task representing the asynchronous operation.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user ID is not found in claims or when the user is not found or deleted.</exception>
         public override async Task OnDisconnectedAsync(Exception exception)
         {
             string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
@@ -51,6 +65,13 @@ namespace EventMaster.ChatData
             await base.OnDisconnectedAsync(exception);
         }
 
+        /// <summary>
+        /// Sends a message to the specified chat.
+        /// </summary>
+        /// <param name="chatId"> The ID of the chat to send the message to.</param>
+        /// <param name="message"> The message to send.</param>
+        /// <returns> A task representing the asynchronous operation.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user ID is not found in claims or when the user is not found or deleted.</exception>
         public async Task SendMessage(int chatId, string message)
         {
             string senderId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");
@@ -112,6 +133,12 @@ namespace EventMaster.ChatData
             }
         }
 
+        /// <summary>
+        /// Joins a chat group.
+        /// </summary>
+        /// <param name="chatId"> The ID of the chat to join.</param>
+        /// <returns> A task representing the asynchronous operation.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the user ID is not found in claims or when the user is not found or deleted.</exception>
         public async Task JoinChat(int chatId)
         {
             string userId = Context.UserIdentifier ?? throw new InvalidOperationException("User ID not found in claims.");

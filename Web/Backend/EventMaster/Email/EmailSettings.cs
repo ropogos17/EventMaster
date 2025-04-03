@@ -1,5 +1,8 @@
 namespace EventMaster.Email.Models
 {
+    /// <summary>
+    /// Configuration settings for sending emails.
+    /// </summary>
     public class EmailSettings
     {
         public string SmtpServer { get; set; }

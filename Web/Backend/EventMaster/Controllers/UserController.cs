@@ -18,6 +18,12 @@ using static iText.StyledXmlParser.Jsoup.Select.Evaluator;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for authenticated user operations.
+    /// Manages user profiles, avatars, billing information, password changes, and account deletion.
+    /// Also provides access to common application data like event types and venues.
+    /// All endpoints require authentication.
+    /// </summary>
     [Authorize]
     [ApiController]
     [Route("api/user")]
@@ -46,6 +52,11 @@ namespace EventMaster.Controllers
             _roleManager = roleManager;
         }
 
+        /// <summary>
+        /// Retrieves the profile information for the authenticated user.
+        /// Includes personal data, security settings, billing information, organizer details (if applicable), and roles.
+        /// </summary>
+        /// <returns>Detailed user profile information.</returns>
         [HttpGet("profile")]
         public async Task<IActionResult> GetUserProfile()
         {
@@ -100,6 +111,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates the user's avatar image.
+        /// Validates file type, size, and dimensions before saving.
+        /// </summary>
+        /// <param name="avatar">The avatar image file to upload.</param>
+        /// <returns>The saved avatar image file.</returns>
         [HttpPut("avatar")]
         public async Task<IActionResult> UpdateAvatar(IFormFile avatar)
         {
@@ -209,6 +226,10 @@ namespace EventMaster.Controllers
             return PhysicalFile(filePath, $"image/{fileExtension[1..]}", userId);
         }
 
+        /// <summary>
+        /// Retrieves the avatar image for the authenticated user.
+        /// </summary>
+        /// <returns>The user's avatar image file.</returns>
         [HttpGet("avatar")]
         public async Task<IActionResult> GetAvatar()
         {
@@ -252,6 +273,9 @@ namespace EventMaster.Controllers
             return PhysicalFile(filepath, $"image/{extension[1..]}", userId);
         }
 
+        /// <summary>
+        /// DTO for updating billing information.
+        /// </summary>
         public class BillingDto
         {
             public string? Name { get; set; }
@@ -261,6 +285,12 @@ namespace EventMaster.Controllers
             public string? Zip { get; set; }
         }
 
+        /// <summary>
+        /// Updates the billing information for the authenticated user.
+        /// Validates and updates billing name, address, city, country, and zip code.
+        /// </summary>
+        /// <param name="updateBillingDto">The updated billing information.</param>
+        /// <returns>Confirmation of the billing update with the updated details.</returns>
         [HttpPut("billing")]
         public async Task<IActionResult> UpdateClientBilling([FromBody] BillingDto updateBillingDto)
         {
@@ -336,6 +366,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// DTO for updating user password.
+        /// </summary>
         public class UpdatePasswordDto
         {
             [Required]
@@ -346,6 +379,12 @@ namespace EventMaster.Controllers
             public string NewPassword { get; set; }
         }
 
+        /// <summary>
+        /// Changes the password for the authenticated user.
+        /// Validates the old password before allowing the change.
+        /// </summary>
+        /// <param name="updatePasswordDto">The old and new passwords.</param>
+        /// <returns>Confirmation of the password change.</returns>
         [HttpPut("change-password")]
         public async Task<IActionResult> UpdateClientPassword([FromBody] UpdatePasswordDto updatePasswordDto)
         {
@@ -408,6 +447,12 @@ namespace EventMaster.Controllers
             }
         }
 
+        /// <summary>
+        /// Deletes the user's account (soft delete).
+        /// Also marks all associated events as deleted.
+        /// Prevents deletion if the user has active future events.
+        /// </summary>
+        /// <returns>Confirmation of account deletion.</returns>
         [HttpDelete("profile")]
         public async Task<IActionResult> DeleteClientProfile()
         {
@@ -475,6 +520,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all event types in the system with usage statistics.
+        /// </summary>
+        /// <returns>List of event types with their details and associated event counts.</returns>
         [HttpGet("event-types")]
         public async Task<IActionResult> GetEventTypes()
         {
@@ -498,6 +547,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all available venue locations in the system.
+        /// </summary>
+        /// <returns>List of locations with their details.</returns>
         [HttpGet("locations")]
         public async Task<IActionResult> GetLocations()
         {

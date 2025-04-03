@@ -27,6 +27,11 @@ using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for authentication and authorization operations.
+    /// Handles user registration, login, logout, password reset, email confirmation, 
+    /// two-factor authentication, and external login providers.
+    /// </summary>
     [ApiController]
     [Route("api/auth")]
     public class AuthController : ControllerBase
@@ -69,6 +74,12 @@ namespace EventMaster.Controllers
             _httpContextAccessor = httpContextAccessor;
         }
 
+        /// <summary>
+        /// Authenticates a user with email and password.
+        /// Handles two-factor authentication if enabled.
+        /// </summary>
+        /// <param name="loginDto">Login credentials containing email and password.</param>
+        /// <returns>Authentication result with access token if successful.</returns>
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
@@ -161,12 +172,20 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Represents the request model for two-factor authentication login.
+        /// </summary>
         public class TwoFactorLoginRequest
         {
             public string UserId { get; set; }
             public string TwoFactorCode { get; set; }
         }
 
+        /// <summary>
+        /// Completes the login process for users with two-factor authentication.
+        /// </summary>
+        /// <param name="model">Two-factor authentication data with user ID and verification code.</param>
+        /// <returns>Authentication result with access token if successful.</returns>
         [HttpPost("two-factor-login")]
         public async Task<IActionResult> TwoFactorLogin([FromBody] TwoFactorLoginRequest model)
         {
@@ -213,6 +232,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Registers a new user in the system.
+        /// Sends an email confirmation link to the provided email address.
+        /// </summary>
+        /// <param name="registerDto">Registration data with username, email, password, and role.</param>
+        /// <returns>Registration result.</returns>
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
@@ -322,6 +347,13 @@ namespace EventMaster.Controllers
             return BadRequest(result.Errors);
         }
 
+        /// <summary>
+        /// Confirms a user's email address using the token sent via email.
+        /// </summary>
+        /// <param name="userId">The ID of the user confirming their email.</param>
+        /// <param name="token">The email confirmation token.</param>
+        /// <param name="lang">The language code for localized responses.</param>
+        /// <returns>HTML page confirming successful email verification.</returns>
         [HttpGet("confirm-email")]
         public async Task<IActionResult> ConfirmEmail(string userId, string token, string lang)
         {
@@ -402,6 +434,13 @@ namespace EventMaster.Controllers
             return Content(returnPage, "text/html; charset=utf-8");
         }
 
+        /// <summary>
+        /// Verifies a user's phone number.
+        /// </summary>
+        /// <param name="userId">The ID of the user verifying their phone.</param>
+        /// <param name="phoneToken">The phone verification token.</param>
+        /// <param name="phoneNumber">The phone number to verify.</param>
+        /// <returns>Confirmation of the phone verification.</returns>
         [HttpPost("verify-phone")]
         public async Task<IActionResult> VerifyPhone(string userId, string phoneToken, string phoneNumber)
         {
@@ -436,6 +475,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Initiates the password reset process by sending a reset link to the provided email.
+        /// </summary>
+        /// <param name="email">The email address associated with the account.</param>
+        /// <returns>Confirmation that a password reset link has been sent.</returns>
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(string email)
         {
@@ -463,6 +507,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Completes the password reset process using the token sent via email.
+        /// </summary>
+        /// <param name="email">The email address associated with the account.</param>
+        /// <param name="token">The password reset token.</param>
+        /// <param name="password">The new password.</param>
+        /// <returns>Confirmation of the password reset.</returns>
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(string email, string token, string password)
         {
@@ -494,6 +545,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Logs out the currently authenticated user by revoking their refresh token.
+        /// </summary>
+        /// <returns>Confirmation of logout.</returns>
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
@@ -526,6 +581,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Refreshes an access token using a valid refresh token from cookies.
+        /// </summary>
+        /// <returns>A new access token if the refresh token is valid.</returns>
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken()
         {
@@ -572,6 +631,11 @@ namespace EventMaster.Controllers
 
         #region External Account Login
 
+        /// <summary>
+        /// Initiates the external authentication process with providers like Google.
+        /// </summary>
+        /// <param name="provider">The name of the external authentication provider.</param>
+        /// <returns>Redirect to the provider's authentication page.</returns>
         [HttpGet("{provider}-signin")]
         public IActionResult GoogleSignIn(string provider)
         {
@@ -583,7 +647,11 @@ namespace EventMaster.Controllers
             return Challenge(properties, [provider]);
         }
 
-        // Handle the callback from external provider
+        /// <summary>
+        /// Handles the callback from external authentication providers.
+        /// Returns HTML with JavaScript that communicates the result back to the opener window.
+        /// </summary>
+        /// <returns>HTML with authentication result.</returns>
         [HttpGet("external-login-callback")]
         public async Task<IActionResult> ExternalLoginCallback()
         {
@@ -680,6 +748,11 @@ namespace EventMaster.Controllers
         #endregion
 
         #region Helper Functions
+        /// <summary>
+        /// Sets a JWT cookie with the provided token and expiration date.
+        /// </summary>
+        /// <param name="token">The JWT token to set in the cookie.</param>
+        /// <param name="expiration">Expiration date for the cookie.</param>
         private void SetJwtCookie(string token, DateTime expiration)
         {
             var cookieOptions = new CookieOptions
@@ -697,6 +770,10 @@ namespace EventMaster.Controllers
     }
 
     // DTOs (Data Transfer Objects)
+
+    /// <summary>
+    /// Represents the request model for user login.
+    /// </summary>
     public class LoginDto
     {
         [Required]
@@ -705,6 +782,9 @@ namespace EventMaster.Controllers
         public string Password { get; set; }
     }
 
+    /// <summary>
+    ///     Represents the request model for user registration.
+    /// </summary>
     public class RegisterDto
     {
         [Required]

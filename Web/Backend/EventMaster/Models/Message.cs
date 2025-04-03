@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a message in a chat.
+    /// </summary>
     public class Message
     {
         [Key]

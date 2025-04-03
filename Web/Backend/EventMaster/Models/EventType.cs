@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents the type of an event.
+    /// </summary>
     public class EventType
     {
         [Key]

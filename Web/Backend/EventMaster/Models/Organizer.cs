@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents an organizer in the system.
+    /// </summary>
     public class Organizer
     {
         [Key]

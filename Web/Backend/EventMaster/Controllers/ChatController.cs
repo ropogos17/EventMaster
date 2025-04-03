@@ -11,6 +11,11 @@ using System.Security.Claims;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for chat functionality between users.
+    /// Manages chat conversations, messages, and real-time notifications.
+    /// Access is restricted to authenticated users.
+    /// </summary>
     [Route("api/chat")]
     [ApiController]
     [Authorize]
@@ -49,6 +54,11 @@ namespace EventMaster.Controllers
             _chathub = chathub;
         }
 
+        /// <summary>
+        /// Retrieves all chats associated with the authenticated user.
+        /// Includes chat partner information and latest message for each chat.
+        /// </summary>
+        /// <returns>List of chats with their associated data.</returns>
         [HttpGet]
         public async Task<IActionResult> GetChats()
         {
@@ -93,6 +103,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves messages for a specific chat conversation.
+        /// Also marks messages as read for the authenticated user.
+        /// </summary>
+        /// <param name="chatId">The ID of the chat to retrieve messages from.</param>
+        /// <returns>List of messages in the specified chat.</returns>
         [HttpGet("{chatId}/messages")]
         public async Task<ActionResult<IEnumerable<Message>>> GetChatMessages(int chatId)
         {
@@ -160,12 +176,21 @@ namespace EventMaster.Controllers
             }
         }
 
+        /// <summary>
+        /// Creates a new chat conversation.
+        /// </summary>
         public class CreateChatDto
         {
             public string? PartnerId { get; set; }
             public string Message { get; set; }
         }
 
+        /// <summary>
+        /// Creates a new chat conversation between the authenticated user and another user.
+        /// Can create either a regular chat between client and organizer or a support chat.
+        /// </summary>
+        /// <param name="createChatDto">Data for creating the chat, including partner ID and initial message.</param>
+        /// <returns>The newly created chat conversation.</returns>
         [HttpPost("create")]
         public async Task<IActionResult> CreateChat([FromBody] CreateChatDto createChatDto)
         {
@@ -283,11 +308,21 @@ namespace EventMaster.Controllers
             }
         }
 
+        /// <summary>
+        /// Sends a message in a specific chat conversation.
+        /// </summary>
         public class SendMessageDto
         {
             public string MessageText { get; set; }
         }
 
+        /// <summary>
+        /// Sends a new message in an existing chat conversation.
+        /// Also notifies other chat participants via SignalR.
+        /// </summary>
+        /// <param name="chatId">The ID of the chat to send the message to.</param>
+        /// <param name="sendMessageDto">The message data to send.</param>
+        /// <returns>The newly created message.</returns>
         [HttpPost("{chatId}/send-message")]
         public async Task<IActionResult> SendMessage(int chatId, [FromBody] SendMessageDto sendMessageDto)
         {
@@ -338,6 +373,10 @@ namespace EventMaster.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves the count of unread messages for the authenticated user across all chats.
+        /// </summary>
+        /// <returns>The total number of unread messages.</returns>
         [HttpGet("unread-messages-count")]
         public async Task<IActionResult> GetUnreadMessagesCount()
         {

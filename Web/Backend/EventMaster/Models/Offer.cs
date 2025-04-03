@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents an offer for an event.
+    /// </summary>
     public class Offer
     {
         [Key]

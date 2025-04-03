@@ -5,6 +5,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents an event in the system.
+    /// </summary>
     public class Event
     {
         [Key]

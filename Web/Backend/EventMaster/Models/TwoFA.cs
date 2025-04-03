@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    ///     Represents the Two-Factor Authentication (2FA) settings for a user.
+    /// </summary>
     public class TwoFA
     {
         [Key]

@@ -12,6 +12,12 @@ using static QRCoder.PayloadGenerator;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for managing external account connections.
+    /// Provides functionality for linking and unlinking external authentication providers 
+    /// (Google, Facebook, Microsoft) with existing user accounts.
+    /// Most endpoints require authentication except those involved in the OAuth flow.
+    /// </summary>
     [ApiController]
     [Route("api/external-login")]
     [Authorize]
@@ -40,7 +46,10 @@ namespace EventMaster.Controllers
             _tokenService = tokenService;
         }
 
-        // Get all linked accounts for current user
+        /// <summary>
+        /// Retrieves all external accounts linked to the currently authenticated user.
+        /// </summary>
+        /// <returns>List of linked external accounts with provider information and linking dates.</returns>
         [HttpGet("linked-accounts")]
         public async Task<IActionResult> GetLinkedAccounts()
         {
@@ -69,7 +78,11 @@ namespace EventMaster.Controllers
             });
         }
 
-        // Remove a linked account
+        /// <summary>
+        /// Removes a linked external account from the currently authenticated user.
+        /// </summary>
+        /// <param name="provider">The name of the external authentication provider to unlink (e.g., "Google", "Facebook").</param>
+        /// <returns>Confirmation of successful unlinking or error details.</returns>
         [HttpDelete("linked-accounts/{provider}")]
         public async Task<IActionResult> RemoveLinkedAccount(string provider)
         {
@@ -112,7 +125,13 @@ namespace EventMaster.Controllers
 
         }
 
-        // Initialize the provider linking process
+        /// <summary>
+        /// Initiates the process of linking an external account with the current user.
+        /// Redirects to the external provider's authentication page.
+        /// Supports Google, Facebook, and Microsoft authentication providers.
+        /// </summary>
+        /// <param name="provider">The external authentication provider to link with.</param>
+        /// <returns>Challenge response redirecting to the external authentication provider.</returns>
         [AllowAnonymous]
         [HttpGet("link-account/{provider}")]
         public IActionResult InitiateGoogleLinking(string provider)
@@ -181,7 +200,13 @@ namespace EventMaster.Controllers
             return Challenge(properties, [provider]);
         }
 
-        // Callback after Google authentication for linking
+        /// <summary>
+        /// Handles the callback from external authentication providers after successful authentication.
+        /// Completes the account linking process and returns HTML with a result message.
+        /// </summary>
+        /// <param name="userId">The ID of the user to link the external account to.</param>
+        /// <param name="provider">The external authentication provider being linked.</param>
+        /// <returns>HTML response with JavaScript that communicates the result to the opener window.</returns>
         [AllowAnonymous]
         [HttpGet("external-callback")]
         public async Task<IActionResult> ExternalLinkCallback(string userId, string provider)

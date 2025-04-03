@@ -20,9 +20,20 @@ using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Classes
 {
+    /// <summary>
+    /// This class is responsible for generating the invoice PDF for an event.
+    /// </summary>
     public class InvoiceGenerator
     {
-
+        /// <summary>
+        /// Generates a PDF invoice for an event with localized text based on provided translations.
+        /// Creates a complete invoice document including header, event details, line items, and payment summary.
+        /// </summary>
+        /// <param name="event">The event for which to generate the invoice, including all services and pricing information.</param>
+        /// <param name="translations">Collection of translated text items for localization.</param>
+        /// <returns>Byte array containing the generated PDF document.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when event, services, client, billing information, or payment date is missing.</exception>
+        /// <exception cref="InvalidDataException">Thrown when price is not set for any service.</exception>
         public byte[] GenerateInvoice(Event @event, IEnumerable<LangDictionaryDto> translations)
         {
             if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
@@ -281,6 +292,17 @@ namespace EventMaster.Classes
                 return ms.ToArray();
             }
         }
+
+        /// <summary>
+        /// Creates a table cell with specified formatting for the invoice header.
+        /// </summary>
+        /// <param name="text">The text content of the cell.</param>
+        /// <param name="height">The minimum height of the cell.</param>
+        /// <param name="font">The font to use for the cell text.</param>
+        /// <param name="rowSpan">The number of rows this cell should span (default 1).</param>
+        /// <param name="colspan">The number of columns this cell should span (default 1).</param>
+        /// <param name="paragraphType">Formatting type: 0 for title style (uppercase), 1 for right-aligned text, 2 for left-aligned text.</param>
+        /// <returns>A formatted Cell object ready to be added to a table.</returns>
         private static Cell CreateHeaderCell(string text, float height, PdfFont font, int rowSpan = 1, int colspan = 1, int paragraphType = 0)
         {
             Paragraph p0 = new Paragraph(text.ToUpper())
@@ -303,6 +325,14 @@ namespace EventMaster.Classes
             return cell;
         }
 
+        /// <summary>
+        /// Creates the header table for the invoice containing client, company, and payment information.
+        /// The table includes separate sections for customer details, invoice issuer details, and payment information.
+        /// </summary>
+        /// <param name="event">The event for which the invoice is being generated.</param>
+        /// <param name="translations">Collection of translated text items for localization.</param>
+        /// <returns>A formatted Table object containing all the header information.</returns>
+        /// <exception cref="ArgumentNullException">Thrown when event data is incomplete or missing.</exception>
         private Table CreateHeaderTable(Event @event, IEnumerable<LangDictionaryDto> translations)
         {
             if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
@@ -398,11 +428,20 @@ namespace EventMaster.Classes
         }
     }
 
+    /// <summary>
+    /// Event handler responsible for adding consistent footers to each page of the PDF document.
+    /// Implements the footer with copyright information and page numbering.
+    /// </summary>
     public class FooterEventHandler : AbstractPdfDocumentEventHandler
     {
         private Document document;
         private PdfFont font;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FooterEventHandler"/> class.
+        /// </summary>
+        /// <param name="document">The document to which the footer will be applied.</param>
+        /// <param name="font">The font to use for footer text.</param>
         public FooterEventHandler(Document document, PdfFont font)
         {
             this.document = document;
@@ -453,6 +492,11 @@ namespace EventMaster.Classes
         //    document.Add(footerTable);
         //}
 
+        /// <summary>
+        /// Handles the end-page event by adding footer elements to each page.
+        /// Creates a footer with a horizontal line, copyright information centered, and page numbers on the right.
+        /// </summary>
+        /// <param name="event">The PDF document event containing page information.</param>
         protected override void OnAcceptedEvent(AbstractPdfDocumentEvent @event)
         {
             PdfDocumentEvent docEvent = (PdfDocumentEvent)@event;

@@ -11,6 +11,11 @@ using System.Security.Claims;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for administrative operations in the EventMaster application.
+    /// Provides endpoints for user management, event type administration, and system configuration.
+    /// Access is restricted to users with Admin or SuperAdmin roles only.
+    /// </summary>
     [Route("api/admin")]
     [ApiController]
     [Authorize(Roles = "Admin, SuperAdmin")]
@@ -48,6 +53,10 @@ namespace EventMaster.Controllers
             _emailService = emailService;
         }
 
+        /// <summary>
+        /// Retrieves all users in the system with their associated data, including roles, coupons and organizer information.
+        /// </summary>
+        /// <returns>List of all users with their detailed information.</returns>
         [HttpGet("users")]
         public async Task<IActionResult> GetUsers()
         {
@@ -91,6 +100,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves detailed information about a specific user by their ID.
+        /// </summary>
+        /// <param name="id">The ID of the user to retrieve.</param>
+        /// <returns>Detailed information about the requested user.</returns>
         [HttpGet("user/{id}")]
         public async Task<IActionResult> GetUser(string id)
         {
@@ -140,6 +154,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves the avatar image for a specific user.
+        /// </summary>
+        /// <param name="userId">The ID of the user whose avatar is requested.</param>
+        /// <returns>The user's avatar image file.</returns>
         [HttpGet("user/{userId}/avatar")]
         public async Task<IActionResult> GetUserAvatar(string userId)
         {
@@ -173,6 +192,11 @@ namespace EventMaster.Controllers
             return PhysicalFile(image, $"image/{extension[1..]}");
         }
 
+        /// <summary>
+        /// Retrieves all events associated with a specific user.
+        /// </summary>
+        /// <param name="id">The ID of the user whose events are requested.</param>
+        /// <returns>List of events organized or attended by the specified user.</returns>
         [HttpGet("user/{id}/events")]
         public async Task<IActionResult> GetUserEvents(string id)
         {
@@ -234,6 +258,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Marks a user as deleted (soft delete), and also marks all their events as deleted.
+        /// Also sends a notification email to the user.
+        /// </summary>
+        /// <param name="id">The ID of the user to delete.</param>
+        /// <returns>Confirmation of the user deletion.</returns>
         [HttpDelete("user/{id}")]
         public async Task<IActionResult> DeleteUser(string id)
         {
@@ -296,6 +326,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Restores a previously deleted user and sends a notification email.
+        /// </summary>
+        /// <param name="id">The ID of the user to restore.</param>
+        /// <returns>Confirmation of the user restoration.</returns>
         [HttpPost("user/{id}/restore")]
         public async Task<IActionResult> RestoreUser(string id)
         {
@@ -345,6 +380,10 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all roles defined in the system.
+        /// </summary>
+        /// <returns>List of all available roles.</returns>
         [HttpGet("roles")]
         public async Task<IActionResult> GetRoles()
         {
@@ -376,6 +415,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Changes the role of a specified user.
+        /// SuperAdmin role cannot be assigned by this endpoint.
+        /// </summary>
+        /// <param name="id">The ID of the user whose role should be changed.</param>
+        /// <param name="roleDto">The new role to assign to the user.</param>
+        /// <returns>Confirmation of the role change.</returns>
         [HttpPost("user/{id}/change-role")]
         public async Task<IActionResult> ChangeRole(string id, [FromBody] string? roleDto)
         {
@@ -453,6 +499,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Data Transfer Object (DTO) for coupon information.
+        /// </summary>
         public class CouponDto
         {
             [Required]
@@ -460,6 +509,12 @@ namespace EventMaster.Controllers
             public int? Value { get; set; }
         }
 
+        /// <summary>
+        /// Updates the coupons assigned to a specific user.
+        /// </summary>
+        /// <param name="id">The ID of the user whose coupons should be updated.</param>
+        /// <param name="couponDto">List of coupons to assign to the user.</param>
+        /// <returns>Confirmation of the coupon update.</returns>
         [HttpPut("user/{id}/coupons")]
         public async Task<IActionResult> UpdateUserCoupons(string id, [FromBody] List<CouponDto> couponDto)
         {
@@ -523,6 +578,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Adds a new event type to the system.
+        /// </summary>
+        /// <param name="name">The name of the event type to add.</param>
+        /// <returns>Confirmation of the event type addition.</returns>
         [HttpPost("event-type/add")]
         public async Task<IActionResult> AddEventType([FromBody] string name)
         {
@@ -566,6 +626,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Modifies an existing event type.
+        /// </summary>
+        /// <param name="id">The ID of the event type to modify.</param>
+        /// <param name="name">The new name for the event type.</param>
+        /// <returns>Confirmation of the event type modification.</returns>
         [HttpPatch("event-type/{id}/modify")]
         public async Task<IActionResult> ModifyEventType(int id, [FromBody] string name)
         {
@@ -612,6 +678,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Removes an event type from the system.
+        /// If the event type is associated with events, a replacement event type must be provided.
+        /// </summary>
+        /// <param name="id">The ID of the event type to remove.</param>
+        /// <param name="replacement">The name of the replacement event type.</param>
+        /// <returns>Confirmation of the event type removal.</returns>
         [HttpDelete("event-type/{id}")]
         public async Task<IActionResult> RemoveEventType(int id, [FromBody] string? replacement)
         {

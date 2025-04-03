@@ -3,6 +3,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a location where events can be held.
+    /// </summary>
     public class Location
     {
         [Key]

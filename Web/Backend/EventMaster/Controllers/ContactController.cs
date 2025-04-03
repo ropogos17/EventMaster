@@ -7,6 +7,10 @@ using EventMaster.Email.Services;
 
 namespace EventMaster.Email.Controllers
 {
+    /// <summary>
+    /// Controller responsible for handling email contact form submissions.
+    /// Provides endpoints for sending contact form messages to the system administrators.
+    /// </summary>
     [ApiController]
     [Route("api/email")]
     public class ContactController : ControllerBase
@@ -20,6 +24,12 @@ namespace EventMaster.Email.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Processes a contact form submission and sends it as an email.
+        /// Validates the model and handles any errors that occur during the email sending process.
+        /// </summary>
+        /// <param name="model">The contact form data containing sender information and message.</param>
+        /// <returns>Success response if email is sent, error response otherwise.</returns>
         [HttpPost]
         public async Task<IActionResult> SendContactForm([FromBody] ContactFormModel model)
         {

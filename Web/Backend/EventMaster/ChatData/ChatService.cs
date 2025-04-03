@@ -8,6 +8,9 @@ using System.Threading.Tasks;
 
 namespace EventMaster.ChatData
 {
+    /// <summary>
+    /// Service for managing chat functionality.
+    /// </summary>
     public class ChatService
     {
         private readonly EventMasterDbContext _context;
@@ -19,6 +22,14 @@ namespace EventMaster.ChatData
             _userManager = userManager;
         }
 
+        /// <summary>
+        /// Creates a chat between a client and an organizer, and adds a message to the chat.
+        /// </summary>
+        /// <param name="clientId">The ID of the client.</param>
+        /// <param name="organizerId"> The ID of the organizer.</param>
+        /// <param name="messageText"> The text of the message to be added.</param>
+        /// <param name="senderId"> The ID of the sender.</param>
+        /// <returns>A task representing the asynchronous operation, with a Chat object as the result.</returns>
         public async Task<Chat> CreateClientOrganizerChatWithMessage(string clientId, int organizerId, string messageText, string senderId)
         {
             var existingChat = await _context.Chats
@@ -41,7 +52,13 @@ namespace EventMaster.ChatData
             await AddMessage(chat.Id, senderId, messageText);
             return chat;
         }
-
+        /// <summary>
+        /// Creates a support chat for a user or uses an existing one,
+        /// and adds the initial message to the chat.
+        /// </summary>
+        /// <param name="userId">The ID of the user requesting support.</param>
+        /// <param name="message">The content of the initial message.</param>
+        /// <returns>The created or existing support chat.</returns>
         public async Task<Chat> CreateSupportChatWithMessage(string userId, string message)
         {
             var organizers = await _context.Organizers
@@ -81,6 +98,14 @@ namespace EventMaster.ChatData
             return chat;
         }
 
+        /// <summary>
+        /// Adds a new message to an existing chat.
+        /// </summary>
+        /// <param name="chatId">The ID of the chat.</param>
+        /// <param name="senderId">The ID of the message sender.</param>
+        /// <param name="messageText">The content of the message.</param>
+        /// <returns>The created message.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown when the chat or sender is not found.</exception>
         public async Task<Message> AddMessage(int chatId, string senderId, string messageText)
         {
             var chat = await _context.Chats
@@ -103,6 +128,12 @@ namespace EventMaster.ChatData
             return message;
         }
 
+        /// <summary>
+        /// Retrieves all chats associated with a specific user (either as client or organizer).
+        /// </summary>
+        /// <param name="userId">The ID of the user.</param>
+        /// <returns>A collection of chats associated with the user.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown when the user is not found.</exception>
         public async Task<IEnumerable<Chat>> GetUserChats(string userId)
         {
             var organizers = await _context.Organizers
@@ -128,6 +159,14 @@ namespace EventMaster.ChatData
                 .ToListAsync();
         }
 
+        /// <summary>
+        /// Retrieves all messages for a specific chat, after verifying user access.
+        /// </summary>
+        /// <param name="chatId">The ID of the chat.</param>
+        /// <param name="userId">The ID of the user attempting to access the messages.</param>
+        /// <returns>A collection of messages for the specified chat.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown when the chat or user is not found.</exception>
+        /// <exception cref="UnauthorizedAccessException">Thrown when the user does not have access to the chat.</exception>
         public async Task<IEnumerable<Message>> GetChatMessages(int chatId, string userId)
         {
             var chat = await _context.Chats
@@ -171,6 +210,10 @@ namespace EventMaster.ChatData
             });
         }
 
+        /// <summary>
+        /// Retrieves a list of user IDs with admin privileges.
+        /// </summary>
+        /// <returns>A collection of user IDs with admin role.</returns>
         public async Task<IEnumerable<string>> GetAdminUserIds()
         {
             var adminRole = await _context.Roles.FirstOrDefaultAsync(r => r.Name == "Admin");
@@ -188,6 +231,12 @@ namespace EventMaster.ChatData
             return adminUsers;
         }
 
+        /// <summary>
+        /// Marks all unread messages in a chat as read for a specific user.
+        /// </summary>
+        /// <param name="chatId">The ID of the chat.</param>
+        /// <param name="userId">The ID of the user who is reading the messages.</param>
+        /// <returns>A task representing the asynchronous operation.</returns>
         public async Task MarkMessagesAsRead(int chatId, string userId)
         {
             var now = DateTime.Now;
@@ -204,6 +253,12 @@ namespace EventMaster.ChatData
             await _context.SaveChangesAsync();
         }
 
+        /// <summary>
+        /// Calculates the total number of unread messages for a specific user across all their chats.
+        /// </summary>
+        /// <param name="userId">The ID of the user.</param>
+        /// <returns>The count of unread messages.</returns>
+        /// <exception cref="KeyNotFoundException">Thrown when the user is not found.</exception>
         public async Task<int> GetUnreadMessagesCount(string userId)
         {
             var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found");

@@ -15,6 +15,12 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
 
+/// <summary>
+/// Controller responsible for two-factor authentication operations.
+/// Manages the setup, verification, and management of two-factor authentication for users.
+/// Provides QR codes for authenticator apps, recovery codes, and verification endpoints.
+/// Most endpoints require authentication, except for the verification endpoint used during login.
+/// </summary>
 [ApiController]
 [Route("api/2fa")]
 public class TwoFactorAuthController : ControllerBase
@@ -45,6 +51,11 @@ public class TwoFactorAuthController : ControllerBase
         _context = context;
     }
 
+    /// <summary>
+    /// Retrieves setup information for two-factor authentication.
+    /// Generates a new authenticator key and QR code for the user.
+    /// </summary>
+    /// <returns>Authentication key, formatted key, and QR code for authenticator app setup.</returns>
     [Authorize]
     [HttpGet("setup")]
     public async Task<IActionResult> GetTwoFactorAuthSetup()
@@ -92,6 +103,12 @@ public class TwoFactorAuthController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Verifies the two-factor authentication setup and enables it for the user.
+    /// Validates the verification code from an authenticator app and generates recovery codes.
+    /// </summary>
+    /// <param name="request">The verification code from the authenticator app.</param>
+    /// <returns>Success confirmation and recovery codes if verification is successful.</returns>
     [Authorize]
     [HttpPost("verify-setup")]
     public async Task<IActionResult> VerifyAndEnableTwoFactorAuth([FromBody] VerifyTwoFactorCodeRequest request)
@@ -178,6 +195,11 @@ public class TwoFactorAuthController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Generates a new set of recovery codes for the user.
+    /// Only works if two-factor authentication is already enabled.
+    /// </summary>
+    /// <returns>A new set of recovery codes.</returns>
     [Authorize]
     [HttpGet("recovery-codes")]
     public async Task<IActionResult> GetRecoveryCodes()
@@ -209,11 +231,19 @@ public class TwoFactorAuthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Disables two-factor authentication for the user.
+    /// </summary>
     public class DisableTwoFactorAuthRequest
     {
         public string Password { get; set; }
     }
 
+    /// <summary>
+    /// Disables two-factor authentication for the user after password verification.
+    /// </summary>
+    /// <param name="request">Request containing the user's password for verification.</param>
+    /// <returns>Confirmation of successful 2FA disablement.</returns>
     [Authorize]
     [HttpPost("disable")]
     public async Task<IActionResult> DisableTwoFactorAuth([FromBody] DisableTwoFactorAuthRequest request)
@@ -286,7 +316,12 @@ public class TwoFactorAuthController : ControllerBase
     }
 
 
-
+    /// <summary>
+    /// Verifies a two-factor authentication code during login.
+    /// Handles both authenticator app codes and recovery codes.
+    /// </summary>
+    /// <param name="request">The user ID and verification code.</param>
+    /// <returns>Authentication result with access token if successful.</returns>
     [HttpPost("verify-login")]
     public async Task<IActionResult> VerifyTwoFactorLogin([FromBody] VerifyTwoFactorLoginRequest request)
     {
@@ -345,6 +380,10 @@ public class TwoFactorAuthController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Checks if two-factor authentication is enabled for the current user.
+    /// </summary>
+    /// <returns>The current 2FA status for the user.</returns>
     [Authorize]
     [HttpGet("status")]
     public async Task<IActionResult> GetTwoFactorStatus()
@@ -368,6 +407,11 @@ public class TwoFactorAuthController : ControllerBase
     }
 
     #region Helper Methods
+    /// <summary>
+    /// Formats the key for display in the QR code.
+    /// </summary>
+    /// <param name="unformattedKey">Unformatted key from the authenticator app.</param>
+    /// <returns>Formatted key string.</returns>
     private string FormatKey(string unformattedKey)
     {
         var result = new StringBuilder();
@@ -384,6 +428,13 @@ public class TwoFactorAuthController : ControllerBase
         return result.ToString().ToLowerInvariant();
     }
 
+    /// <summary>
+    /// Generates a URI for the QR code to be used with an authenticator app.
+    /// </summary>
+    /// <param name="email">The user's email address.</param>
+    /// <param name="unformattedKey">The unformatted key for the authenticator app.</param>
+    /// <param name="appName">The name of the application.</param>
+    /// <returns>Formatted URI for the QR code.</returns>
     private string GenerateQrCodeUri(string email, string unformattedKey, string appName)
     {
         const string AuthenticatorUriFormat = "otpauth://totp/{0}:{1}?secret={2}&issuer={0}&digits=6";
@@ -394,6 +445,11 @@ public class TwoFactorAuthController : ControllerBase
             unformattedKey);
     }
 
+    /// <summary>
+    /// Generates a QR code in Base64 format for the given text.
+    /// </summary>
+    /// <param name="text">The text to encode in the QR code.</param>
+    /// <returns>Base64 string of the QR code image.</returns>
     private string GenerateQrCodeBase64(string text)
     {
         using (var qrGenerator = new QRCodeGenerator())
@@ -409,6 +465,11 @@ public class TwoFactorAuthController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Sets the JWT cookie with the specified token and expiration date.
+    /// </summary>
+    /// <param name="token">The JWT token to set in the cookie.</param>
+    /// <param name="expiration">The expiration date of the cookie.</param>
     private void SetJwtCookie(string token, DateTime expiration)
     {
         var cookieOptions = new CookieOptions
@@ -424,11 +485,17 @@ public class TwoFactorAuthController : ControllerBase
     #endregion
 }
 
+/// <summary>
+///     Request model for verifying the two-factor authentication code.
+/// </summary>
 public class VerifyTwoFactorCodeRequest
 {
     public string Code { get; set; }
 }
 
+/// <summary>
+///    Request model for verifying the two-factor authentication login.
+/// </summary>
 public class VerifyTwoFactorLoginRequest
 {
     public string UserId { get; set; }
@@ -437,6 +504,9 @@ public class VerifyTwoFactorLoginRequest
     public bool RememberMachine { get; set; }
 }
 
+/// <summary>
+///   Request model for login.
+/// </summary>
 public class LoginRequest
 {
     public string Email { get; set; }

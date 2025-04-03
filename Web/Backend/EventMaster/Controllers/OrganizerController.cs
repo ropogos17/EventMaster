@@ -16,6 +16,12 @@ using System.Text;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for organizer-specific operations in the EventMaster application.
+    /// Handles event management, offer creation, invoice management, location management,
+    /// and organizer profile administration. Access is restricted to users with 
+    /// Organizer or SuperAdmin roles.
+    /// </summary>
     [Route("api/organizer")]
     [ApiController]
     [Authorize(Roles = "Organizer, SuperAdmin")]
@@ -47,6 +53,11 @@ namespace EventMaster.Controllers
             _emailService = emailService;
         }
 
+        /// <summary>
+        /// Retrieves the profile information for the authenticated organizer.
+        /// Includes personal data, event statistics, billing information, and other organizer-specific details.
+        /// </summary>
+        /// <returns>Detailed organizer profile information.</returns>
         [HttpGet("profile")]
         public async Task<IActionResult> GetOrganizerProfile()
         {
@@ -171,6 +182,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates the profile information of the authenticated organizer.
+        /// </summary>
         public class OrganizerDataDto
         {
             public string? UserName { get; set; }
@@ -181,6 +195,12 @@ namespace EventMaster.Controllers
             public string[]? EventTypes { get; set; }
         }
 
+        /// <summary>
+        /// Updates the profile information for the authenticated organizer.
+        /// Handles changes to username, email, phone number, description, location, and event types.
+        /// </summary>
+        /// <param name="updateOrganizerDto">The updated organizer profile data.</param>
+        /// <returns>Confirmation of the profile update.</returns>
         [HttpPut("profile")]
         public async Task<IActionResult> UpdateOrganizerProfile([FromBody] OrganizerDataDto updateOrganizerDto)
         {
@@ -286,6 +306,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves all events associated with the authenticated organizer.
+        /// Groups events into pending (awaiting organizer acceptance) and signed (contract signed).
+        /// </summary>
+        /// <returns>List of organizer events with their details.</returns>
         [HttpGet("events")]
         public async Task<IActionResult> GetOrganizerEvents()
         {
@@ -433,6 +458,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves details for a specific event associated with the authenticated organizer.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to retrieve.</param>
+        /// <returns>Detailed information about the requested event.</returns>
         [HttpGet("events/{eventId}")]
         public async Task<IActionResult> GetOrganizerEvent(int eventId)
         {
@@ -509,6 +539,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Marks an event as paid and records the payment date.
+        /// Sends notification email to the client about the payment.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to mark as paid.</param>
+        /// <returns>Confirmation of the payment update.</returns>
         [HttpPut("events/{eventId}/pay")]
         public async Task<IActionResult> PayForEvent(int eventId)
         {
@@ -598,6 +634,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates the status of a specific service within an event.
+        /// Toggles between Pending and Completed states.
+        /// </summary>
+        /// <param name="eventId">The ID of the event.</param>
+        /// <param name="eventServiceId">The ID of the service to update.</param>
+        /// <returns>Confirmation of the status update.</returns>
         [HttpPut("events/{eventId}/change-event-status/{eventServiceId}")]
         public async Task<IActionResult> ChangeEventServiceState(int eventId, int eventServiceId)
         {
@@ -684,6 +727,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Accepts a client's request to cancel an event.
+        /// Marks the event as deleted and sends notification to the client.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to cancel.</param>
+        /// <returns>Confirmation of the cancellation.</returns>
         [HttpPut("events/{eventId}/cancel-accept")]
         public async Task<IActionResult> AcceptCancelEvent(int eventId)
         {
@@ -769,6 +818,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Declines a client's request to cancel an event.
+        /// Clears the cancellation request flag and notifies the client.
+        /// </summary>
+        /// <param name="eventId">The ID of the event.</param>
+        /// <returns>Confirmation of the cancellation decline.</returns>
         [HttpPut("events/{eventId}/cancel-decline")]
         public async Task<IActionResult> DeclineCancelEvent(int eventId)
         {
@@ -852,12 +907,21 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates the date and location of an event.
+        /// </summary>
         public class FormDataDto
         {
             public int? newLocationId { get; set; }
             public DateTime? newDate { get; set; }
         }
 
+        /// <summary>
+        /// Updates the date and location of an event.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to update.</param>
+        /// <param name="formData">The updated date and location information.</param>
+        /// <returns>Confirmation of the update with the modified event details.</returns>
         [HttpPut("events/{eventId}/date-and-location")]
         public async Task<IActionResult> UpdateDateAndLocation(int eventId, [FromBody] FormDataDto formData)
         {
@@ -950,6 +1014,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Adds a new location for the authenticated organizer.
+        /// </summary>
         public class LocationDataDto
         {
             public string? Name { get; set; }
@@ -957,6 +1024,11 @@ namespace EventMaster.Controllers
             public uint? Capacity { get; set; }
         }
 
+        /// <summary>
+        /// Adds a new venue location to the system.
+        /// </summary>
+        /// <param name="locationData">Location data including name, address, and capacity.</param>
+        /// <returns>The newly created location.</returns>
         [HttpPost("add-location")]
         public async Task<IActionResult> AddLocation([FromBody] LocationDataDto locationData)
         {
@@ -1011,6 +1083,9 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Adds an offer to a specific event.
+        /// </summary>
         public class OfferDataDto
         {
             public DateTime? Date { get; set; }
@@ -1021,12 +1096,22 @@ namespace EventMaster.Controllers
             public List<string> OfferGifts { get; set; } = [];
         }
 
+        /// <summary>
+        /// Represents the data for an offer event service.
+        /// </summary>
         public class OfferEventServiceDataDto
         {
             public int EventServiceId { get; set; }
             public int Price { get; set; }
         }
 
+        /// <summary>
+        /// Creates an offer for a pending event.
+        /// Includes pricing, event date, location, and optional gifts.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to create an offer for.</param>
+        /// <param name="offerData">Offer details including services, prices, and gifts.</param>
+        /// <returns>The newly created offer.</returns>
         [HttpPost("events/{eventId}/add-offer")]
         public async Task<IActionResult> AddOffer(int eventId, [FromBody] OfferDataDto offerData)
         {
@@ -1196,6 +1281,11 @@ namespace EventMaster.Controllers
             }
         }
 
+        /// <summary>
+        /// Retrieves all offers made by the authenticated organizer for a specific event.
+        /// </summary>
+        /// <param name="eventId">The ID of the event to retrieve offers for.</param>
+        /// <returns>List of offers with their details.</returns>
         [HttpGet("event/{eventId}/offers")]
         public async Task<IActionResult> GetOrganizerEventOffers(int eventId)
         {
@@ -1291,6 +1381,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Deletes an offer made by the authenticated organizer.
+        /// </summary>
+        /// <param name="offerId">The ID of the offer to delete.</param>
+        /// <returns>Confirmation of the offer deletion.</returns>
         [HttpDelete("offers/{offerId}")]
         public async Task<IActionResult> DeleteOffer(int offerId)
         {
@@ -1356,6 +1451,13 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Uploads an invoice PDF for a specific event.
+        /// Validates the file type, size, and format before saving.
+        /// </summary>
+        /// <param name="eventId">The ID of the event.</param>
+        /// <param name="file">The invoice PDF file to upload.</param>
+        /// <returns>Confirmation of the upload.</returns>
         [HttpPost("events/{eventId}/upload-invoice-pdf")]
         public async Task<IActionResult> UploadInvoicePdf(int eventId, IFormFile file)
         {
@@ -1465,6 +1567,11 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Downloads an invoice PDF for a specific event.
+        /// </summary>
+        /// <param name="eventId">The ID of the event.</param>
+        /// <returns>The invoice PDF file.</returns>
         [HttpGet("events/{eventId}/download-invoice-pdf")]
         public async Task<IActionResult> DownloadInvoicePdf(int eventId)
         {

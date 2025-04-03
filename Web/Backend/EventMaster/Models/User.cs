@@ -6,6 +6,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a user in the EventMaster application.
+    /// </summary>
     public class User : IdentityUser
     {
         public string Salt { get; set; } = GenerateRandomSalt();

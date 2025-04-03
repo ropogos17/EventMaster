@@ -3,13 +3,18 @@ using System.Text.Json.Serialization;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Enumeration representing the possible states of an event.
+    /// </summary>
     public enum EventStateType
     {
         Canceled,
         Pending,
         Completed
     }
-
+    /// <summary>
+    /// Represents the state of an event.
+    /// </summary>
     public class EventState
     {
         [Key]

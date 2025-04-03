@@ -7,9 +7,20 @@ using System.Security.Claims;
 
 namespace EventMaster.Classes
 {
+    /// <summary>
+    /// Provides functionality for initializing and managing user roles within the application.
+    /// Handles the creation of default roles and admin users during application startup.
+    /// Supports the setup of role-based authorization and initial user accounts.
+    /// </summary>
     public class UserRole
     {
-
+        /// <summary>
+        /// Creates predefined application roles if they don't already exist.
+        /// Sets up roles including SuperAdmin, Admin, Organizer, and Client.
+        /// Also initializes default admin users for the application.
+        /// </summary>
+        /// <param name="serviceProvider">Service provider for dependency resolution</param>
+        /// <returns>A task representing the asynchronous operation</returns>
         public static async Task CreateRolesAsync(IServiceProvider serviceProvider)
         {
             
@@ -42,6 +53,13 @@ namespace EventMaster.Classes
             await CreateDefaultUsersAsync(serviceProvider);
         }
 
+        /// <summary>
+        /// Creates default admin users for the application if they don't exist.
+        /// Sets up a SuperAdmin user with predefined credentials and assigns appropriate roles.
+        /// Also creates necessary related records like TwoFA and Billing profiles.
+        /// </summary>
+        /// <param name="serviceProvider">Service provider for dependency resolution</param>
+        /// <returns>A task representing the asynchronous operation</returns>
         private static async Task CreateDefaultUsersAsync(IServiceProvider serviceProvider)
         {
             UserManager<User> _userManager = serviceProvider.GetRequiredService<UserManager<User>>();

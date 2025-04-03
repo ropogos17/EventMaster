@@ -10,6 +10,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventMaster.Controllers
 {
+    /// <summary>
+    /// Controller responsible for managing multilingual translations for the application.
+    /// Provides endpoints for retrieving translation dictionaries for different languages.
+    /// Supports localization for multiple languages including Hungarian, English, German, 
+    /// Italian, Czech, Russian, and Japanese.
+    /// </summary>
     [Route("api/dictionary")]
     [ApiController]
     public class DictionaryController : ControllerBase
@@ -27,6 +33,10 @@ namespace EventMaster.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Retrieves the complete translation dictionary for all supported languages.
+        /// </summary>
+        /// <returns>The complete multi-language dictionary with all translation entries.</returns>
         [HttpGet]
         public async Task<IActionResult> Get()
         {
@@ -39,6 +49,12 @@ namespace EventMaster.Controllers
             });
         }
 
+        /// <summary>
+        /// Retrieves translations for a specific language.
+        /// Validates the language code and returns translations specific to that language.
+        /// </summary>
+        /// <param name="lang">The two-letter language code (e.g., "en", "de", "hu").</param>
+        /// <returns>Dictionary entries for the specified language.</returns>
         [HttpGet("{lang}")]
         public async Task<IActionResult> Get(string lang)
         {
@@ -85,6 +101,13 @@ namespace EventMaster.Controllers
         }
 
         #region Helper functions
+        /// <summary>
+        /// Extracts and formats translations for a specific language from the dictionary.
+        /// </summary>
+        /// <param name="dictionary">The complete dictionary containing all languages.</param>
+        /// <param name="lang">The language code to extract translations for.</param>
+        /// <returns>Collection of translation objects for the specified language.</returns>
+        /// <exception cref="ArgumentException">Thrown when an unsupported language code is provided.</exception>
         private IEnumerable<object> GetTranslations(IEnumerable<Dictionary> dictionary, string lang)
         {
             return lang switch

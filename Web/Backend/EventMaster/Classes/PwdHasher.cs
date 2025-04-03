@@ -5,10 +5,16 @@ using System.Text;
 
 namespace EventMaster.Classes
 {
+    /// <summary>
+    /// Custom password hasher implementation that uses salted SHA-256 hashing.
+    /// Provides methods for securely hashing and verifying passwords with per-user salt values.
+    /// Implements the IPasswordHasher interface for integration with ASP.NET Identity.
+    /// </summary>
     public class PwdHasher : IPasswordHasher<User>
     {
         /// <summary>
-        ///     Hashes a password with a random salt
+        /// Hashes a password with a random salt for secure storage.
+        /// Generates a new salt if the user doesn't already have one assigned.
         /// </summary>
         /// <param name="user">User object to hash the password for</param>
         /// <param name="password">Password to hash</param>
@@ -26,12 +32,13 @@ namespace EventMaster.Classes
         }
 
         /// <summary>
-        ///     Verifies a password against a hashed password
+        /// Verifies a provided password against a previously hashed password.
+        /// Uses the user's salt to hash the provided password and compares it with the stored hash.
         /// </summary>
         /// <param name="user">User object to verify the password for</param>
         /// <param name="hashedPassword">Hashed password to verify against</param>
         /// <param name="providedPassword">Password to verify</param>
-        /// <returns>If the verification was successful</returns>
+        /// <returns>Success if verification passed, otherwise Failed</returns>
         public PasswordVerificationResult VerifyHashedPassword(User user, string hashedPassword, string providedPassword)
         {
             // Verify the password using the stored salt
@@ -46,9 +53,10 @@ namespace EventMaster.Classes
         }
 
         /// <summary>
-        ///     Generates a random salt for hashing passwords
+        /// Generates a cryptographically secure random salt.
+        /// Creates a 16-byte salt value encoded as a Base64 string.
         /// </summary>
-        /// <returns>Generated salt</returns>
+        /// <returns>Generated salt as a Base64 string</returns>
         private string GenerateRandomSalt()
         {
             byte[] saltBytes = new byte[16];
@@ -60,11 +68,12 @@ namespace EventMaster.Classes
         }
 
         /// <summary>
-        ///    Hashes a password with a salt
+        /// Hashes a password with a specific salt using SHA-256.
+        /// Combines the password and salt, then applies the hash function.
         /// </summary>
         /// <param name="password">Password to hash</param>
         /// <param name="salt">Salt to hash the password with</param>
-        /// <returns>Hashed password</returns>
+        /// <returns>Hashed password as a Base64 string</returns>
         private string HashPasswordWithSalt(string password, string salt)
         {
             // Convert the salted password to bytes

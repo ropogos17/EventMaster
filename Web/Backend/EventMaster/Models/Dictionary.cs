@@ -2,6 +2,9 @@
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents a dictionary entry for localization.
+    /// </summary>
     public class Dictionary
     {
         [Key]
@@ -15,6 +18,17 @@ namespace EventMaster.Models
         public string Ru { get; set; }
         public string Jp { get; set; }
 
+        /// <summary>
+        /// Constructor for the Dictionary class.
+        /// </summary>
+        /// <param name="key">The key for the dictionary entry.</param>
+        /// <param name="hu">The Hungarian translation.</param>
+        /// <param name="en">English translation.</param>
+        /// <param name="de">German translation.</param>
+        /// <param name="it">Italian translation.</param>
+        /// <param name="cz">Czech translation.</param>
+        /// <param name="ru">Russian translation.</param>
+        /// <param name="jp">Japanese translation.</param>
         public Dictionary(string key, string hu, string en, string de, string it, string cz, string ru, string jp)
         {
             Key = key;

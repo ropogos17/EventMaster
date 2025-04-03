@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EventMaster.Models
 {
+    /// <summary>
+    /// Represents an external login linked to a user account in the EventMaster application.
+    /// </summary>
     public class UserExternalLogin
     {
         [Key]
