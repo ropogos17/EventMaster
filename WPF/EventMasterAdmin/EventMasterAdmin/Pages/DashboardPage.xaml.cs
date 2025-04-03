@@ -93,7 +93,7 @@ namespace EventMasterAdmin
             }
             Users = [];
             UsersListResponse response = await _window.AdminClient.GetUsersAsync();
-            if (response.Type == "Success")
+            if (response.Type == "users_fetched")
             {
                 Users = response.Users.Select(u =>
                 {

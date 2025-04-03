@@ -78,7 +78,8 @@ namespace EventMaster.Classes
             adminUser = new User
             {
                 UserName = "Super Admin",
-                Email = adminEmail
+                Email = adminEmail,
+                EmailConfirmed = true,
             };
 
             var createResult = await _userManager.CreateAsync(
