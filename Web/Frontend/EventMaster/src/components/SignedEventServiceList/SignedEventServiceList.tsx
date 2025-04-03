@@ -32,6 +32,8 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
   const { events } = useAppSelector((state) => state.events);
   const eventServices = currentEvent?.eventServices || currentEvent?.services;
   const dispatch = useAppDispatch();
+
+  // Displays an error toast with a custom icon and message.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -42,6 +44,8 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
       duration: 5000,
     });
   };
+
+  // Displays a success toast with a custom icon and message.
   const success = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faCheck} />,
@@ -53,6 +57,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
     });
   };
 
+  // Toggles the status of an event service and updates the event data if successful.
   const toggleStatus = async (eventId: number, eventServiceId: number) => {
     if (type === "NoEdit") {
       return;

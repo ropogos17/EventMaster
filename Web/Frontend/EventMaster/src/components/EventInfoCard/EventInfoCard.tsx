@@ -34,6 +34,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
   const isEventInProgress =
     new Date(event?.topData?.date || event?.date || "") > new Date();
 
+  // Cancels an event for the client, updates event data, and handles errors or authentication issues.
   const cancelEvent = async () => {
     dispatch(setIsLoading(true));
     try {
@@ -65,6 +66,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
     dispatch(setIsLoading(false));
   };
 
+  // Handles the organizer's decision to accept or decline an event cancellation request, updates events, and manages errors.
   const cancelDecision = async (decision: "Accept" | "Decline") => {
     dispatch(setIsLoading(true));
     try {

@@ -23,6 +23,7 @@ const Contact = () => {
   const [validationErrors, setValidationErrors] =
     useState<validationErrors | null>(null);
 
+  // The onSubmit function handles form submission for sending an email. It validates the form fields, ensuring that none are empty and that the email is correctly formatted. If the validation passes, it sends the form data to the server and shows a success message.
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;

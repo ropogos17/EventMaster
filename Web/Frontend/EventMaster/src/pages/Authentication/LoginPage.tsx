@@ -26,6 +26,9 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
+  // Handles user login logic by submitting email and password to the server.
+  // If two-factor authentication is required, it sets the user's ID for 2FA.
+  // On success, it either redirects the user or shows an error if login fails.
   const login = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -60,6 +63,9 @@ const LoginPage = () => {
     }
   };
 
+  // Handles the two-factor authentication (2FA) login process by verifying the 2FA code entered by the user.
+  // If the code is valid, the user profile is fetched, and the user is redirected to the homepage.
+  // If the code is invalid or there are errors, an appropriate message is displayed.
   const twoFaLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -97,6 +103,10 @@ const LoginPage = () => {
     dispatch(setIsLoading(false));
   };
 
+  // Initiates the login process with an external account (Google, Facebook, or Microsoft).
+  // It opens a popup for the user to sign in and listens for a message containing the access token.
+  // If the login is successful, a success message is displayed and the user is redirected to the homepage.
+  // If the login fails, an error message specific to the provider is shown.
   const loginWithExternalAccount = (
     provider: "google" | "facebook" | "microsoft",
   ) => {

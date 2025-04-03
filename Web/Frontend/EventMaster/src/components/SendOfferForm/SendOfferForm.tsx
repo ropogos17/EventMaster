@@ -26,6 +26,8 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
   const { user, chats, dictionary } = useAppSelector((state) => state.user);
   const navigate = useNavigate();
   const [gifts, setGifts] = useState<string[] | null>(null);
+
+  // Displays an error toast notification with a custom icon and styling.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -37,6 +39,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
     });
   };
 
+  // Adds a new gift to the gifts list if it's not already present and is not empty.
   const addGift = (newGift: string | null) => {
     if (
       newGift &&
@@ -47,6 +50,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
     }
   };
 
+  // Handles form submission for sending an event offer, validates input fields, checks the date, and sends the data to the server.
   const sendOffer = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;

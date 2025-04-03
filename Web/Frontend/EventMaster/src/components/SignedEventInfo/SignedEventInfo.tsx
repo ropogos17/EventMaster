@@ -39,6 +39,7 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
   const isEventInProgress =
     new Date(event?.topData?.date || event?.date || "") > new Date();
 
+  // Displays an error toast message with a custom icon, background color, and duration.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -50,6 +51,7 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
     });
   };
 
+  // Generates and opens a PDF for the event if the user has a billing address; shows an error if the billing address is missing.
   const getPdf = async () => {
     try {
       if (!user?.billing?.address) {

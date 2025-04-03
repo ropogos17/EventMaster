@@ -99,6 +99,7 @@ const MyAccount = () => {
   const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);
   const otherInfos = detailedUserData?.otherInfos;
 
+  // The danger function displays an error toast message with a custom icon and style, used to notify the user of an error or problem.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -110,16 +111,20 @@ const MyAccount = () => {
     });
   };
 
+  // The useEffect hook runs the fetchLinkedAccounts function once, right after the component mounts, to retrieve linked accounts.
   useEffect(() => {
     fetchLinkedAccounts();
+    dispatch(fetchDetailedUserData({role: user?.role || ""}))
   }, []);
 
+  // The useEffect hook triggers the fetchAvatar function whenever the user object changes and the user has an avatar.
   useEffect(() => {
     if (user?.hasAvatar) {
       fetchAvatar();
     }
   }, [user]);
 
+  // The useEffect hook updates the organizerEventTypes state by mapping over the eventTypes of detailedUserData whenever detailedUserData changes.
   useEffect(() => {
     setOrganizerEventTypes(
       detailedUserData?.data?.eventTypes?.map((eventType) => eventType.name) ||
@@ -127,6 +132,7 @@ const MyAccount = () => {
     );
   }, [detailedUserData]);
 
+  // fetchLinkedAccounts is an async function that makes an API request to retrieve linked external accounts and updates the state with the result. If there's an error, it shows an error message via enqueueSnackbar.
   const fetchLinkedAccounts = async () => {
     try {
       const res = await axiosInstance.get(
@@ -143,6 +149,7 @@ const MyAccount = () => {
     }
   };
 
+  // fetchAvatar is an async function that retrieves the user's avatar from the server as a blob, creates an object URL from the blob, and updates the avatar state. It also manages the loading state during the process.
   const fetchAvatar = async () => {
     dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {
@@ -153,6 +160,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // handleFileChange is an async function triggered when the user selects a file for their avatar. It sends the file as part of a FormData object to the server, and updates the user's profile upon success. It also handles error scenarios, including navigation to login if the user is logged out or not found.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     dispatch(setIsLoading(true));
@@ -191,6 +199,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // saveBasicData is an async function triggered upon submitting a form to save basic user data. It validates fields based on the user role (Client or Organizer), checks for correct email and phone formats, ensures required fields are filled, and handles role-specific validations. Upon success, it updates the user's profile and shows a success message, or handles errors appropriately by displaying error messages or navigating the user to the login page if needed.
   const saveBasicData = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setBasicDataErrors(null);
@@ -350,6 +359,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // saveBillingData is an async function triggered upon submitting a form to save billing information. It checks for empty fields and displays error messages if any required field is missing. Upon successful submission, it updates the user's billing data, fetches the updated profile, and shows a success message. If an error occurs, appropriate error messages are shown or the user is redirected to the login page if needed.
   const saveBillingData = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -410,6 +420,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // changePassword is an async function triggered upon submitting a form to change the user's password. It performs checks for empty fields, validates the new password, and compares it with the confirmation password. Upon successful password change, it updates the user profile, shows a success message, and closes the modal. If errors occur, appropriate error messages are displayed, and if the old password is incorrect or other issues arise, the user is notified.
   const changePassword = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setChangePasswordErrors(null);
@@ -504,6 +515,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // deleteAccount is an async function that handles the account deletion process. It sends a request to delete the user's profile. Upon success, it logs the user out, closes the modal, navigates to the login page, and displays a success message. If there is an error (e.g., user not logged in or bad request), it shows an appropriate error message.
   const deleteAccount = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     dispatch(setIsLoading(true));
@@ -542,6 +554,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // setupAuthenticator is an async function that sets up two-factor authentication (2FA) for the user. It sends a request to retrieve a QR code and a formatted key for the user to scan. If successful, it stores the QR code and key for display. In case of errors, it handles unauthorized access by redirecting the user to the login page and displays other error messages accordingly.
   const setupAuthenticator = async () => {
     try {
       dispatch(setIsLoading(true));
@@ -563,6 +576,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // finishTwoFaSetup handles the submission of the 2FA verification code entered by the user. It sends the code to verify the 2FA setup. If the code is valid, it displays a success message, resets the QR code and key, and closes the 2FA setup modal. If there's an error, it shows an error message based on the response.
   const finishTwoFaSetup = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -601,6 +615,7 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // disableTwoFa handles the submission of the password to disable 2FA. It verifies that the password is entered, sends a request to disable 2FA, and if successful, it updates the user profile and shows a success message. If there’s an error, it displays an error message.
   const disableTwoFa = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -635,6 +650,9 @@ const MyAccount = () => {
     dispatch(setIsLoading(false));
   };
 
+  // linkAccount is used to either link or unlink a user's external account (Google, Facebook, Microsoft).
+  // If the account is not linked, it opens a popup for the user to link it and listens for a message to confirm success.
+  // If the account is already linked, it sends a delete request to unlink the account, then fetches the updated linked accounts list.
   const linkAccount = async (provider: "Google" | "Facebook" | "Microsoft") => {
     if (!linkedAccounts.find((acc) => acc.provider === provider)) {
       const popup = window.open(
@@ -723,7 +741,7 @@ const MyAccount = () => {
       >
         {modalTitle === l(dictionary, "change_password") ? (
           <>
-            <form className={styles["form"]} onSubmit={changePassword}>
+            <form className={styles["form"]} style={{width: "90%", margin: "2rem auto"}} onSubmit={changePassword}>
               <div className={styles["form-group"]}>
                 <label htmlFor="oldPassword" className={styles["form-label"]}>
                   {l(dictionary, "old_password")}
@@ -828,7 +846,7 @@ const MyAccount = () => {
               className={styles["modal-container"]}
             >
               <h2 className={styles["account-delete-danger"]}>
-                {l(dictionary, "accept_irreversible")}
+                {l(dictionary, "action_irreversible")}
               </h2>
               <div className={styles["modal-buttons"]}>
                 <Button
@@ -970,7 +988,7 @@ const MyAccount = () => {
         {l(dictionary, "my_account")}
       </Title>
       <Title styles={{ fontSize: "1rem", fontWeight: "400", margin: "0" }}>
-        {l(dictionary, "greeting")}, {user?.userName} (
+        {l(dictionary, "greeting")} {user?.userName} (
         {role === "Client"
           ? l(dictionary, "customer")
           : role === "Organizer"
@@ -1153,6 +1171,7 @@ const MyAccount = () => {
             </>
           ) : user?.role === "Organizer" ? (
             <>
+              {console.log(detailedUserData)}
               <div className={styles["form-group"]}>
                 <label htmlFor="description" className={styles["form-label"]}>
                   {l(dictionary, "description").replace(":", "")}

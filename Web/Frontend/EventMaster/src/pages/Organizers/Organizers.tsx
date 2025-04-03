@@ -35,10 +35,13 @@ const Organizers = () => {
 
   const dispatch = useAppDispatch();
 
+  // Dispatches the fetchOrganizers action when the component mounts to fetch organizer data.
   useEffect(() => {
     dispatch(fetchOrganizers());
   }, []);
 
+  // Returns a review text based on the provided rating.
+  // It categorizes the rating into different ranges: poor, below average, average, very good, excellent, or no rating.
   const getReviewText = (rating: number) => {
     if (rating >= 1.0 && rating < 2.0) {
       return l(dictionary, "poor");

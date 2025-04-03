@@ -45,6 +45,8 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
   const newLocationRef = useRef<HTMLInputElement | null>(null);
   const newCapacityRef = useRef<HTMLInputElement | null>(null);
   const [errors, setErrors] = useState<LocationValidationType | null>(null);
+
+  // Displays an error toast with a custom icon and style for a specified message.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -55,6 +57,8 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
       duration: 5000,
     });
   };
+
+  // Displays a success toast with a custom check icon and style for a specified message.
   const success = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faCheck} />,
@@ -66,6 +70,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
     });
   };
 
+  // Handles the logic for adding a new event location, including form validation, checking for duplicate locations, and sending the data to the server.
   const addEvent = async () => {
     try {
       const name = newLocationNameRef.current?.value.trim();

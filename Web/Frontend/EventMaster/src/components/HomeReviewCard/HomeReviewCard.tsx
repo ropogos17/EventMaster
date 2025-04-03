@@ -45,6 +45,7 @@ const HomeReviewCard: React.FC = () => {
 
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // Automatically cycles through reviews every 5 seconds, updating the current index.
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % reviews.length);
@@ -53,6 +54,7 @@ const HomeReviewCard: React.FC = () => {
     return () => clearInterval(interval);
   }, [reviews.length]);
 
+  // Renders a 5-star rating, filled stars based on the rating value, and empty stars for the remainder.
   const renderStars = (rating: number) => {
     return Array(5)
       .fill(0)
@@ -67,14 +69,17 @@ const HomeReviewCard: React.FC = () => {
       ));
   };
 
+  // Returns the index of the previous review, ensuring it loops back to the last review if at the start.
   const getPrevIndex = () => {
     return (currentIndex - 1 + reviews.length) % reviews.length;
   };
 
+  // Returns the index of the next review, ensuring it loops back to the first review if at the end.
   const getNextIndex = () => {
     return (currentIndex + 1) % reviews.length;
   };
 
+  // Updates the current review index when a navigation button is clicked and applies the active class to the button.
   const setCurrentBtnIndex = (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     index: number,

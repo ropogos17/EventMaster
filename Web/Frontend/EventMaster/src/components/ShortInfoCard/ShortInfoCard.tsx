@@ -40,12 +40,14 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
   const [avatar, setAvatar] = useState<string | null>(null);
   const { dictionary } = useAppSelector((state) => state.user);
 
+  // Fetches the organizer's avatar if the selected theme is dark and the organizer has an avatar URL.
   useEffect(() => {
     if (type === "dark" && organizer?.avatarUrl) {
       fetchAvatar();
     }
   }, [organizer]);
 
+  // Fetches the user's avatar from the server and updates the state with the image URL.
   const fetchAvatar = async () => {
     dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {

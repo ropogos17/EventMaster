@@ -32,11 +32,13 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const dispatch = useAppDispatch();
   const { user, isLoading, dictionary } = useAppSelector((state) => state.user);
 
+  // Fetches the organizers' data and refreshes the token whenever the pathname changes.
   useEffect(() => {
     dispatch(fetchOrganizers());
     refreshToken();
   }, [pathname]);
 
+  // Refreshes the authentication token, fetches user profile and necessary data, and redirects if needed.
   const refreshToken = async () => {
     try {
       const res = await axiosInstance.post("/api/auth/refresh-token");

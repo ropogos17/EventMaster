@@ -25,12 +25,14 @@ const ChatPreviewCard: React.FC<ChatPreviewCardProps> = ({
   const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<string | null>(null);
 
+  // useEffect hook that checks if the chat user has an avatar and triggers the fetchAvatar function accordingly.
   useEffect(() => {
     if (chatUser?.hasAvatar) {
       fetchAvatar();
     }
   }, [chatUser]);
 
+  // Asynchronously fetches the user's avatar from the API, converts it into a URL, and updates the state while managing the loading state.
   const fetchAvatar = async () => {
     dispatch(setIsLoading(true));
     const res = await axiosInstance.get("/api/user/avatar", {

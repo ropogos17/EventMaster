@@ -34,15 +34,18 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
     jp: "日本",
   };
 
+  // Fetches the count of unread messages from the server and updates the state with the unread message count.
   const fetchUnreadMessageCount = async () => {
     const res = await axiosInstance.get("/api/chat/unread-messages-count");
     setUnreadMessagesCount(res?.data?.unreadMessagesCount);
   };
 
+  // Calls the fetchUnreadMessageCount function when the component is mounted to fetch the unread message count.
   useEffect(() => {
     fetchUnreadMessageCount();
   }, []);
 
+  // Logs out the user by calling the logout API, and redirects to the login page if successful, while hiding the mobile menu and resetting the state.
   const logout = async () => {
     dispatch(setIsLoading(true));
     try {

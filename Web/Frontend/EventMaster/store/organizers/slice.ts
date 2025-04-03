@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../src/utils/axiosInstance.ts";
 
+// Fetches and updates the list of organizers, handling errors.
 export const fetchOrganizers = createAsyncThunk(
   "organizers/fetchOrganizers",
   async (_, { dispatch }) => {

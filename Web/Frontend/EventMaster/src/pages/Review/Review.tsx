@@ -31,12 +31,15 @@ const Review = () => {
     (event) => event.id === parseInt(id ?? ""),
   );
 
+  // Checks if the event is undefined or if the event has already been reviewed.
+  // If either condition is true, it redirects the user to the homepage.
   useEffect(() => {
     if (!event || event?.hasReviewed) {
       navigate("/");
     }
   }, [event]);
 
+  // Validates and submits a review, updates data on success, handles errors, and manages loading state.
   const submitReview = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -96,7 +99,9 @@ const Review = () => {
       <Title styles={{ margin: "2rem 0 0 0" }}>{l(dictionary, "rating")}</Title>
       <div className={styles["section"]}>
         <div className={styles["item"]}>
-          <span className={styles["label"]}>{l(dictionary, "event_name_review")}</span>{" "}
+          <span className={styles["label"]}>
+            {l(dictionary, "event_name_review")}
+          </span>{" "}
           {event?.name}
         </div>
         <div className={styles["item"]}>

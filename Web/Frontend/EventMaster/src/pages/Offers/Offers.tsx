@@ -81,12 +81,15 @@ const Offers = () => {
     enabled: !!id && (role === "Client" || role === "Organizer"),
   });
 
+  // Navigates back to the previous page if the `id` is not available.
   useEffect(() => {
     if (!id) {
       navigate(-1);
     }
   }, [id, navigate]);
 
+  // Accepts the offer for a specific event and updates the event list for the client.
+  // If the offer is accepted successfully, it fetches the updated events and navigates to the homepage.
   const acceptOffer = async () => {
     dispatch(setIsLoading(true));
     try {
@@ -113,6 +116,8 @@ const Offers = () => {
     dispatch(setIsLoading(false));
   };
 
+  // Deletes a specific offer for the event and invalidates the offer-related cache to fetch the updated data.
+  // If the offer is successfully deleted, it shows a success message and closes the modal.
   const deleteOffer = async () => {
     dispatch(setIsLoading(true));
     try {

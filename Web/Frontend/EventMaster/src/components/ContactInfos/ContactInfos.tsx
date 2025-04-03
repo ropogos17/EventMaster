@@ -23,12 +23,14 @@ const ContactInfos: React.FC<ContactInfosProps> = ({
 }) => {
   const [coordinates, setCoordinates] = useState<[number, number] | null>(null);
 
+  // Triggers the getCoordinates function whenever the chosen organizer or contact data changes.
   useEffect(() => {
     if (chosenOrganizer || contactData) {
       getCoordinates();
     }
   }, [chosenOrganizer]);
 
+  // Fetches geographic coordinates based on the chosen organizer's or contact's location using the Nominatim API.
   const getCoordinates = async () => {
     try {
       if (

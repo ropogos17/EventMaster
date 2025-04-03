@@ -109,12 +109,15 @@ const NewEvent = () => {
     },
   ];
 
+  // useEffect hook to check the user's role and navigate back if the role is not "Client".
+  // It triggers when the 'user' object changes, ensuring that the user is a "Client". If not, it redirects the user back to the previous page.
   useEffect(() => {
     if (user && user.role !== "Client") {
       navigate(-1);
     }
   }, [user]);
 
+  // Handles the submission of a new event, validates the form data, checks for required fields, ensures the event date is not in the past, and sends the data to the server. On success, it notifies the user and updates the state.
   const submitNewEvent = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors(null);
@@ -221,6 +224,7 @@ const NewEvent = () => {
     dispatch(setIsLoading(false));
   };
 
+  // Adds a new service to the chosen template if it doesn't already exist in the list and is not an empty string.
   const addService = (newService: string | null) => {
     if (
       newService &&
@@ -239,6 +243,7 @@ const NewEvent = () => {
     }
   };
 
+  // Adds a new coupon to the usedCoupons array if it's not empty and fetches coupon details based on the coupon name.
   const addNewCoupon = (newCoupon: string | null) => {
     if (newCoupon && newCoupon.trim().length !== 0) {
       setUsedCoupons([

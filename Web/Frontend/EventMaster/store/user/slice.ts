@@ -119,6 +119,7 @@ const initialState: UserState = {
   dictionary: null,
 };
 
+// Fetches user chats and updates state, handling errors.
 export const fetchChats = createAsyncThunk(
   "user/fetchChats",
   async (_, { dispatch }) => {
@@ -131,6 +132,7 @@ export const fetchChats = createAsyncThunk(
   },
 );
 
+// Fetches user profile, updates state with user data and role, handles errors.
 export const fetchUserProfile = createAsyncThunk(
   "user/fetchUserProfile",
   async (_, { dispatch }) => {
@@ -145,6 +147,7 @@ export const fetchUserProfile = createAsyncThunk(
   },
 );
 
+// Fetches and updates detailed user data based on role, handling errors.
 export const fetchDetailedUserData = createAsyncThunk(
   "user/fetchDetailedUserData",
   async ({ role }: { role: string }, { dispatch }) => {
@@ -193,7 +196,12 @@ export const userSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase("LOGOUT", () => initialState);
+    builder.addCase("LOGOUT", (state) => {
+      state.user = null;
+      state.detailedUserData = null;
+      state.chats = null;
+      state.isLoading = false;
+    });
   },
 });
 

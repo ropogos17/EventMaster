@@ -14,6 +14,7 @@ const HomePage = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  // Fetches detailed user data and event types when user changes.
   useEffect(() => {
     if (user) {
       dispatch(fetchDetailedUserData({ role: user?.role }));

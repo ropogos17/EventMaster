@@ -40,6 +40,7 @@ const Dashboard = () => {
   const [isSignedEventEdit, setIsSignedEventEdit] = useState<boolean>(false);
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
+  // Fetches events and locations when the component mounts.
   useEffect(() => {
     dispatch(fetchEvents({ role: user?.role || "" }));
     dispatch(fetchLocations());

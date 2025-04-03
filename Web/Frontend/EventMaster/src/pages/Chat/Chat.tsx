@@ -39,18 +39,22 @@ const Chat = () => {
   const newPartnerId = location.state?.newPartnerId;
   const newPartnerUsername = location.state?.newPartnerUsername;
 
+  // useEffect to navigate the user back to the previous page if the `id` is not provided or is falsy.
+  // It runs once when the component is mounted.
   useEffect(() => {
     if (!id) {
       navigate(-1);
     }
   }, []);
 
+  // This useEffect hook calls the fetchMessages function whenever the 'chat' object is updated.
   useEffect(() => {
     if (chat) {
       fetchMessages();
     }
   }, [chat]);
 
+  // The fetchMessages function retrieves messages from the API for the specific chat and updates the state with the fetched messages.
   const fetchMessages = async () => {
     dispatch(setIsLoading(true));
     const res = await axiosInstance.get(`/api/chat/${chat?.id}/messages`);
@@ -58,6 +62,7 @@ const Chat = () => {
     dispatch(setIsLoading(false));
   };
 
+  // The sendMessageForm function handles sending a message in an existing chat or creating a new chat if one does not exist. It updates the chat with the new message and fetches the latest messages.
   const sendMessageForm = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -104,6 +109,7 @@ const Chat = () => {
     }
   };
 
+  // The formatTime function formats a given timestamp into a human-readable time format. If the date is today, it returns only the time in 24-hour format. Otherwise, it includes both the date and time.
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
 

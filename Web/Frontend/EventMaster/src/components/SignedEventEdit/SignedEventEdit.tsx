@@ -47,12 +47,14 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     new Date(currentEvent?.topData?.date || currentEvent?.date || "") >
     new Date();
 
+  // Sets the current event in the state whenever the event prop changes.
   useEffect(() => {
     if (event) {
       setCurrentEvent(event);
     }
   }, [event]);
 
+  // Displays a success message in the form of a toast notification with a checkmark icon.
   const success = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faCheck} />,
@@ -64,6 +66,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     });
   };
 
+  // Displays an error message in the form of a toast notification with a rotated plus icon.
   const danger = (message: string) => {
     toast.error(message, {
       icon: <FontAwesomeIcon icon={faPlus} style={{ rotate: "45deg" }} />,
@@ -75,6 +78,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     });
   };
 
+  // Handles saving the new location and appointment date for an event, ensuring the date is not in the past before making the request.
   const saveLocationAndAppointment = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -120,6 +124,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     dispatch(setIsLoading(false));
   };
 
+  // Handles the payment for an event, updating the event status and closing the relevant modals, with error handling for authentication and other issues.
   const payEvent = async () => {
     dispatch(setIsLoading(true));
     try {
@@ -147,6 +152,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     dispatch(setIsLoading(false));
   };
 
+  // Handles file upload for an invoice PDF, with error handling for authentication issues and successful invoice upload notification.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     dispatch(setIsLoading(true));
     const file = e.target.files?.[0];
@@ -186,6 +192,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     dispatch(setIsLoading(false));
   };
 
+  // Fetches and opens a PDF invoice in a new browser tab, with error handling for authentication issues.
   const getInvoicePdf = async (pdfApi: string) => {
     dispatch(setIsLoading(true));
     try {

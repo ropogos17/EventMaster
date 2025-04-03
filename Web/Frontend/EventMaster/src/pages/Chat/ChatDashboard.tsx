@@ -8,6 +8,7 @@ import { l } from "../../utils/translate.ts";
 const ChatDashboard = () => {
   const { user, chats, dictionary } = useAppSelector((state) => state.user);
 
+  // The formatTime function formats a given timestamp into a human-readable time format. If the date is today, it returns only the time in 24-hour format. Otherwise, it includes both the date and time.
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
 

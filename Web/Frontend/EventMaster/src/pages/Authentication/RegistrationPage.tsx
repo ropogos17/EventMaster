@@ -29,6 +29,11 @@ const RegistrationPage = () => {
   const navigate = useNavigate();
   const { dictionary, lang } = useAppSelector((state) => state.user);
 
+  // Handles the user registration process. It performs validation checks on the form fields,
+  // including name, email, account type, password, and license agreement.
+  // If any validation fails, it sets appropriate error messages. If everything is valid,
+  // it sends the registration data to the backend. On success, it displays a success message
+  // and redirects the user to the login page.
   const register = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
@@ -140,8 +145,6 @@ const RegistrationPage = () => {
     dispatch(setIsLoading(false));
   };
 
-  console.log(lang)
-
   return (
     <>
       <div
@@ -236,7 +239,7 @@ const RegistrationPage = () => {
                 border: errors?.password ? "3px solid var(--red)" : "none",
               }}
             />
-            {errors?.name && (
+            {errors?.password && (
               <span className={styles["danger-text"]}>{errors?.password}</span>
             )}
           </div>

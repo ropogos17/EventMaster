@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { axiosInstance } from "../../src/utils/axiosInstance.ts";
 
+// Fetches and updates the list of event types, handling errors.
 export const fetchEventTypes = createAsyncThunk(
   "events/fetchEventTypes",
   async (_, { dispatch }) => {
@@ -20,6 +21,7 @@ export const fetchEventTypes = createAsyncThunk(
   },
 );
 
+// Fetches and updates locations if the request is successful, handling errors.
 export const fetchLocations = createAsyncThunk(
   "events/locations",
   async (_, { dispatch }) => {
@@ -34,6 +36,7 @@ export const fetchLocations = createAsyncThunk(
   },
 );
 
+// Fetches and updates events based on user role, handling errors.
 export const fetchEvents = createAsyncThunk(
   "events/fetchEvents",
   async ({ role }: { role: string }, { dispatch }) => {

@@ -186,6 +186,10 @@ body{
             width: 48%;
         }
 
+        .coupon-item{
+            margin-top: 1rem;
+        }
+
         span.no-coupon{
             display: inline-block;
             color: var(--grey);

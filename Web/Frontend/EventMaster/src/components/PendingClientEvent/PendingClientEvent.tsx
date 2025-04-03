@@ -36,6 +36,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
   const deleteModalRef = useRef<HTMLDialogElement | null>(null);
   const dispatch = useAppDispatch();
 
+  // Handles event deletion, showing success or error messages and updating necessary data upon completion.
   const deleteEvent = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     dispatch(setIsLoading(true));
@@ -48,6 +49,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
         });
         dispatch(fetchEvents({ role: "Client" }));
         dispatch(fetchDetailedUserData({ role: "Client" }));
+        dispatch(setIsLoading(false));
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -78,6 +80,10 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
     <>
       <Modal
         modalRef={deleteModalRef}
+        onClose={() => {
+          deleteModalRef?.current?.close();
+          modalRef?.current?.close();
+        }}
         title={l(dictionary, "please_login")}
         maxWidth={400}
         type={"bookedEvent"}
@@ -165,7 +171,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
               padding: "0.5rem 1.2rem",
             }}
           >
-            {l(dictionary, "cancel")}
+            {l(dictionary, "delete")}
           </Button>
           <Button
             buttonEvent={() => {
