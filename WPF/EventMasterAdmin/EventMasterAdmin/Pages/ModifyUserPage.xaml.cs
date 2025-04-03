@@ -8,15 +8,32 @@ using Wpf.Ui.Controls;
 namespace EventMasterAdmin
 {
     /// <summary>
-    /// Interaction logic for ModifyProgram.xaml
+    /// Page for modifying user roles in the EventMaster admin application.
+    /// Allows administrators to change the role assigned to a user.
+    /// Implements property change notification for data binding.
     /// </summary>
     public partial class ModifyUserPage : INotifyPropertyChanged
     {
+        /// <summary>
+        /// The user being modified.
+        /// </summary>
         public User User { get; set; } = null!;
+
+        /// <summary>
+        /// List of available roles in the system.
+        /// </summary>
         public List<Role> Roles = [];
 
+        /// <summary>
+        /// Event raised when a property value changes to support data binding.
+        /// </summary>
         public event PropertyChangedEventHandler? PropertyChanged;
 
+
+        /// <summary>
+        /// Initializes a new instance of the ModifyUserPage class.
+        /// Sets up event handlers for page loading.
+        /// </summary>
         public ModifyUserPage()
         {
             InitializeComponent();
@@ -24,10 +41,12 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// If page loaded get computer data and set it to the page
+        /// Handles the page load event.
+        /// Verifies admin privileges, loads user data and available roles.
+        /// Configures the UI with the current user role.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void ModifyUserPage_Loaded(object sender, RoutedEventArgs e)
         {
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
@@ -57,6 +76,13 @@ namespace EventMasterAdmin
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(User)));
         }
 
+        /// <summary>
+        /// Handles the save button click event.
+        /// Validates the selected role and submits the change to the server.
+        /// Shows appropriate success or error messages.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
             if (cbRole.SelectedIndex == -1)
@@ -98,6 +124,12 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Handles the role selection change event.
+        /// Enables or disables the save button based on whether the role has been changed.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void cbRole_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             btnSave.IsEnabled = cbRole.SelectedIndex != Roles.FindIndex(x => x.Name == User.Role);

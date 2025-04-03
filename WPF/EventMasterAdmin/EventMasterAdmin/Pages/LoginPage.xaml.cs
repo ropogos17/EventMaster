@@ -9,11 +9,17 @@ using TextBox = Wpf.Ui.Controls.TextBox;
 namespace EventMasterAdmin
 {
     /// <summary>
-    /// Interaction logic for LoginPage.xaml
+    /// Login page that handles user authentication for the EventMaster admin application.
+    /// Validates user credentials, checks user roles, and navigates to the dashboard on successful login.
+    /// Supports retry functionality for token refresh attempts.
     /// </summary>
     public partial class LoginPage
     {
         MainWindow _window;
+        /// <summary>
+        /// Initializes a new instance of the LoginPage class.
+        /// Sets up event handlers and references to the main window.
+        /// </summary>
         public LoginPage()
         {
             InitializeComponent();
@@ -21,6 +27,12 @@ namespace EventMasterAdmin
             Loaded += LoginPage_Loaded;
         }
 
+        /// <summary>
+        /// Handles the page load event.
+        /// Configures the retry button visibility based on whether this is a retry attempt.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void LoginPage_Loaded(object sender, RoutedEventArgs e)
         {
             if (DataContext is bool isRetry)
@@ -29,6 +41,12 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Handles the retry button click event.
+        /// Navigates back to the loading page to attempt token refresh.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void Retry_Click(object sender, RoutedEventArgs e)
         {
             _window.RootNavigation.Navigate(typeof(LoadingPage));
@@ -36,12 +54,26 @@ namespace EventMasterAdmin
             _window.RootNavigation.ClearJournal();
         }
 
+        /// <summary>
+        /// Handles the empty status click event.
+        /// Updates the reference to the main application window.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void EmptyStatus_OnClick(object sender, EventArgs e)
         {
             _window = (MainWindow)Application.Current.MainWindow!;
 
         }
 
+        /// <summary>
+        /// Handles the login button click event.
+        /// Validates user input, authenticates credentials, and verifies admin privileges.
+        /// Shows appropriate messages for various authentication scenarios.
+        /// Navigates to the dashboard on successful login.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void Login_Click(object sender, RoutedEventArgs e)
         {
             // Validate user input

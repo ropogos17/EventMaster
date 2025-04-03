@@ -3,6 +3,10 @@ using System.Windows;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Enumeration of different log types in the application.
+    /// Used to categorize log entries and determine what data fields are required.
+    /// </summary>
     public enum LogType
     {
         OpenApplication,
@@ -28,10 +32,15 @@ namespace EventMasterAdmin
         ExportUsersCSV
     }
 
+    /// <summary>
+    /// Provides logging functionality for the application.
+    /// Handles writing structured log entries to daily log files.
+    /// </summary>
     public static class Log
     {
         /// <summary>
-        /// Fields of the logs
+        /// Defines the data fields that should be logged for each log type.
+        /// Maps log types to their required data fields.
         /// </summary>
         public static readonly Dictionary<LogType, List<string>> LogDataTypes = new()
         {
@@ -59,9 +68,10 @@ namespace EventMasterAdmin
         };
 
         /// <summary>
-        /// Returns the path of the log directory
+        /// Returns the path of the log directory.
+        /// Creates the directory if it doesn't exist.
         /// </summary>
-        /// <returns>The path of the directory</returns>
+        /// <returns>The absolute path to the log directory.</returns>
         public static string GetLogDirectoryPath()
         {
             string logDirectoryPath = "Logs";
@@ -74,10 +84,11 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Writes a log entry to the log file
+        /// Writes a log entry to the appropriate log file.
+        /// Creates a daily log file with the current date and appends the log entry.
         /// </summary>
-        /// <param name="logData">The data which should be written into the log field</param>
-        /// <param name="type">The type of the log</param>
+        /// <param name="logData">The data fields to include in the log entry.</param>
+        /// <param name="type">The type of log entry.</param>
         public static void WriteLog(List<string> logData, LogType type)
         {
             if (logData == null) return;
@@ -89,7 +100,6 @@ namespace EventMasterAdmin
 
             try
             {
-                //MessageBox.Show(Path.GetDirectoryName(GetLogDirectoryPath()));
                 using StreamWriter sw = new(logFilePath, File.Exists(logFilePath));
                 sw.WriteLine(logEntry);
             }

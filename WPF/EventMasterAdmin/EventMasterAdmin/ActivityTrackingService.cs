@@ -4,17 +4,32 @@ using System.Net.Http;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Service responsible for tracking user activity in the admin application.
+    /// Makes authenticated API calls to record user actions with system resources.
+    /// Handles authentication token management through AuthApiClient.
+    /// </summary>
     public class ActivityTrackingService : IDisposable
     {
         private readonly AuthApiClient _authClient;
         private readonly string _baseUrl;
 
+        /// <summary>
+        /// Initializes a new instance of the ActivityTrackingService with the specified API base URL.
+        /// Creates an AuthApiClient for handling authentication.
+        /// </summary>
+        /// <param name="baseUrl">The base URL of the API.</param>
         public ActivityTrackingService(string baseUrl)
         {
             _baseUrl = baseUrl;
             _authClient = new AuthApiClient(baseUrl);
         }
 
+        /// <summary>
+        /// Tracks the current user activity by sending activity data to the server.
+        /// Ensures a valid authentication token is used for the request.
+        /// </summary>
+        /// <returns>True if tracking was successful, false otherwise.</returns>
         public async Task<bool> TrackCurrentActivity()
         {
             try
@@ -50,6 +65,9 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Disposes the AuthApiClient when this service is disposed.
+        /// </summary>
         public void Dispose()
         {
             _authClient?.Dispose();

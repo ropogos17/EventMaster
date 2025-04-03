@@ -14,6 +14,11 @@ using Wpf.Ui;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Page for managing coupons assigned to a specific user.
+    /// Provides functionality to add, edit, delete, and save coupons with validation.
+    /// Includes filtering, sorting, and search capabilities.
+    /// </summary>
     public partial class CouponsPage : INotifyPropertyChanged
     {
         public User User { get; set; } = null!;
@@ -22,6 +27,10 @@ namespace EventMasterAdmin
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        /// <summary>
+        /// Initializes a new instance of the CouponsPage class.
+        /// Sets up event handlers and initial state.
+        /// </summary>
         public CouponsPage()
         {
             InitializeComponent();
@@ -31,6 +40,12 @@ namespace EventMasterAdmin
         private DashboardPageSort sort = DashboardPageSort.Name;
         private CouponStatus statusFilter = CouponStatus.All;
 
+        /// <summary>
+        /// Handles the page load event.
+        /// Verifies admin privileges, loads user coupons, and configures the UI.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void CouponsPage_Loaded(object sender, RoutedEventArgs e)
         {
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
@@ -62,6 +77,10 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Checks if the current coupon list differs from the original user coupons.
+        /// Enables or disables the save button based on whether changes have been made.
+        /// </summary>
         private void CheckIfCouponsAreTheSame()
         {
             if (Coupons.Count != User.Coupons.Count)
@@ -71,7 +90,7 @@ namespace EventMasterAdmin
             }
             foreach (var coupon in User.Coupons)
             {
-                if (Coupons.FirstOrDefault(x => x.Coupon.Id == coupon.Id) == null || 
+                if (Coupons.FirstOrDefault(x => x.Coupon.Id == coupon.Id) == null ||
                     Coupons.First(x => x.Coupon.Id == coupon.Id).Coupon.Name != coupon.Name ||
                     Coupons.First(x => x.Coupon.Id == coupon.Id).Coupon.Value != coupon.Value ||
                     Coupons.First(x => x.Coupon.Id == coupon.Id).Coupon.ValueString != coupon.ValueString)
@@ -83,6 +102,13 @@ namespace EventMasterAdmin
             btnSave.IsEnabled = false;
         }
 
+        /// <summary>
+        /// Handles the save button click event.
+        /// Validates coupon data and sends updates to the server.
+        /// Shows feedback messages based on the operation result.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
             if (Coupons.Any(x => x.IsEditMode))
@@ -93,7 +119,7 @@ namespace EventMasterAdmin
 
             try
             {
-                var res = await _window.AdminClient.UpdateUserCouponsAsync(User.Id, Coupons.Select(x => new CouponDto { Name = x.Coupon.Name, Value = x.Coupon.Value}).ToList());
+                var res = await _window.AdminClient.UpdateUserCouponsAsync(User.Id, Coupons.Select(x => new CouponDto { Name = x.Coupon.Name, Value = x.Coupon.Value }).ToList());
                 _window.RootSnackbarService.Show(TranslationSource.T("Success"), TranslationSource.T("CouponsPage.UpdateSuccess"), ControlAppearance.Success, new SymbolIcon(SymbolRegular.Checkmark24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.GoBack();
             }
@@ -102,21 +128,32 @@ namespace EventMasterAdmin
                 _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("CouponsPage.UpdateError"), ControlAppearance.Danger, new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 throw;
             }
-
         }
 
+        /// <summary>
+        /// Enum defining the possible coupon filter statuses.
+        /// </summary>
         internal enum CouponStatus
         {
             All,
             IsEditing,
             IsCompleted
         }
+        /// <summary>
+        /// Enum defining the possible sorting options for the dashboard page.
+        /// </summary>
         internal enum DashboardPageSort
         {
             Name,
             ValueString
         }
 
+        /// <summary>
+        /// Handles the status filter menu item click.
+        /// Updates the filter type and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemStatus_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemStatus.Items)
@@ -134,6 +171,12 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the delete coupon button click.
+        /// Removes the selected coupon from the list and updates the UI.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnDeleteCoupon_Click(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -147,6 +190,12 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the edit coupon button click.
+        /// Toggles the edit mode for the selected coupon.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnEditCoupon_Click(object sender, RoutedEventArgs e)
         {
             var button = sender as Button;
@@ -156,11 +205,21 @@ namespace EventMasterAdmin
             coupon.IsEditMode = !coupon.IsEditMode;
         }
 
+        /// <summary>
+        /// Handles the filter text change event.
+        /// Updates the filtered coupon list based on the search text.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void tbFilter_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
         {
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Updates the filtered view of coupons based on current filter settings.
+        /// Applies filters for status, text search, and sorting.
+        /// </summary>
         private void UpdateFiltering()
         {
             IEnumerable<CouponExtended> filtered = [.. Coupons];
@@ -191,6 +250,12 @@ namespace EventMasterAdmin
             icCoupons.ItemsSource = filtered;
         }
 
+        /// <summary>
+        /// Handles the sort menu item click.
+        /// Updates the sort type and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemSort_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemSort.Items)
@@ -208,11 +273,23 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the sort order menu item click.
+        /// Toggles ascending/descending sort order and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemSortOrder_Click(object sender, RoutedEventArgs e)
         {
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the save coupon button click from the edit mode.
+        /// Validates coupon data, adds or updates the coupon, and refreshes the UI.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void btnSaveCoupon_Click(object sender, RoutedEventArgs e)
         {
             var button = (Button)sender;
@@ -250,6 +327,12 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the new coupon menu item click.
+        /// Creates a new coupon in edit mode and adds it to the list.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemNew_Click(object sender, RoutedEventArgs e)
         {
             if (Coupons.Any(x => x.IsEditMode && x.Coupon.Name == null))
@@ -266,11 +349,20 @@ namespace EventMasterAdmin
         }
     }
 
+    /// <summary>
+    /// Extended coupon class that implements property change notification.
+    /// Used to track edit state and manage coupon properties in the UI.
+    /// </summary>
     public class CouponExtended : INotifyPropertyChanged
     {
         public Models.Coupon Coupon { get; set; }
 
         private bool _isEditMode = false;
+
+        /// <summary>
+        /// Gets or sets whether the coupon is currently in edit mode.
+        /// Notifies UI when the value changes.
+        /// </summary>
         public bool IsEditMode
         {
             get => _isEditMode;
@@ -281,6 +373,11 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Creates a new CouponExtended instance from a Coupon model.
+        /// Makes a deep copy of the coupon data.
+        /// </summary>
+        /// <param name="coupon">The coupon to extend.</param>
         public CouponExtended(Models.Coupon coupon)
         {
             this.Coupon = new()
@@ -292,17 +389,22 @@ namespace EventMasterAdmin
             };
         }
 
-        // Your existing properties: Name, Value, etc.
-
-        // INotifyPropertyChanged implementation
         public event PropertyChangedEventHandler PropertyChanged;
+
+        /// <summary>
+        /// Raises the PropertyChanged event for a property.
+        /// </summary>
+        /// <param name="propertyName">The name of the property that changed.</param>
         protected virtual void OnPropertyChanged(string propertyName)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
     }
 
+    /// <summary>
+    /// Converter to transform boolean values to visibility, with optional inversion.
+    /// Used for showing/hiding UI elements based on boolean properties.
+    /// </summary>
     public class BoolToInverseVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -320,6 +422,10 @@ namespace EventMasterAdmin
         }
     }
 
+    /// <summary>
+    /// Converter to determine the background color for coupon items based on their name.
+    /// Returns different colors for new coupons vs. existing ones.
+    /// </summary>
     public class CouponNameToColorConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -333,6 +439,7 @@ namespace EventMasterAdmin
             card.ApplyTemplate();
             return Application.Current.Resources["ControlFillColorDefaultBrush"] as Brush;
         }
+
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return null;

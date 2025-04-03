@@ -6,9 +6,19 @@ using Microsoft.Win32;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Provides secure storage and retrieval of authentication tokens.
+    /// Uses Windows Data Protection API (DPAPI) for encryption and the Windows Registry for storage.
+    /// Handles saving, retrieving, and deleting refresh tokens securely.
+    /// </summary>
     public static class TokenStorage
     {
-        // Save refresh token securely using DPAPI
+        /// <summary>
+        /// Saves a refresh token securely using DPAPI encryption.
+        /// Stores the encrypted token in the Windows Registry.
+        /// </summary>
+        /// <param name="token">The refresh token to save.</param>
+        /// <exception cref="Exception">Thrown when the token cannot be saved.</exception>
         public static void SaveRefreshToken(string token)
         {
             try
@@ -28,7 +38,10 @@ namespace EventMasterAdmin
             }
         }
 
-        // Retrieve refresh token
+        /// <summary>
+        /// Retrieves and decrypts the stored refresh token.
+        /// </summary>
+        /// <returns>The decrypted refresh token, or null if no token is stored.</returns>
         public static string? GetRefreshToken()
         {
             byte[]? encryptedData = (byte[]?)Registry.GetValue(MainWindow.SETTINGS_KEY, "refresh-token", null);
@@ -45,7 +58,9 @@ namespace EventMasterAdmin
             return Encoding.UTF8.GetString(tokenBytes);
         }
 
-        // Delete refresh token
+        /// <summary>
+        /// Deletes the stored refresh token from the Windows Registry.
+        /// </summary>
         public static void DeleteRefreshToken()
         {
             try

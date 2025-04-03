@@ -7,6 +7,11 @@ using Wpf.Ui.Controls;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Page for viewing and filtering system log entries.
+    /// Provides a hierarchical display of log data with filtering by type, detail, and text search.
+    /// Supports expanding and collapsing log entries for better readability.
+    /// </summary>
     public partial class AdminChangeLogsPage
     {
         private readonly List<KeyValuePair<string, string>> logTypeOptions =
@@ -25,6 +30,10 @@ namespace EventMasterAdmin
 
         private readonly Dictionary<string, List<string>> logEntries = new();
 
+        /// <summary>
+        /// Initializes a new instance of the AdminChangeLogsPage class.
+        /// Sets up filter options, loads log files, and generates the initial log view.
+        /// </summary>
         public AdminChangeLogsPage()
         {
             InitializeComponent();
@@ -44,12 +53,14 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Load all log files from the log directory.
+        /// Loads all log files from the log directory into memory.
+        /// Each log file becomes a key in the logEntries dictionary with its contents as the value.
         /// </summary>
         private void LoadLogFiles()
         {
             string directoryPath = Log.GetLogDirectoryPath();
-            if (!Directory.Exists(directoryPath)) return;
+            if (!Directory.Exists(directoryPath))
+                return;
 
             logEntries.Clear();
             string[] files = Directory.GetFiles(directoryPath, "*.log");
@@ -62,9 +73,10 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Expand or collapse all sub items of the main expander.
+        /// Expands or collapses all sub-items of the main expander.
+        /// Updates button text based on the current expansion state.
         /// </summary>
-        /// <param name="mainExpander">The main expander</param>
+        /// <param name="mainExpander">The main expander control to toggle.</param>
         private static void expandAllItem(Expander mainExpander)
         {
             bool isAllSubItemsExpanded = true;
@@ -96,6 +108,12 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Handles the click event for the expand all button.
+        /// Finds the parent expander and toggles its expansion state.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private static void expandAll_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Wpf.Ui.Controls.Button { Parent: Grid grid })
@@ -104,6 +122,11 @@ namespace EventMasterAdmin
             }
         }
 
+        /// <summary>
+        /// Generates the log view based on current filter settings.
+        /// Creates a hierarchical UI structure for displaying log entries.
+        /// Shows an empty status indicator when no logs match the filter criteria.
+        /// </summary>
         private void GenerateLogView()
         {
             stLogs.Children.Clear();
@@ -152,10 +175,12 @@ namespace EventMasterAdmin
                     bool last = lineIndex == lines.Count - 1;
 
                     string[] lineData = line.Replace("\n", "").Split(";");
-                    if (lineData.Length < 2) continue;
+                    if (lineData.Length < 2)
+                        continue;
 
                     bool success = Enum.TryParse(lineData[0], true, out LogType type);
-                    if (!success) continue;
+                    if (!success)
+                        continue;
 
                     if (cbLogTypes.SelectedIndex != 0 && type.ToString() != cbLogTypes.SelectedValue.ToString())
                         continue;
@@ -231,11 +256,11 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Get a card that is not expandable.
+        /// Creates a non-expandable card UI element to display log information.
         /// </summary>
-        /// <param name="headerTextList">The title of the card</param>
-        /// <param name="last">Is it the last element of the list</param>
-        /// <returns>The card which contains the title</returns>
+        /// <param name="headerTextList">The list of text items to display in the card.</param>
+        /// <param name="last">Whether this is the last item in a sequence (affects margin).</param>
+        /// <returns>A Border control configured as a card.</returns>
         private Border GetUnexpandableCard(List<string> headerTextList, bool last)
         {
             var cardContainer = new Border()
@@ -269,10 +294,12 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Log type selection changed event
+        /// Handles the selection change event for the log type filter.
+        /// Updates available log detail options based on the selected log type.
+        /// Regenerates the log view with the new filter settings.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void cbLogTypes_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             var selectedValue = cbLogTypes.SelectedValue.ToString()!;
@@ -296,20 +323,22 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// Log detail selection changed event
+        /// Handles the selection change event for the log detail filter.
+        /// Regenerates the log view with the new filter settings.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void cbLogDetails_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             GenerateLogView();
         }
 
         /// <summary>
-        /// Filter text changed event
+        /// Handles the text change event for the filter textbox.
+        /// Regenerates the log view with the new filter text.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
         {
             GenerateLogView();

@@ -15,12 +15,21 @@ using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Main dashboard page showing a list of users with management options.
+    /// Provides user filtering, sorting, and actions like edit, delete, restore, and view coupons.
+    /// Acts as the central hub for user administration in the application.
+    /// </summary>
     public partial class DashboardPage
     {
         private readonly MainWindow _window;
         private List<User> Users;
         private UserProfile User;
 
+        /// <summary>
+        /// Initializes a new instance of the DashboardPage class.
+        /// Sets up references to the main window and loads user data.
+        /// </summary>
         public DashboardPage()
         {
             InitializeComponent();
@@ -34,7 +43,11 @@ namespace EventMasterAdmin
         private UserStatus statusFilter = UserStatus.All;
 
 
-        // Check if current user is an admin
+        /// <summary>
+        /// Checks if the current user has administrator privileges.
+        /// </summary>
+        /// <param name="window">The main application window.</param>
+        /// <returns>True if the user is an administrator, false otherwise.</returns>
         public static async Task<bool> IsAdminUserAsync(MainWindow window)
         {
             try
@@ -48,7 +61,10 @@ namespace EventMasterAdmin
             }
         }
 
-
+        /// <summary>
+        /// Loads the list of users from the server.
+        /// Verifies admin privileges, fetches user data, and processes event information.
+        /// </summary>
         private async void LoadUsers()
         {
             bool isAdmin = await IsAdminUserAsync(_window);
@@ -132,6 +148,12 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Retrieves events associated with a specific user.
+        /// Processes the event JSON data and creates Event objects with related information.
+        /// </summary>
+        /// <param name="userId">The ID of the user to get events for.</param>
+        /// <returns>A list of Event objects associated with the user.</returns>
         private async Task<List<Event>> GetUserEvents(string userId)
         {
             var userEventListResponse = await _window.AdminClient.GetUserEventsAsync(userId);
@@ -225,6 +247,9 @@ namespace EventMasterAdmin
             return userEvents;
         }
 
+        /// <summary>
+        /// Enum defining the possible sort options for the dashboard.
+        /// </summary>
         internal enum DashboardPageSort
         {
             Name,
@@ -233,6 +258,9 @@ namespace EventMasterAdmin
             EventCount
         }
 
+        /// <summary>
+        /// Enum defining the possible user status filters for the dashboard.
+        /// </summary>
         internal enum UserStatus
         {
             All,
@@ -240,7 +268,10 @@ namespace EventMasterAdmin
             Banned
         }
 
-
+        /// <summary>
+        /// Updates the filtered view of users based on current filter settings.
+        /// Applies filters for status, text search, and sorting.
+        /// </summary>
         private void UpdateFiltering()
         {
             IEnumerable<User> filtered = [.. Users];
@@ -271,7 +302,12 @@ namespace EventMasterAdmin
             icUsers.ItemsSource = filtered;
         }
 
-
+        /// <summary>
+        /// Handles the user card click event.
+        /// Navigates to the user details page for the selected user.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void UserCard_OnClick(object sender, RoutedEventArgs e)
         {
             var cardControl = (CardAction)sender;
@@ -280,6 +316,12 @@ namespace EventMasterAdmin
             _window.RootNavigation.NavigateWithHierarchy(typeof(UserDetailsPage), user);
         }
 
+        /// <summary>
+        /// Handles the coupons button click event.
+        /// Navigates to the coupons management page for the selected user.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void Coupons_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -291,6 +333,12 @@ namespace EventMasterAdmin
         }
 
 
+        /// <summary>
+        /// Handles the edit button click event.
+        /// Navigates to the user modification page for the selected user.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void Edit_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -302,6 +350,14 @@ namespace EventMasterAdmin
         }
 
 
+        /// <summary>
+        /// Handles the delete/restore button click event.
+        /// Performs either deletion or restoration of a user account based on current state.
+        /// Confirms deletion if the user has active events.
+        /// Shows appropriate feedback messages.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void Delete_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -358,6 +414,12 @@ namespace EventMasterAdmin
         }
 
 
+        /// <summary>
+        /// Handles the sort menu item click.
+        /// Updates the sort type and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemSort_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemSort.Items)
@@ -375,6 +437,12 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the status menu item click.
+        /// Updates the status filter and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemStatus_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemStatus.Items)
@@ -393,21 +461,34 @@ namespace EventMasterAdmin
         }
 
 
+        /// <summary>
+        /// Handles the filter text change event.
+        /// Updates the filtered user list based on the search text.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
         {
             UpdateFiltering();
         }
 
         /// <summary>
-        /// Changing the sort order
+        /// Handles the sort order menu item click.
+        /// Toggles ascending/descending sort order and regenerates the view.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemSortOrder_Click(object sender, RoutedEventArgs e)
         {
             UpdateFiltering();
         }
 
+        /// <summary>
+        /// Handles the export menu item click.
+        /// Exports the user list to a CSV file with appropriate logging.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private void MenuItemExport_Click(object sender, RoutedEventArgs e)
         {
             var sfd = new SaveFileDialog
@@ -443,6 +524,10 @@ namespace EventMasterAdmin
 
     }
 
+    /// <summary>
+    /// Converter to transform boolean values to status text.
+    /// Converts IsDeleted property to "Active" or "Deleted" display text.
+    /// </summary>
     public class BoolToStatusConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -466,6 +551,10 @@ namespace EventMasterAdmin
         }
     }
 
+    /// <summary>
+    /// Converter to transform boolean values to visibility.
+    /// Used to show or hide UI elements based on a boolean value and parameter.
+    /// </summary>
     public class BoolToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -486,6 +575,10 @@ namespace EventMasterAdmin
         }
     }
 
+    /// <summary>
+    /// Converter to show or hide UI elements based on a user's role.
+    /// Specifically shows elements only for users with the "Client" role.
+    /// </summary>
     public class RoleToVisibilityConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

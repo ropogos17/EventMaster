@@ -18,11 +18,18 @@ using Wpf.Ui.Controls;
 namespace EventMasterAdmin
 {
     /// <summary>
-    /// Interaction logic for ProfilePage.xaml
+    /// Profile page displaying information about the currently authenticated user.
+    /// Shows user details including name, email, role, creation date, and phone number.
+    /// Provides functionality for logging out of the application.
     /// </summary>
     public partial class ProfilePage : CustomPage
     {
         readonly MainWindow _window;
+
+        /// <summary>
+        /// Initializes a new instance of the ProfilePage class.
+        /// Sets up the data context and event handlers.
+        /// </summary>
         public ProfilePage()
         {
             InitializeComponent();
@@ -32,6 +39,13 @@ namespace EventMasterAdmin
             Loaded += ProfilePage_Loaded;
         }
 
+        /// <summary>
+        /// Handles the page load event.
+        /// Verifies admin privileges and loads the current user's profile data.
+        /// Populates UI elements with user information.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void ProfilePage_Loaded(object sender, RoutedEventArgs e)
         {
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
@@ -54,6 +68,13 @@ namespace EventMasterAdmin
 
         }
 
+        /// <summary>
+        /// Handles the logout button click event.
+        /// Attempts to log out from the server and shows appropriate feedback.
+        /// Navigates to the login page after logout.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void Logout_Click(object sender, RoutedEventArgs e)
         {
             LogoutButton.Visibility = Visibility.Collapsed;

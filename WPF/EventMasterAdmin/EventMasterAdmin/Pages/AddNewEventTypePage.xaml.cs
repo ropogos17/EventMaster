@@ -6,12 +6,21 @@ using Wpf.Ui.Controls;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Page for adding new event types or modifying existing ones in the EventMaster system.
+    /// Provides input validation and API integration for event type management.
+    /// Supports both creation mode (when no event type is provided) and edit mode (when an event type is provided).
+    /// </summary>
     public partial class AddNewEventTypePage
     {
         private readonly MainWindow _window;
         private EventType EventType = null!;
         private User User = null!;
 
+        /// <summary>
+        /// Initializes a new instance of the AddNewEventTypePage class.
+        /// Sets up event handlers and references to the main application window.
+        /// </summary>
         public AddNewEventTypePage()
         {
             InitializeComponent();
@@ -20,6 +29,13 @@ namespace EventMasterAdmin
             Loaded += AddNewEventTypePage_Loaded;
         }
 
+        /// <summary>
+        /// Handles the page load event.
+        /// Configures the UI based on whether the page is in creation or edit mode.
+        /// If in edit mode, populates the form with the existing event type data.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void AddNewEventTypePage_Loaded(object sender, RoutedEventArgs e)
         {
             if (DataContext is not EventType eventType)
@@ -33,6 +49,13 @@ namespace EventMasterAdmin
             tbEventTypeName.Text = EventType.Name;
         }
 
+        /// <summary>
+        /// Handles the save button click event.
+        /// Validates user input and calls the appropriate API method to create or update an event type.
+        /// Provides user feedback through notifications and navigates back on success.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
             tbEventTypeName.Text = tbEventTypeName.Text.Trim();

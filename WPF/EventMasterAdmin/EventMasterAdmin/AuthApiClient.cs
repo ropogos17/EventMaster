@@ -11,6 +11,11 @@ using System.Windows;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Client for handling authentication operations in the EventMaster application.
+    /// Manages user authentication, token refresh, and authenticated API requests.
+    /// Provides functionality for login, logout, token management, and user profile retrieval.
+    /// </summary>
     public class AuthApiClient : IDisposable
     {
         private HttpClient _httpClient;
@@ -20,6 +25,11 @@ namespace EventMasterAdmin
         private readonly Uri _baseUri;
         private MainWindow _window;
 
+        /// <summary>
+        /// Initializes a new instance of the AuthApiClient class.
+        /// Sets up HTTP client with appropriate headers for JSON communication.
+        /// </summary>
+        /// <param name="baseUrl">The base URL of the API.</param>
         public AuthApiClient(string baseUrl)
         {
             _baseUrl = baseUrl;
@@ -33,7 +43,11 @@ namespace EventMasterAdmin
 
         #region Base Methods
 
-        // Add refresh token as a cookie
+        /// <summary>
+        /// Adds the refresh token as a cookie to the HTTP client.
+        /// </summary>
+        /// <param name="request">The HTTP client to modify.</param>
+        /// <returns>The modified HTTP client, or null if no refresh token is available.</returns>
         private HttpClient? AddRefreshTokenCookie(HttpClient request)
         {
             string? refreshToken = TokenStorage.GetRefreshToken();
@@ -61,7 +75,11 @@ namespace EventMasterAdmin
             return request;
         }
 
-        // Extract refresh token from response 
+        /// <summary>
+        /// Extracts refresh token from an HTTP response and saves it.
+        /// Looks for Set-Cookie header containing a jwt cookie.
+        /// </summary>
+        /// <param name="response">The HTTP response to extract the refresh token from.</param>
         private void ExtractAndSaveRefreshTokenFromResponse(HttpResponseMessage response)
         {
             if (response.Headers.TryGetValues("Set-Cookie", out var cookieValues))
@@ -80,7 +98,15 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base POST method that handles cookies and authentication
+        /// <summary>
+        /// Sends a POST request with optional token authentication.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <param name="data">Data to include in the request body.</param>
+        /// <param name="useAccessToken">Whether to include the access token in the request.</param>
+        /// <param name="useRefreshToken">Whether to include the refresh token in the request.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> PostAsync<T>(string endpoint, object data, bool useAccessToken = false, bool useRefreshToken = false)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, new Uri($"{_baseUrl.TrimEnd('/')}/{endpoint.TrimStart('/')}"));
@@ -122,7 +148,12 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base GET method that handles cookies and authentication
+        /// <summary>
+        /// Sends an authenticated GET request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> GetAsync<T>(string endpoint)
         {
             // Get a valid access token (will refresh if needed)
@@ -162,7 +193,12 @@ namespace EventMasterAdmin
 
         #region Auth API Methods
 
-        // Login endpoint - POST api/auth/login
+        /// <summary>
+        /// Authenticates a user with their email and password.
+        /// </summary>
+        /// <param name="email">The user's email address.</param>
+        /// <param name="password">The user's password.</param>
+        /// <returns>The login response containing an access token.</returns>
         public async Task<LoginResponse> LoginAsync(string email, string password)
         {
             var loginData = new LoginDto
@@ -193,7 +229,10 @@ namespace EventMasterAdmin
             return response;
         }
 
-        // Logout endpoint - POST api/auth/logout
+        /// <summary>
+        /// Logs out the current user by invalidating their tokens.
+        /// </summary>
+        /// <returns>The logout response.</returns>
         public async Task<LogoutResponse> LogoutAsync()
         {
             if (TokenStorage.GetRefreshToken() == null)
@@ -223,7 +262,10 @@ namespace EventMasterAdmin
 
         }
 
-        // Refresh token endpoint - POST api/auth/refresh-token
+        /// <summary>
+        /// Refreshes the access token using the stored refresh token.
+        /// </summary>
+        /// <returns>The refresh token response containing a new access token.</returns>
         public async Task<RefreshTokenResponse?> RefreshTokenAsync()
         {
             string? refreshToken = TokenStorage.GetRefreshToken();
@@ -259,7 +301,10 @@ namespace EventMasterAdmin
 
         #region ProfileData
 
-        // Getuser endpoint - GET api/user/profile
+        /// <summary>
+        /// Retrieves the profile of the currently authenticated user.
+        /// </summary>
+        /// <returns>The user profile response containing user details and roles.</returns>
 
         public async Task<UserProfileResponse> GetUserProfileAsync()
         {
@@ -288,7 +333,10 @@ namespace EventMasterAdmin
 
         #region Helper Methods
 
-        // Check if access token needs refreshing and refresh if needed
+        /// <summary>
+        /// Gets a valid access token, refreshing it if necessary.
+        /// </summary>
+        /// <returns>A valid access token, or null if unable to obtain one.</returns>
         public async Task<string> GetValidAccessTokenAsync()
         {
             // If token is expired or about to expire (within 5 minutes), refresh it
@@ -311,6 +359,9 @@ namespace EventMasterAdmin
 
         #endregion
 
+        /// <summary>
+        /// Disposes of resources used by the AuthApiClient.
+        /// </summary>
         public void Dispose()
         {
             _httpClient?.Dispose();
@@ -318,6 +369,10 @@ namespace EventMasterAdmin
     }
 
     // DTOs to match the controller
+
+    /// <summary>
+    /// Data transfer object for user login.
+    /// </summary>
     public class LoginDto
     {
         [Required]
@@ -326,6 +381,9 @@ namespace EventMasterAdmin
         public string Password { get; set; }
     }
 
+    /// <summary>
+    /// Data transfer object for user registration.
+    /// </summary>
     public class RegisterDto
     {
         [Required]
@@ -341,26 +399,42 @@ namespace EventMasterAdmin
     }
 
     // Response models
+
+    /// <summary>
+    /// Base response model for API responses.
+    /// </summary>
     public class BaseResponse
     {
         public string Type { get; set; }
         public string Message { get; set; }
     }
 
+    /// <summary>
+    /// Response model for user login.
+    /// </summary>
     public class LoginResponse : BaseResponse
     {
         public string AccessToken { get; set; }
     }
 
+    /// <summary>
+    ///     Response model for user registration.
+    /// </summary>
     public class RegisterResponse : BaseResponse
     {
         public string AccessToken { get; set; }
     }
 
+    /// <summary>
+    /// Response model for user logout.
+    /// </summary>
     public class LogoutResponse : BaseResponse
     {
     }
 
+    /// <summary>
+    /// Response model for token refresh operations.
+    /// </summary>
     public class RefreshTokenResponse : BaseResponse
     {
         public string AccessToken { get; set; }
@@ -369,6 +443,10 @@ namespace EventMasterAdmin
     #region UserProfile
 
     // Models matching the server-side entities
+
+    /// <summary>
+    /// Represents a user's profile information.
+    /// </summary>
     public class UserProfile
     {
         [JsonProperty("id")]
@@ -407,6 +485,9 @@ namespace EventMasterAdmin
         public OrganizerInfo Organizer { get; set; }
     }
 
+    /// <summary>
+    /// Represents a coupon associated with a user.
+    /// </summary>
     public class BillingInfo
     {
         [JsonProperty("id")]
@@ -431,6 +512,9 @@ namespace EventMasterAdmin
         public string UserId { get; set; }
     }
 
+    /// <summary>
+    /// Represents a coupon associated with a user.
+    /// </summary>
     public class TwoFactorAuth
     {
         [JsonProperty("id")]
@@ -443,6 +527,9 @@ namespace EventMasterAdmin
         public bool IsEnabled { get; set; }
     }
 
+    /// <summary>
+    /// Represents a coupon associated with a user.
+    /// </summary>
     public class OrganizerInfo
     {
         [JsonProperty("id")]
@@ -458,6 +545,9 @@ namespace EventMasterAdmin
         public string Location { get; set; }
     }
 
+    /// <summary>
+    /// Represents a coupon associated with a user.
+    /// </summary>
     public class UserProfileResponse : BaseResponse
     {
         [JsonProperty("user")]
@@ -470,6 +560,9 @@ namespace EventMasterAdmin
         public List<string> Roles { get; set; }
     }
 
+    /// <summary>
+    /// Represents a coupon associated with a user.
+    /// </summary>
     public class OrganizerData
     {
         [JsonProperty("id")]

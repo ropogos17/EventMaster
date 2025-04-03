@@ -15,6 +15,11 @@ using Wpf.Ui.Controls;
 
 namespace EventMasterAdmin
 {
+    /// <summary>
+    /// Client for interacting with the admin-specific APIs of the EventMaster application.
+    /// Handles authenticated HTTP requests to admin endpoints for user management, roles,
+    /// event types, and other administrative functions.
+    /// </summary>
     public class AdminApiClient : IDisposable
     {
         private readonly HttpClient _httpClient;
@@ -22,6 +27,11 @@ namespace EventMasterAdmin
         private readonly AuthApiClient _authClient;
         private readonly MainWindow _window;
 
+        /// <summary>
+        /// Initializes a new instance of the AdminApiClient class.
+        /// </summary>
+        /// <param name="baseUrl">The base URL of the API.</param>
+        /// <param name="authClient">Optional authentication client. If not provided, a new one will be created.</param>
         public AdminApiClient(string baseUrl, AuthApiClient authClient = null)
         {
             _baseUrl = baseUrl;
@@ -37,7 +47,11 @@ namespace EventMasterAdmin
 
         #region Base Methods
 
-        // Add JWT cookie to request
+        /// <summary>
+        /// Adds the refresh token cookie to an HTTP request.
+        /// </summary>
+        /// <param name="request">The HTTP request to modify.</param>
+        /// <returns>The modified request, or null if no refresh token is available.</returns>
         private HttpRequestMessage? AddRefreshTokenCookie(HttpRequestMessage request)
         {
             string? refreshToken = TokenStorage.GetRefreshToken();
@@ -50,7 +64,12 @@ namespace EventMasterAdmin
             return request;
         }
 
-        // Base GET method with authentication
+        /// <summary>
+        /// Sends an authenticated GET request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> GetAsync<T>(string endpoint)
         {
             // Get a valid access token (will refresh if needed)
@@ -82,7 +101,13 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base POST method with authentication
+        /// <summary>
+        /// Sends an authenticated POST request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <param name="data">Optional data to include in the request body.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> PostAsync<T>(string endpoint, object data = null)
         {
             // Get a valid access token (will refresh if needed)
@@ -121,7 +146,13 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base PATCH method with authentication
+        /// <summary>
+        /// Sends an authenticated PATCH request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <param name="data">Optional data to include in the request body.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> PatchAsync<T>(string endpoint, object data = null)
         {
             // Get a valid access token (will refresh if needed)
@@ -154,7 +185,13 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base PUT method with authentication
+        /// <summary>
+        /// Sends an authenticated PUT request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <param name="data">Optional data to include in the request body.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> PutAsync<T>(string endpoint, object data = null)
         {
             // Get a valid access token (will refresh if needed)
@@ -186,7 +223,13 @@ namespace EventMasterAdmin
             }
         }
 
-        // Base DELETE method with authentication
+        /// <summary>
+        /// Sends an authenticated DELETE request to the specified endpoint.
+        /// </summary>
+        /// <typeparam name="T">The type to deserialize the response to.</typeparam>
+        /// <param name="endpoint">The API endpoint to call.</param>
+        /// <param name="data">Optional data to include in the request body.</param>
+        /// <returns>The deserialized response data.</returns>
         public async Task<T> DeleteAsync<T>(string endpoint, object data = null)
         {
             // Get a valid access token (will refresh if needed)
@@ -226,7 +269,9 @@ namespace EventMasterAdmin
 
         #region Admin API Methods
 
-        // Track activity for admin operations
+        /// <summary>
+        /// Tracks administrative activity for audit purposes.
+        /// </summary>
         private async Task TrackAdminActivity()
         {
             try
@@ -257,7 +302,10 @@ namespace EventMasterAdmin
             }
         }
 
-        // GET api/admin/users - Get all users
+        /// <summary>
+        /// Retrieves a list of all users in the system.
+        /// </summary>
+        /// <returns>Response containing a list of users with their details.</returns>
         public async Task<UsersListResponse> GetUsersAsync()
         {
             try
@@ -277,7 +325,11 @@ namespace EventMasterAdmin
             }
         }
 
-        // GET api/admin/user/{id} - Get specific user
+        /// <summary>
+        /// Retrieves details for a specific user.
+        /// </summary>
+        /// <param name="userId">The ID of the user to retrieve.</param>
+        /// <returns>Response containing the user's details.</returns>
         public async Task<UserDetailResponse> GetUserAsync(string userId)
         {
             try
@@ -298,7 +350,11 @@ namespace EventMasterAdmin
             }
         }
 
-        // GET api/admin/user/{id}/events - Get user events
+        /// <summary>
+        /// Retrieves events associated with a specific user.
+        /// </summary>
+        /// <param name="userId">The ID of the user whose events to retrieve.</param>
+        /// <returns>Response containing the user's events.</returns>
         public async Task<UserEventListResponse> GetUserEventsAsync(string userId)
         {
             try
@@ -318,7 +374,11 @@ namespace EventMasterAdmin
             }
         }
 
-        // DELETE api/admin/user/{id} - Delete user
+        /// <summary>
+        /// Deletes (soft delete) a user from the system.
+        /// </summary>
+        /// <param name="userId">The ID of the user to delete.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> DeleteUserAsync(string userId)
         {
             try
@@ -339,7 +399,11 @@ namespace EventMasterAdmin
             }
         }
 
-        // POST api/admin/user/{id}/restore - Restore deleted user
+        /// <summary>
+        /// Restores a previously deleted user.
+        /// </summary>
+        /// <param name="userId">The ID of the user to restore.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> RestoreUserAsync(string userId)
         {
             try
@@ -360,7 +424,10 @@ namespace EventMasterAdmin
             }
         }
 
-        // GET api/admin/roles - Get user roles
+        /// <summary>
+        /// Retrieves all available roles in the system.
+        /// </summary>
+        /// <returns>Response containing a list of system roles.</returns>
         public async Task<RoleListResponse> GetRolesAsync()
         {
             try
@@ -380,7 +447,12 @@ namespace EventMasterAdmin
             }
         }
 
-        // POST api/admin/user/{id}/change-role - Change role of the user
+        /// <summary>
+        /// Changes the role assigned to a user.
+        /// </summary>
+        /// <param name="userId">The ID of the user to modify.</param>
+        /// <param name="role">The new role to assign.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> ChangeUserRole(string userId, string role)
         {
             try
@@ -401,7 +473,10 @@ namespace EventMasterAdmin
             }
         }
 
-        // GET api/user/event-types - Get all event types
+        /// <summary>
+        /// Retrieves all event types in the system.
+        /// </summary>
+        /// <returns>Response containing a list of event types.</returns>
         public async Task<EventTypeListResponse> GetEventTypesAsync()
         {
             try
@@ -421,7 +496,11 @@ namespace EventMasterAdmin
             }
         }
 
-        // POST api/admin/event-type/add - Add new event type
+        /// <summary>
+        /// Adds a new event type to the system.
+        /// </summary>
+        /// <param name="name">The name of the new event type.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> AddEventTypeAsync(string name)
         {
             try
@@ -441,7 +520,12 @@ namespace EventMasterAdmin
             }
         }
 
-        // PATCH api/admin/event-type/{id}/modify - Modify event type
+        /// <summary>
+        /// Modifies an existing event type.
+        /// </summary>
+        /// <param name="eventType">The event type to modify.</param>
+        /// <param name="name">The new name for the event type.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> ModifyEventTypeAsync(EventType eventType, string name)
         {
             try
@@ -461,7 +545,12 @@ namespace EventMasterAdmin
             }
         }
 
-        // DELETE api/admin/event-type/{id} - Remove event type
+        /// <summary>
+        /// Removes an event type from the system.
+        /// </summary>
+        /// <param name="eventType">The event type to remove.</param>
+        /// <param name="replacement">Optional replacement event type for existing events.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> RemoveEventTypeAsync(EventType eventType, string? replacement)
         {
             try
@@ -481,7 +570,12 @@ namespace EventMasterAdmin
             }
         }
 
-        // PUT api/admin/user/{id}/coupons - Update user coupons
+        /// <summary>
+        /// Updates the coupons associated with a specific user.
+        /// </summary>
+        /// <param name="userId">The ID of the user whose coupons to update.</param>
+        /// <param name="coupons">The list of coupon data to set for the user.</param>
+        /// <returns>Response indicating success or failure.</returns>
         public async Task<BaseResponse> UpdateUserCouponsAsync(string userId, List<CouponDto> coupons)
         {
             try
@@ -503,36 +597,54 @@ namespace EventMasterAdmin
 
         #endregion
 
+        /// <summary>
+        /// Disposes of resources used by the AdminApiClient.
+        /// </summary>
         public void Dispose()
         {
             _httpClient?.Dispose();
         }
     }
 
+    /// <summary>
+    /// Response model for listing users.
+    /// </summary>
     public class UsersListResponse : BaseResponse
     {
         [JsonProperty("users")]
         public List<UserWithDetails> Users { get; set; }
     }
 
+    /// <summary>
+    /// Response model for listing user events.
+    /// </summary>
     public class UserEventListResponse : BaseResponse
     {
         [JsonProperty("events")]
         public List<object> Events { get; set; }
     }
 
+    /// <summary>
+    /// Response model for listing event types.
+    /// </summary>
     public class EventTypeListResponse : BaseResponse
     {
         [JsonProperty("eventTypes")]
         public List<EventType> EventTypes { get; set; }
     }
 
+    /// <summary>
+    ///     Response model for listing roles.
+    /// </summary>
     public class RoleListResponse : BaseResponse
     {
         [JsonProperty("roles")]
         public List<Role> Roles { get; set; }
     }
 
+    /// <summary>
+    /// Response model for listing user details.
+    /// </summary>
     public class Role
     {
         [JsonProperty("id")]
@@ -541,6 +653,9 @@ namespace EventMasterAdmin
         public string Name { get; set; }
     }
 
+    /// <summary>
+    ///     Response model for listing user details.
+    /// </summary>
     public class UserWithDetails
     {
         [JsonProperty("userData")]
@@ -556,12 +671,18 @@ namespace EventMasterAdmin
         public List<string> Roles { get; set; }
     }
 
+    /// <summary>
+    /// Response model for detailed user information.
+    /// </summary>
     public class UserDetailResponse : BaseResponse
     {
         [JsonProperty("user")]
         public UserWithDetailsExtended User { get; set; }
     }
 
+    /// <summary>
+    /// Response model for detailed user information with extended properties.
+    /// </summary>
     public class UserWithDetailsExtended
     {
         [JsonProperty("user")]
@@ -577,6 +698,9 @@ namespace EventMasterAdmin
         public List<string> Roles { get; set; }
     }
 
+    /// <summary>
+    /// Response model for listing coupons.
+    /// </summary>
     public class Coupon
     {
         [JsonProperty("id")]
@@ -592,13 +716,18 @@ namespace EventMasterAdmin
         public string ClientId { get; set; }
     }
 
+    /// <summary>
+    ///     Response model for listing coupons.
+    /// </summary>
     public class CouponListResponse : BaseResponse
     {
         [JsonProperty("coupons")]
         public List<Coupon> Coupons { get; set; }
     }
 
-    // Request models for Admin API
+    /// <summary>
+    /// DTO for creating or updating a coupon.
+    /// </summary>
     public class CouponDto
     {
         [Required]

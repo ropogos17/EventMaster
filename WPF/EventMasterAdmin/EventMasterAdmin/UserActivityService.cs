@@ -3,17 +3,32 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using EventMasterAdmin;
 
+/// <summary>
+/// Service for tracking user activity in the EventMaster application.
+/// Sends activity data to the server for audit and analytics purposes.
+/// Uses authenticated requests to ensure valid activity tracking.
+/// </summary>
 public class ActivityTrackingService : IDisposable
 {
     private readonly AuthApiClient _authClient;
     private readonly string _baseUrl;
 
+    /// <summary>
+    /// Initializes a new instance of the ActivityTrackingService class.
+    /// </summary>
+    /// <param name="baseUrl">The base URL of the API.</param>
     public ActivityTrackingService(string baseUrl)
     {
         _baseUrl = baseUrl;
         _authClient = new AuthApiClient(baseUrl);
     }
 
+
+    /// <summary>
+    /// Tracks the current user activity by sending activity data to the server.
+    /// Authenticates the request using the current user's access token.
+    /// </summary>
+    /// <returns>True if the activity was successfully tracked, false otherwise.</returns>
     public async Task<bool> TrackCurrentActivity()
     {
         try
@@ -49,6 +64,9 @@ public class ActivityTrackingService : IDisposable
         }
     }
 
+    /// <summary>
+    /// Disposes of resources used by the ActivityTrackingService.
+    /// </summary>
     public void Dispose()
     {
         _authClient?.Dispose();

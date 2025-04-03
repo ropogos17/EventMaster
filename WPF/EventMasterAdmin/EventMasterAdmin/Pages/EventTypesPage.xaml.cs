@@ -16,13 +16,22 @@ using TextBlock = Wpf.Ui.Controls.TextBlock;
 
 namespace EventMasterAdmin
 {
-	public partial class EventTypesPage
+    /// <summary>
+    /// Page for managing event types in the EventMaster application.
+    /// Provides functionality to view, create, edit, and delete event types.
+    /// Includes filtering, sorting, and search capabilities.
+    /// </summary>
+    public partial class EventTypesPage
 	{
 		private UserProfile _user;
         private List<EventType> EventTypes = null!;
 		private EventTypesPageSort sort = EventTypesPageSort.Name;
 
-		public EventTypesPage()
+        /// <summary>
+        /// Initializes a new instance of the EventTypesPage class.
+        /// Sets up the user interface and loads event type data.
+        /// </summary>
+        public EventTypesPage()
 		{
 			InitializeComponent();
 			LoadData();
@@ -30,7 +39,13 @@ namespace EventMasterAdmin
 			_window.PropertyChanged += _window_PropertyChanged;
 		}
 
-		private async void _window_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        /// <summary>
+        /// Handles property change events from the main window.
+        /// Validates administrator privileges when needed.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private async void _window_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(MainWindow.DarkMode))
 			{
@@ -47,7 +62,11 @@ namespace EventMasterAdmin
 			}
 		}
 
-		private async void LoadData()
+        /// <summary>
+        /// Loads event type data from the server.
+        /// Verifies admin privileges and fetches the current user profile.
+        /// </summary>
+        private async void LoadData()
 		{
 			bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
 			if (!isAdmin)
@@ -86,13 +105,20 @@ namespace EventMasterAdmin
 			UpdateFiltering();
 		}
 
-		internal enum EventTypesPageSort
+        /// <summary>
+        /// Enum defining the possible sort options for event types.
+        /// </summary>
+        internal enum EventTypesPageSort
 		{
 			Name,
 			EventCount
 		}
 
-		private void UpdateFiltering()
+        /// <summary>
+        /// Updates the filtered view of event types based on current filter settings.
+        /// Applies filters for text search and sorting.
+        /// </summary>
+        private void UpdateFiltering()
 		{
 			IEnumerable<EventType> filtered = [.. EventTypes];
 
@@ -113,12 +139,24 @@ namespace EventMasterAdmin
 			icEventTypes.ItemsSource = filtered;
 		}
 
-		private void MenuItemNew_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Handles the new event type menu item click.
+        /// Navigates to the page for adding a new event type.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void MenuItemNew_Click(object sender, RoutedEventArgs e)
 		{
 			_window.RootNavigation.NavigateWithHierarchy(typeof(AddNewEventTypePage));
 		}
 
-		private void btnEdit_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Handles the edit button click event.
+        /// Navigates to the page for editing the selected event type.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void btnEdit_Click(object sender, RoutedEventArgs e)
 		{
 			e.Handled = true;
 
@@ -128,7 +166,14 @@ namespace EventMasterAdmin
 		}
 
 
-		private async void btnDelete_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Handles the delete button click event.
+        /// Confirms deletion and handles replacement for event types with associated events.
+        /// Prevents deletion of the last event type if it has events.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private async void btnDelete_Click(object sender, RoutedEventArgs e)
 		{
 			e.Handled = true;
 
@@ -222,12 +267,24 @@ namespace EventMasterAdmin
 		}
 
 
-		private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
+        /// <summary>
+        /// Handles the filter text change event.
+        /// Updates the filtered event type list based on the search text.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
 		{
 			UpdateFiltering();
 		}
 
-		private void MenuItemSort_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Handles the sort menu item click.
+        /// Updates the sort type and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void MenuItemSort_Click(object sender, RoutedEventArgs e)
 		{
 			foreach (object item in MenuItemSort.Items)
 			{
@@ -244,7 +301,13 @@ namespace EventMasterAdmin
 			UpdateFiltering();
 		}
 
-		private void MenuItemSortOrder_Click(object sender, RoutedEventArgs e)
+        /// <summary>
+        /// Handles the sort order menu item click.
+        /// Toggles ascending/descending sort order and regenerates the view.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        private void MenuItemSortOrder_Click(object sender, RoutedEventArgs e)
 		{
 			UpdateFiltering();
 		}

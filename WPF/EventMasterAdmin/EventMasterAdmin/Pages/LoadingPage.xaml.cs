@@ -19,11 +19,17 @@ using Wpf.Ui.Extensions;
 namespace EventMasterAdmin
 {
     /// <summary>
-    /// Interaction logic for LoadingPage.xaml
+    /// Loading page that handles authentication validation during application startup.
+    /// Attempts to refresh the authentication token and redirects to the appropriate page based on result.
+    /// Disables navigation items during loading process.
     /// </summary>
     public partial class LoadingPage : Page
     {
         MainWindow _window;
+        /// <summary>
+        /// Initializes a new instance of the LoadingPage class.
+        /// Sets up event handlers and disables navigation items during loading.
+        /// </summary>
         public LoadingPage()
         {
             InitializeComponent();
@@ -32,6 +38,14 @@ namespace EventMasterAdmin
             _window.ToggleAllNavigationItems(false);
         }
 
+        /// <summary>
+        /// Handles the page load event.
+        /// Attempts to refresh the authentication token and validates admin privileges.
+        /// Navigates to either the dashboard or login page based on authentication results.
+        /// Shows appropriate error messages for authentication failures.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
         private async void LoadingPage_Loaded(object sender, RoutedEventArgs e)
         {
             try
