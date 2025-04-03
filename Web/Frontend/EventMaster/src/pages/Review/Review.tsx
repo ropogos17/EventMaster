@@ -96,7 +96,7 @@ const Review = () => {
       <Title styles={{ margin: "2rem 0 0 0" }}>{l(dictionary, "rating")}</Title>
       <div className={styles["section"]}>
         <div className={styles["item"]}>
-          <span className={styles["label"]}>{l(dictionary, "event_name")}</span>{" "}
+          <span className={styles["label"]}>{l(dictionary, "event_name_review")}</span>{" "}
           {event?.name}
         </div>
         <div className={styles["item"]}>
