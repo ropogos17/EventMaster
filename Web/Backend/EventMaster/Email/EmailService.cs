@@ -7,6 +7,9 @@ using Microsoft.Extensions.Options;
 using MimeKit;
 using EventMaster.Email.Models;
 using EventMaster.Data;
+using Microsoft.EntityFrameworkCore;
+using EventMaster.Controllers;
+using EventMaster.Models;
 
 namespace EventMaster.Email.Services
 {
@@ -47,7 +50,7 @@ namespace EventMaster.Email.Services
                 email.Body = bodyBuilder.ToMessageBody();
 
                 using var smtp = new SmtpClient();
-                
+
                 await smtp.ConnectAsync(
                     _emailSettings.SmtpServer,
                     _emailSettings.SmtpPort,
@@ -94,13 +97,16 @@ namespace EventMaster.Email.Services
             );
         }
 
-        public async Task SendEmailConfirmation(string to, string url)
+        public async Task SendEmailConfirmation(string to, string lang, string url)
         {
-            string subject = "EventMaster Email Confirmation";
+            var dictionary = await _context.Translations.ToListAsync();
+            IEnumerable<LangDictionaryDto> translations = GetTranslations(dictionary, lang);
+
+            string subject = $"EventMaster {translations.First(x => x.Key == "email_confirmation").Value}";
             string htmlBody = $@"
-                <h2>Email Confirmation</h2>
-                <p>Please confirm your email address by clicking the link below:</p>
-                <a href='{url}'>Confirm Email</a>
+                <h2>{translations.First(x => x.Key == "email_confirmation").Value}</h2>
+                <p>{translations.First(x => x.Key == "confirm_email_instructions").Value}</p>
+                <a href='{url}'>{translations.First(x => x.Key == "confirm_email_button").Value}</a>
             ";
             await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
         }
@@ -114,6 +120,63 @@ namespace EventMaster.Email.Services
                 <a href='{url}'>Reset Password</a>
             ";
             await SendEmailAsync(to, subject, htmlBody, _emailSettings.SenderEmail, _emailSettings.SenderName);
+        }
+
+        private IEnumerable<LangDictionaryDto> GetTranslations(IEnumerable<Dictionary> dictionary, string lang)
+        {
+            return lang switch
+            {
+                "hu" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.Hu
+                }),
+                "en" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.En
+                }),
+                "de" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.De
+                }),
+                "it" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.It
+                }),
+                "cz" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.Cz
+                }),
+                "ru" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.Ru
+                }),
+                "jp" => dictionary.Select(x => new LangDictionaryDto
+                {
+                    Id = x.Id,
+                    Key = x.Key,
+                    Value = x.Jp
+                }),
+                _ => throw new ArgumentException($"Language '{lang}' not supported")
+            };
+        }
+
+        public class LangDictionaryDto
+        {
+            public int Id { get; set; }
+            public string Key { get; set; }
+            public string Value { get; set; }
         }
     }
 }

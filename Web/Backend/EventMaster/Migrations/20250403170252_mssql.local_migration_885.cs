@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EventMaster.Migrations
 {
     /// <inheritdoc />
-    public partial class mssqllocal_migration_208 : Migration
+    public partial class mssqllocal_migration_885 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -1202,7 +1202,55 @@ namespace EventMaster.Migrations
                     { 533, "Uživatelský profil úspěšně smazán", "Benutzerprofil erfolgreich gelöscht", "User profile deleted successfully", "Felhasználói profil sikeresen törölve", "Profilo utente eliminato con successo", "ユーザープロフィールが正常に削除されました", "user_profile_deleted", "Профиль пользователя успешно удален" },
                     { 534, "Typy událostí úspěšně načteny", "Ereignistypen erfolgreich abgerufen", "Event types successfully retrieved", "Eseménytípusok sikeresen lekérve", "Tipi di evento recuperati con successo", "イベントタイプの取得に成功しました", "event_types_retrieved", "Типы событий успешно получены" },
                     { 535, "Nebyly nalezeny žádné typy událostí.", "Keine Ereignistypen gefunden.", "No event types found.", "Nem találhatók eseménytípusok.", "Nessun tipo di evento trovato.", "イベントタイプが見つかりません。", "no_event_types", "Типы событий не найдены." },
-                    { 536, "Místa úspěšně načtena", "Orte erfolgreich abgerufen", "Locations successfully retrieved", "Helyszínek sikeresen lekérve", "Posizioni recuperate con successo", "場所の取得に成功しました", "locations_retrieved", "Местоположения успешно получены" }
+                    { 536, "Místa úspěšně načtena", "Orte erfolgreich abgerufen", "Locations successfully retrieved", "Helyszínek sikeresen lekérve", "Posizioni recuperate con successo", "場所の取得に成功しました", "locations_retrieved", "Местоположения успешно получены" },
+                    { 537, "Žádná místa nebyla nalezena.", "Keine Standorte gefunden.", "No locations found.", "Nem találhatók helyszínek.", "Nessuna posizione trovata.", "場所が見つかりません。", "no_locations", "Местоположения не найдены." },
+                    { 538, "Došlo k neočekávané chybě!", "Ein unerwarteter Fehler ist aufgetreten!", "An unexpected error occurred!", "Váratlan hiba történt!", "Si è verificato un errore imprevisto!", "予期しないエラーが発生しました！", "unexpected_error", "Произошла непредвиденная ошибка!" },
+                    { 539, "Přihlášení úspěšné!", "Erfolgreich angemeldet!", "Logged in successfully!", "Sikeres bejelentkezés!", "Accesso effettuato con successo!", "ログインに成功しました！", "login_success_exclamation", "Вход выполнен успешно!" },
+                    { 540, "Uživatelské jméno je již obsazeno.", "Benutzername ist bereits vergeben.", "Username is already taken.", "A felhasználónév már foglalt.", "Il nome utente è già stato preso.", "ユーザー名はすでに使用されています。", "username_taken", "Имя пользователя уже занято." },
+                    { 541, "Nabídka nebyla nalezena.", "Das Angebot wurde nicht gefunden.", "The offer was not found.", "Az ajánlat nem található.", "L'offerta non è stata trovata.", "オファーが見つかりませんでした。", "offer_not_found", "Предложение не найдено." },
+                    { 542, "Nabídka úspěšně přijata", "Angebot erfolgreich angenommen", "Offer accepted successfully", "Ajánlat sikeresen elfogadva", "Offerta accettata con successo", "オファーの受け入れに成功しました", "offer_accepted_success", "Предложение успешно принято" },
+                    { 543, "Data událostí organizátora úspěšně načtena!", "Organisator-Ereignisdaten erfolgreich abgerufen!", "Organizer event data fetched successfully!", "Szervező esemény adatok sikeresen lekérve!", "Dati evento dell'organizzatore recuperati con successo!", "主催者イベントデータの取得に成功しました！", "organizer_event_data_fetched", "Данные о событиях организатора успешно получены!" },
+                    { 544, "Událost úspěšně zaplacena", "Veranstaltung erfolgreich bezahlt", "Event paid successfully", "Esemény sikeresen kifizetve", "Evento pagato con successo", "イベントの支払いに成功しました", "event_paid_success_exclamation", "Событие успешно оплачено" },
+                    { 545, "Typ události nenalezen", "Ereignistyp nicht gefunden", "Event type not found", "Eseménytípus nem található", "Tipo di evento non trovato", "イベントタイプが見つかりません", "event_type_not_found", "Тип события не найден" },
+                    { 546, "Slovník úspěšně načten", "Wörterbuch erfolgreich geladen", "Dictionary loaded successfully", "Szótár sikeresen betöltve", "Dizionario caricato con successo", "辞書が正常に読み込まれました", "dictionary_loaded", "Словарь успешно загружен" },
+                    { 547, "Jazyk je vyžadován", "Sprache ist erforderlich", "Language is required", "Nyelv megadása kötelező", "La lingua è obbligatoria", "言語が必要です", "language_required", "Требуется указать язык" },
+                    { 548, "Neplatný kód jazyka", "Ungültiger Sprachcode", "Invalid language code", "Érvénytelen nyelvi kód", "Codice lingua non valido", "無効な言語コード", "invalid_language_code", "Недействительный код языка" },
+                    { 549, "Správa zrušení", "Stornierung verwalten", "Manage Cancellation", "Lemondás kezelése", "Gestisci cancellazione", "キャンセルの管理", "manage_cancellation", "Управление отменой" },
+                    { 550, "Prosím čekejte", "Bitte warten", "Please wait", "Kérem várjon", "Attendere prego", "お待ちください", "please_wait", "Пожалуйста, подождите" },
+                    { 551, "Uložit", "Speichern", "Save", "Mentés", "Salva", "保存", "save", "Сохранить" },
+                    { 552, "osob", "Personen", "people", "fő", "persone", "人", "number_of_people", "человек" },
+                    { 553, "Telefonní číslo organizátora:", "Telefonnummer des Organisators:", "Organizer's phone number:", "Szervező telefonszáma:", "Numero di telefono dell'organizzatore:", "主催者の電話番号：", "organizer_phone", "Номер телефона организатора:" },
+                    { 554, "Zprávy", "Nachrichten", "Messages", "Üzenetek", "Messaggi", "メッセージ", "messages", "Сообщения" },
+                    { 555, "Úspěšné smazání", "Erfolgreich gelöscht", "Successful deletion", "Sikeres törlés", "Eliminazione riuscita", "削除に成功しました", "successful_deletion", "Успешное удаление" },
+                    { 556, "Můj účet", "Mein Konto", "My Account", "Fiókom", "Il mio account", "マイアカウント", "my_account", "Мой аккаунт" },
+                    { 557, "Autentizátor", "Authentifikator", "Authenticator", "Autentikátor", "Autenticatore", "認証アプリ", "authenticator", "Аутентификатор" },
+                    { 558, "Místo", "Ort", "Location", "Helyszín", "Luogo", "場所", "place", "Место" },
+                    { 559, "Finalizace události úspěšná!", "Veranstaltungsfinalisierung erfolgreich!", "Event finalization successful!", "Esemény véglegesítése sikeres!", "Finalizzazione dell'evento riuscita!", "イベントの確定に成功しました！", "event_finalization_success", "Финализация события успешна!" },
+                    { 560, "den", "Tag", "day", "nap", "giorno", "日", "day", "день" },
+                    { 561, "Název události", "Veranstaltungsname", "Event name", "Esemény neve", "Nome evento", "イベント名", "event_name_review", "Название события" },
+                    { 562, "před % dny", "vor % Tagen", "% days ago", "% napja", "% giorni fa", "%日前", "days_ago", "% дней назад" },
+                    { 563, "Názor", "Meinung", "Opinion", "Vélemény", "Opinione", "意見", "review_text", "Мнение" },
+                    { 564, "Potvrzení e-mailu", "E-Mail-Bestätigung", "Email Confirmation", "E-mail megerősítés", "Conferma email", "メール確認", "email_confirmation", "Подтверждение электронной почты" },
+                    { 565, "Potvrďte prosím svou e-mailovou adresu kliknutím na odkaz níže:", "Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den unten stehenden Link klicken:", "Please confirm your email address by clicking the link below:", "Kérjük, erősítse meg e-mail címét az alábbi linkre kattintva:", "Conferma il tuo indirizzo email facendo clic sul link qui sotto:", "以下のリンクをクリックして、メールアドレスを確認してください：", "confirm_email_instructions", "Пожалуйста, подтвердите свой адрес электронной почты, нажав на ссылку ниже:" },
+                    { 566, "Potvrdit e-mail", "E-Mail bestätigen", "Confirm Email", "E-mail megerősítése", "Conferma email", "メールを確認する", "confirm_email_button", "Подтвердить электронную почту" },
+                    { 567, "E-FAKTURA", "E-RECHNUNG", "E-INVOICE", "E-SZÁMLA", "FATTURA ELETTRONICA", "電子請求書", "e_invoice", "ЭЛЕКТРОННЫЙ СЧЕТ" },
+                    { 568, "POPIS", "BESCHREIBUNG", "DESCRIPTION", "MEGNEVEZÉS", "DESCRIZIONE", "説明", "description_pdf", "ОПИСАНИЕ" },
+                    { 569, "ČISTÁ CENA", "NETTOPREIS", "NET PRICE", "NETTÓ ÁR", "PREZZO NETTO", "純価格", "net_price", "ЧИСТАЯ ЦЕНА" },
+                    { 570, "DPH", "MWST", "VAT", "ÁFA", "IVA", "消費税", "vat", "НДС" },
+                    { 571, "HODNOTA DPH", "MWST-WERT", "VAT VALUE", "ÁFAÉRTÉK", "VALORE IVA", "消費税額", "vat_value", "ЗНАЧЕНИЕ НДС" },
+                    { 572, "HRUBÁ CENA", "BRUTTOPREIS", "GROSS PRICE", "BRUTTÓ ÁR", "PREZZO LORDO", "総額", "gross_price", "ВАЛОВАЯ ЦЕНА" },
+                    { 573, "Poznámka", "Anmerkung", "Note", "Megjegyzés", "Nota", "備考", "note", "Примечание" },
+                    { 574, "CELKEM", "GESAMT", "TOTAL", "ÖSSZESEN", "TOTALE", "合計", "total", "ИТОГО" },
+                    { 575, "Zákazník", "Kunde", "Customer", "Vevő", "Cliente", "顧客", "customer_pdf", "Покупатель" },
+                    { 576, "Vystavitel faktury", "Rechnungssteller", "Invoice Issuer", "Számla Kibocsátó", "Emittente fattura", "請求書発行者", "invoice_issuer", "Поставщик счета" },
+                    { 577, "Platba", "Zahlung", "Payment", "Fizetés", "Pagamento", "支払い", "payment", "Оплата" },
+                    { 578, "Banka", "Bank", "Bank", "Bank", "Banca", "銀行", "bank", "Банк" },
+                    { 579, "Číslo účtu", "Kontonummer", "Account Number", "Számlaszám", "Numero conto", "口座番号", "account_number", "Номер счета" },
+                    { 580, "DIČ", "Steuernummer", "Tax ID", "Adószám", "Codice fiscale", "税識別番号", "tax_id", "ИНН" },
+                    { 581, "Způsob", "Methode", "Method", "Mód", "Metodo", "方法", "method", "Метод" },
+                    { 582, "Datum plnění", "Erfüllungsdatum", "Date of Fulfillment", "Teljesítés dátuma", "Data di adempimento", "履行日", "date_of_fulfillment", "Дата исполнения" },
+                    { 583, "Bankovní převod", "Überweisung", "Bank Transfer", "Átutalás", "Bonifico bancario", "銀行振込", "bank_transfer_pdf", "Банковский перевод" },
+                    { 584, "Datum", "Datum", "Date", "Dátum", "Data", "日付", "date_pdf", "Дата" }
                 });
 
             migrationBuilder.CreateIndex(

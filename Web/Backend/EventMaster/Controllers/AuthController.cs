@@ -23,6 +23,7 @@ using System.Reflection.Metadata;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Controllers
 {
@@ -221,6 +222,26 @@ namespace EventMaster.Controllers
             registerDto.Email = registerDto.Email.Trim();
             registerDto.Password = registerDto.Password.Trim();
 
+            if (string.IsNullOrEmpty(registerDto.Username) || string.IsNullOrEmpty(registerDto.Email) || string.IsNullOrEmpty(registerDto.Password))
+            {
+                return BadRequest(new
+                {
+                    Type = "all_fields_required",
+                    Message = "Username, email, and password are required"
+                });
+            }
+
+            registerDto.Language = registerDto.Language.ToLower().Trim();
+            List<string> validLangs = ["hu", "en", "de", "it", "cz", "ru", "jp"];
+            if (registerDto.Language.Length != 2 || !validLangs.Contains(registerDto.Language))
+            {
+                return BadRequest(new
+                {
+                    Type = "invalid_language_code",
+                    Message = "Invalid language code"
+                });
+            }
+
             if (!await _roleManager.RoleExistsAsync(registerDto.Role) || registerDto.Role == "Admin" || registerDto.Role == "SuperAdmin")
             {
                 return BadRequest(new
@@ -261,9 +282,9 @@ namespace EventMaster.Controllers
                 var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                 token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
 
-                var callbackUrl = Url.Action("ConfirmEmail", "Auth", new { userId = user.Id, token }, Request.Scheme);
+                var callbackUrl = Url.Action("ConfirmEmail", "Auth", new { userId = user.Id, token, lang = registerDto.Language }, Request.Scheme);
 
-                await _emailService.SendEmailConfirmation(user.Email, callbackUrl);
+                await _emailService.SendEmailConfirmation(user.Email, registerDto.Language, callbackUrl);
 
                 var twoFaUser = new TwoFA
                 {
@@ -302,7 +323,7 @@ namespace EventMaster.Controllers
         }
 
         [HttpGet("confirm-email")]
-        public async Task<IActionResult> ConfirmEmail(string userId, string token)
+        public async Task<IActionResult> ConfirmEmail(string userId, string token, string lang)
         {
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
                 return BadRequest(new
@@ -318,7 +339,18 @@ namespace EventMaster.Controllers
                     Type = "user_not_found_short",
                     Message = $"User with ID '{userId}' not found."
                 });
-
+                
+            lang = lang.ToLower().Trim();
+            List<string> validLangs = ["hu", "en", "de", "it", "cz", "ru", "jp"];
+            if (lang.Length != 2 || !validLangs.Contains(lang))
+            {
+                return BadRequest(new
+                {
+                    Type = "invalid_language_code",
+                    Message = "Invalid language code"
+                });
+            }
+            
             // Decode the token
             var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
 
@@ -332,21 +364,40 @@ namespace EventMaster.Controllers
                     Message = "Error confirming your email. Please try again."
                 });
 
-            var returnPage = """
+            var dictionary = await _context.Translations.ToListAsync();
+            IEnumerable<LangDictionaryDto> translations = dictionary.Select(x => new LangDictionaryDto
+            {
+                Id = x.Id,
+                Key = x.Key,
+                Value = lang switch
+                {
+                    "hu" => x.Hu,
+                    "en" => x.En,
+                    "de" => x.De,
+                    "it" => x.It,
+                    "cz" => x.Cz,
+                    "ru" => x.Ru,
+                    _ => x.Hu
+                }
+            });
+
+            string successMessage = translations.First(x => x.Key == "registration_success").Value;
+
+            string returnPage = $@"
                 <!DOCTYPE html>
-                <html lang="hu">
+                <html lang='hu'>
                 <head>
-                  <meta charset="UTF-8">
-                  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-                  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                  <title>Sikeres regisztráció</title>
+                  <meta charset='UTF-8>
+                  <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+                  <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+                  <title>{successMessage[..^1]}</title>
                 </head>
-                <body style="margin: 0; padding: 0; box-sizing: border-box; width: 100vw; height: 100vh; background-color: #133C55; color: #fff; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center;">
-                  <h1>Sikeres regisztráció!</h1>
-                  <p>Nyugodtan bezárhatja az oldalt és bejelentkezhet.</p>
+                <body style='margin: 0; padding: 0; box-sizing: border-box; width: 100vw; height: 100vh; background-color: #133C55; color: #fff; font-family: Arial; display: flex; flex-direction: column; justify-content: center; align-items: center;'>
+                  <h1>{successMessage}</h1>
+                  <p>{translations.First(x => x.Key == "close_and_login").Value}</p>
                 </body>
                 </html>
-                """;
+                ";
 
             return Content(returnPage, "text/html; charset=utf-8");
         }
@@ -667,5 +718,6 @@ namespace EventMaster.Controllers
         [Required]
         [StringLength(20, MinimumLength = 6)]
         public string Password { get; set; }
+        public string Language { get; set; } = "en";
     }
 }

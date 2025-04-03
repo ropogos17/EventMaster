@@ -16,13 +16,14 @@ using iText.Layout.Element;
 using iText.Layout.Properties;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Globalization;
+using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Classes
 {
     public class InvoiceGenerator
     {
 
-        public byte[] GenerateInvoice(Event @event)
+        public byte[] GenerateInvoice(Event @event, IEnumerable<LangDictionaryDto> translations)
         {
             if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
             {
@@ -36,7 +37,8 @@ namespace EventMaster.Classes
                 PdfDocument pdf = new(writer);
                 pdf.SetDefaultPageSize(PageSize.A4);
                 pdf.GetDocumentInfo().SetAuthor("EventMaster GmbH.");
-                pdf.GetDocumentInfo().SetTitle("E-SZÁMLA");
+                string e_invoice = translations.First(x => x.Key == "e_invoice").Value;
+                pdf.GetDocumentInfo().SetTitle(e_invoice);
                 pdf.GetDocumentInfo().SetCreator("EventMaster GmbH.");
                 pdf.GetDocumentInfo().SetProducer("EventMaster GmbH.");
                 PageSize customSize = new(794, 1123);
@@ -44,13 +46,21 @@ namespace EventMaster.Classes
                 //document.SetProperty(Property.HEIGHT, PageSize.A4.GetHeight());
                 document.SetMargins(79.4f, 79.4f, 79.4f, 79.4f);
 
+                string[] placeInJapanRussian = ["Место", "場所"];
+                bool isInRussianOrJapan = placeInJapanRussian.Contains(translations.First(x => x.Key == "place").Value);
+
                 // Fonts
                 // Font size's exchange rate: 1pt => here: 1.5pt
-                PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Light.ttf"), PdfEncodings.CP1250);
-                PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.CP1250);
-                PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Bold.ttf"), PdfEncodings.CP1250);
-                PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
-                PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
+                string defaultFontPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts");
+                string fontFolderPath = isInRussianOrJapan ?
+                    System.IO.Path.Combine(defaultFontPath, "Nunito_Sans") :
+                    System.IO.Path.Combine(defaultFontPath, "Quicksand", "static");
+
+                PdfFont quickSandLight = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-Light.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-Regular.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-Bold.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-SemiBold.ttf"), PdfEncodings.CP1250);
+                PdfFont quickSandMedium = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, isInRussianOrJapan ? "NunitoSans-Black.ttf" : "Quicksand-Medium.ttf"), PdfEncodings.CP1250);
 
                 // Add footer
                 pdf.AddEventHandler(PdfDocumentEvent.END_PAGE, new FooterEventHandler(document, quickSand));
@@ -88,7 +98,7 @@ namespace EventMaster.Classes
                 companyTitle.Add(companySecondaryTitle);
                 document.Add(companyTitle);
 
-                Text invoiceTitle = new Text("E-SZÁMLA\n")
+                Text invoiceTitle = new Text($"{e_invoice}\n")
                     .SetFont(quickSandSemiBold)
                     .SetFontSize(51.5f)
                     .SetTextAlignment(TextAlignment.RIGHT);
@@ -116,12 +126,13 @@ namespace EventMaster.Classes
 
 
 
-                document.Add(CreateHeaderTable(@event));
+                document.Add(CreateHeaderTable(@event, translations));
 
                 #region EventName
 
                 // Event name
-                Text eventNameTitle = new Text("Esemény neve:\n")
+                string eventNameText = translations.First(x => x.Key == "event_name_review").Value;
+                Text eventNameTitle = new Text($"{eventNameText}:\n")
                     .SetFont(quickSandMedium)
                     .SetFontSize(16.5f)
                     .SetTextAlignment(TextAlignment.CENTER);
@@ -152,7 +163,13 @@ namespace EventMaster.Classes
                 float itemRowHeight = 46.5f;
 
                 // Header
-                string[] headerStrings = ["MEGNEVEZÉS", "NETTÓ ÁR", "ÁFA", "ÁFAÉRTÉK", "BRUTTÓ ÁR"];
+                string[] headerStrings = [
+                    translations.First(x => x.Key == "description_pdf").Value,
+                    translations.First(x => x.Key == "net_price").Value,
+                    translations.First(x => x.Key == "vat").Value,
+                    translations.First(x => x.Key == "vat_value").Value,
+                    translations.First(x => x.Key == "gross_price").Value
+                    ];
 
                 foreach (string headerString in headerStrings)
                 {
@@ -161,7 +178,7 @@ namespace EventMaster.Classes
                             .Add(new Paragraph(headerString)
                             .SetFont(quickSandSemiBold)
                             .SetFontSize(15f)
-                            .SetTextAlignment(headerString == "MEGNEVEZÉS" ? TextAlignment.LEFT : TextAlignment.RIGHT))
+                            .SetTextAlignment(headerString == translations.First(x => x.Key == "description_pdf").Value ? TextAlignment.LEFT : TextAlignment.RIGHT))
                             .SetPaddings(5, 0, 5, 0)
                             .SetBorder(Border.NO_BORDER)
                             .SetBorderBottom(new SolidBorder(3))
@@ -174,6 +191,10 @@ namespace EventMaster.Classes
                 {
                     EventService service = @event.EventServices.ToList()[eventServiceIndex];
 
+                    if (service.Service.Name == "place")
+                    {
+                        service.Event.Name = translations.FirstOrDefault(x => x.Key == "place")?.Value ?? "Place";
+                    }
                     itemsTable.AddCell(
                         new Cell()
                             .Add(new Paragraph(service.Service.Name)
@@ -217,9 +238,10 @@ namespace EventMaster.Classes
 
                 float summaryRowHeight = 77.8f;
 
+                string commentText = translations.First(x => x.Key == "note").Value;
                 Cell comment = new Cell()
                     .SetMaxWidth(316.95f)
-                    .Add(new Paragraph("Megjegyzés: -")
+                    .Add(new Paragraph($"{commentText}: -")
                     .SetFont(quickSand)
                     .SetFontSize(16.5f)
                     .SetTextAlignment(TextAlignment.LEFT))
@@ -228,9 +250,10 @@ namespace EventMaster.Classes
                     .SetBorder(Border.NO_BORDER);
                 summaryTable.AddCell(comment);
 
+                string totalText = translations.First(x => x.Key == "total").Value;
                 Cell summaryTitleCell = new Cell()
                     .SetMaxWidth(124.5f)
-                    .Add(new Paragraph("ÖSSZESEN:")
+                    .Add(new Paragraph($"{totalText}:")
                     .SetFont(quickSandSemiBold)
                     .SetFontColor(new DeviceRgb(38, 85, 118))
                     .SetFontSize(21f)
@@ -280,7 +303,7 @@ namespace EventMaster.Classes
             return cell;
         }
 
-        private Table CreateHeaderTable(Event @event)
+        private Table CreateHeaderTable(Event @event, IEnumerable<LangDictionaryDto> translations)
         {
             if (@event == null || @event.EventServices == null || @event.EventServices.Count == 0 || @event.Client == null || @event.Client.Billing == null || @event.PayDate == null)
             {
@@ -292,11 +315,44 @@ namespace EventMaster.Classes
             Billing billing = @event.Client.Billing;
             string billingAddress = $"{billing.Zip} {billing.City}, \n{billing.Address}";
 
-            PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-Regular.ttf"), PdfEncodings.CP1250);
-            PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts", "Quicksand", "static", "Quicksand-SemiBold.ttf"), PdfEncodings.CP1250);
+            string[] placeInJapanRussian = ["Место", "場所"];
+            bool isInRussianOrJapan = placeInJapanRussian.Contains(translations.First(x => x.Key == "place").Value);
+
+            string defaultFontPath = System.IO.Path.Combine(Directory.GetCurrentDirectory(), "Files", "Fonts");
+            string fontFolderPath = isInRussianOrJapan ?
+                System.IO.Path.Combine(defaultFontPath, "Nunito_Sans") :
+                System.IO.Path.Combine(defaultFontPath, "Quicksand", "static");
+
+            PdfFont quickSand = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-Regular.ttf"), PdfEncodings.CP1250);
+            PdfFont quickSandSemiBold = PdfFontFactory.CreateFont(System.IO.Path.Combine(fontFolderPath, $"{(isInRussianOrJapan ? "NunitoSans" : "Quicksand")}-SemiBold.ttf"), PdfEncodings.CP1250);
+
+            string customerText = translations.First(x => x.Key == "customer_pdf").Value;
+            string invoice_issuerText = translations.First(x => x.Key == "invoice_issuer").Value;
+            string paymentText = translations.First(x => x.Key == "payment").Value;
+            string bankText = translations.First(x => x.Key == "bank").Value;
+            string accountNumberText = translations.First(x => x.Key == "account_number").Value;
+            string taxIdText = translations.First(x => x.Key == "tax_id").Value;
+            string paymentMethodText = translations.First(x => x.Key == "method").Value;
+            string date_of_fulfillmentText = translations.First(x => x.Key == "date_of_fulfillment").Value;
+            string bank_transferText = translations.First(x => x.Key == "bank_transfer_pdf").Value;
+            string dateText = translations.First(x => x.Key == "date_pdf").Value;
 
             int[] invoiceDetailsTitles = [0, 2, 6, 11];
-            string[] invoiceDetailsValues = ["Vevő", billing.Name, "Számla Kibocsátó", "EventMaster GmbH.", billingAddress, "86150 Augsburg, \nRathaus Platz 2.", "Fizetés", "Bank\nSzámlaszám\nAdószám", "OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", "Mód\nTeljesítés dátuma", $"Átutalás\n{payDate.ToLongDateString()}", "Dátum", payDate.ToLongDateString()];
+            string[] invoiceDetailsValues = [
+                customerText, 
+                billing.Name,
+                invoice_issuerText, 
+                "EventMaster GmbH.", 
+                billingAddress, 
+                "86150 Augsburg, \nRathaus Platz 2.",
+                paymentText, 
+                $"{bankText}\n{accountNumberText}\n{taxIdText}", 
+                $"OTP {bankText}\n11773384-12345678\n12345678-1-42\nHU12345678", 
+                $"{paymentMethodText}\n{date_of_fulfillmentText}", 
+                $"{bank_transferText}\n{payDate.ToLongDateString()}",
+                dateText, 
+                payDate.ToLongDateString()
+                ];
             Table table = new(UnitValue.CreatePercentArray([10, 10, 1, 10, 10]));
             table.SetWidth(UnitValue.CreatePercentValue(100));
 
@@ -308,10 +364,10 @@ namespace EventMaster.Classes
             float spaceRowHeight = 10f;
 
             // Row 1
-            table.AddCell(CreateHeaderCell("Vevő", normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
+            table.AddCell(CreateHeaderCell(customerText, normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
             table.AddCell(CreateHeaderCell(billing.Name, normalRowHeight, quickSand, paragraphType: 1));
             table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 7, 1));
-            table.AddCell(CreateHeaderCell("Számla\nKibocsátó", normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
+            table.AddCell(CreateHeaderCell(invoice_issuerText, normalRowHeight + higherRowHeight, quickSandSemiBold, 2));
             table.AddCell(CreateHeaderCell("EventMaster GmbH.", normalRowHeight, quickSand, paragraphType: 1));
 
             // Row 2
@@ -322,19 +378,19 @@ namespace EventMaster.Classes
             table.AddCell(CreateHeaderCell("", spaceRowHeight, quickSandSemiBold, 1, 5));
 
             // Row 4
-            table.AddCell(CreateHeaderCell("Fizetés", normalRowHeight, quickSandSemiBold, 1, 2));
-            table.AddCell(CreateHeaderCell("Bank\nSzámlaszám\nAdószám", normalRowHeight + higherRowHeight, quickSand, 2, 1, 2));
-            table.AddCell(CreateHeaderCell("OTP Bank\n11773384-12345678\n12345678-1-42\nHU12345678", normalRowHeight + higherRowHeight, quickSand, 2, 1, 1));
+            table.AddCell(CreateHeaderCell(paymentText, normalRowHeight, quickSandSemiBold, 1, 2));
+            table.AddCell(CreateHeaderCell($"{bankText}\n{accountNumberText}\n{taxIdText}", normalRowHeight + higherRowHeight, quickSand, 2, 1, 2));
+            table.AddCell(CreateHeaderCell($"OTP {bankText}\n11773384-12345678\n12345678-1-42\nHU12345678", normalRowHeight + higherRowHeight, quickSand, 2, 1, 1));
 
             // Row 5
-            table.AddCell(CreateHeaderCell("Mód\nTeljesítés dátuma", higherRowHeight, quickSand, 1, 1, 2));
-            table.AddCell(CreateHeaderCell($"Átutalás\n{payDate.ToShortDateString()}", higherRowHeight, quickSand, 1, 1, 1));
+            table.AddCell(CreateHeaderCell($"{paymentMethodText}\n{date_of_fulfillmentText}", higherRowHeight, quickSand, 1, 1, 2));
+            table.AddCell(CreateHeaderCell($"{bank_transferText}\n{payDate.ToShortDateString()}", higherRowHeight, quickSand, 1, 1, 1));
 
             // Row 6
             table.AddCell(CreateHeaderCell("", spaceRowHeight, quickSandSemiBold, 1, 5));
 
             // Row 7
-            table.AddCell(CreateHeaderCell("Dátum", normalRowHeight, quickSandSemiBold));
+            table.AddCell(CreateHeaderCell(dateText, normalRowHeight, quickSandSemiBold));
             table.AddCell(CreateHeaderCell(payDate.ToShortDateString(), normalRowHeight, quickSand, 1, 1, 1));
             table.AddCell(CreateHeaderCell("", normalRowHeight, quickSandSemiBold, 1, 2));
 
@@ -421,7 +477,7 @@ namespace EventMaster.Classes
             // Draw page numbers on left
             int currentPage = pdf.GetPageNumber(page);
             int totalPages = pdf.GetNumberOfPages();
-            String pageText = $"Oldal {currentPage}/{totalPages}";
+            String pageText = $"{currentPage}/{totalPages}";
             float pageTextWidth = font.GetWidth(pageText, 17.4f);
             canvas.BeginText()
                 .SetFontAndSize(font, 17.4f)

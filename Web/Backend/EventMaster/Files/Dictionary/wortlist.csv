@@ -556,9 +556,30 @@ messages;Üzenetek;Messages;Nachrichten;Messaggi;Zprávy;Сообщения;メ�
 successful_deletion;Sikeres törlés;Successful deletion;Erfolgreich gelöscht;Eliminazione riuscita;Úspěšné smazání;Успешное удаление;削除に成功しました
 my_account;Fiókom;My Account;Mein Konto;Il mio account;Můj účet;Мой аккаунт;マイアカウント
 authenticator;Autentikátor;Authenticator;Authentifikator;Autenticatore;Autentizátor;Аутентификатор;認証アプリ
-place;place;place;Ort;luogo;místo;место;場所
+place;Helyszín;Location;Ort;Luogo;Místo;Место;場所
 event_finalization_success;Esemény véglegesítése sikeres!;Event finalization successful!;Veranstaltungsfinalisierung erfolgreich!;Finalizzazione dell'evento riuscita!;Finalizace události úspěšná!;Финализация события успешна!;イベントの確定に成功しました！
 day;nap;day;Tag;giorno;den;день;日
-event_name;Esemény neve;Event name;Veranstaltungsname;Nome evento;Název události;Название события;イベント名
+event_name_review;Esemény neve;Event name;Veranstaltungsname;Nome evento;Název události;Название события;イベント名
 days_ago;% napja;% days ago;vor % Tagen;% giorni fa;před % dny;% дней назад;%日前
 review_text;Vélemény;Opinion;Meinung;Opinione;Názor;Мнение;意見
+email_confirmation;E-mail megerősítés;Email Confirmation;E-Mail-Bestätigung;Conferma email;Potvrzení e-mailu;Подтверждение электронной почты;メール確認
+confirm_email_instructions;Kérjük, erősítse meg e-mail címét az alábbi linkre kattintva:;Please confirm your email address by clicking the link below:;Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den unten stehenden Link klicken:;Conferma il tuo indirizzo email facendo clic sul link qui sotto:;Potvrďte prosím svou e-mailovou adresu kliknutím na odkaz níže:;Пожалуйста, подтвердите свой адрес электронной почты, нажав на ссылку ниже:;以下のリンクをクリックして、メールアドレスを確認してください：
+confirm_email_button;E-mail megerősítése;Confirm Email;E-Mail bestätigen;Conferma email;Potvrdit e-mail;Подтвердить электронную почту;メールを確認する
+e_invoice;E-SZÁMLA;E-INVOICE;E-RECHNUNG;FATTURA ELETTRONICA;E-FAKTURA;ЭЛЕКТРОННЫЙ СЧЕТ;電子請求書
+description_pdf;MEGNEVEZÉS;DESCRIPTION;BESCHREIBUNG;DESCRIZIONE;POPIS;ОПИСАНИЕ;説明
+net_price;NETTÓ ÁR;NET PRICE;NETTOPREIS;PREZZO NETTO;ČISTÁ CENA;ЧИСТАЯ ЦЕНА;純価格
+vat;ÁFA;VAT;MWST;IVA;DPH;НДС;消費税
+vat_value;ÁFAÉRTÉK;VAT VALUE;MWST-WERT;VALORE IVA;HODNOTA DPH;ЗНАЧЕНИЕ НДС;消費税額
+gross_price;BRUTTÓ ÁR;GROSS PRICE;BRUTTOPREIS;PREZZO LORDO;HRUBÁ CENA;ВАЛОВАЯ ЦЕНА;総額
+note;Megjegyzés;Note;Anmerkung;Nota;Poznámka;Примечание;備考
+total;ÖSSZESEN;TOTAL;GESAMT;TOTALE;CELKEM;ИТОГО;合計
+customer_pdf;Vevő;Customer;Kunde;Cliente;Zákazník;Покупатель;顧客
+invoice_issuer;Számla Kibocsátó;Invoice Issuer;Rechnungssteller;Emittente fattura;Vystavitel faktury;Поставщик счета;請求書発行者
+payment;Fizetés;Payment;Zahlung;Pagamento;Platba;Оплата;支払い
+bank;Bank;Bank;Bank;Banca;Banka;Банк;銀行
+account_number;Számlaszám;Account Number;Kontonummer;Numero conto;Číslo účtu;Номер счета;口座番号
+tax_id;Adószám;Tax ID;Steuernummer;Codice fiscale;DIČ;ИНН;税識別番号
+method;Mód;Method;Methode;Metodo;Způsob;Метод;方法
+date_of_fulfillment;Teljesítés dátuma;Date of Fulfillment;Erfüllungsdatum;Data di adempimento;Datum plnění;Дата исполнения;履行日
+bank_transfer_pdf;Átutalás;Bank Transfer;Überweisung;Bonifico bancario;Bankovní převod;Банковский перевод;銀行振込
+date_pdf;Dátum;Date;Datum;Data;Datum;Дата;日付

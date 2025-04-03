@@ -41,7 +41,6 @@
 
   <ItemGroup>
     <Folder Include="Files\Avatars\" />
-    <Folder Include="Files\Fonts\" />
     <Folder Include="ChatData\" />
   </ItemGroup>
 

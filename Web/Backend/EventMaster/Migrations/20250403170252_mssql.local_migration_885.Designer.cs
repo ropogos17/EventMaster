@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EventMaster.Migrations
 {
     [DbContext(typeof(EventMasterDbContext))]
-    [Migration("20250403070245_mssql.local_migration_208")]
-    partial class mssqllocal_migration_208
+    [Migration("20250403170252_mssql.local_migration_885")]
+    partial class mssqllocal_migration_885
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -6592,6 +6592,582 @@ namespace EventMaster.Migrations
                             Jp = "場所の取得に成功しました",
                             Key = "locations_retrieved",
                             Ru = "Местоположения успешно получены"
+                        },
+                        new
+                        {
+                            Id = 537,
+                            Cz = "Žádná místa nebyla nalezena.",
+                            De = "Keine Standorte gefunden.",
+                            En = "No locations found.",
+                            Hu = "Nem találhatók helyszínek.",
+                            It = "Nessuna posizione trovata.",
+                            Jp = "場所が見つかりません。",
+                            Key = "no_locations",
+                            Ru = "Местоположения не найдены."
+                        },
+                        new
+                        {
+                            Id = 538,
+                            Cz = "Došlo k neočekávané chybě!",
+                            De = "Ein unerwarteter Fehler ist aufgetreten!",
+                            En = "An unexpected error occurred!",
+                            Hu = "Váratlan hiba történt!",
+                            It = "Si è verificato un errore imprevisto!",
+                            Jp = "予期しないエラーが発生しました！",
+                            Key = "unexpected_error",
+                            Ru = "Произошла непредвиденная ошибка!"
+                        },
+                        new
+                        {
+                            Id = 539,
+                            Cz = "Přihlášení úspěšné!",
+                            De = "Erfolgreich angemeldet!",
+                            En = "Logged in successfully!",
+                            Hu = "Sikeres bejelentkezés!",
+                            It = "Accesso effettuato con successo!",
+                            Jp = "ログインに成功しました！",
+                            Key = "login_success_exclamation",
+                            Ru = "Вход выполнен успешно!"
+                        },
+                        new
+                        {
+                            Id = 540,
+                            Cz = "Uživatelské jméno je již obsazeno.",
+                            De = "Benutzername ist bereits vergeben.",
+                            En = "Username is already taken.",
+                            Hu = "A felhasználónév már foglalt.",
+                            It = "Il nome utente è già stato preso.",
+                            Jp = "ユーザー名はすでに使用されています。",
+                            Key = "username_taken",
+                            Ru = "Имя пользователя уже занято."
+                        },
+                        new
+                        {
+                            Id = 541,
+                            Cz = "Nabídka nebyla nalezena.",
+                            De = "Das Angebot wurde nicht gefunden.",
+                            En = "The offer was not found.",
+                            Hu = "Az ajánlat nem található.",
+                            It = "L'offerta non è stata trovata.",
+                            Jp = "オファーが見つかりませんでした。",
+                            Key = "offer_not_found",
+                            Ru = "Предложение не найдено."
+                        },
+                        new
+                        {
+                            Id = 542,
+                            Cz = "Nabídka úspěšně přijata",
+                            De = "Angebot erfolgreich angenommen",
+                            En = "Offer accepted successfully",
+                            Hu = "Ajánlat sikeresen elfogadva",
+                            It = "Offerta accettata con successo",
+                            Jp = "オファーの受け入れに成功しました",
+                            Key = "offer_accepted_success",
+                            Ru = "Предложение успешно принято"
+                        },
+                        new
+                        {
+                            Id = 543,
+                            Cz = "Data událostí organizátora úspěšně načtena!",
+                            De = "Organisator-Ereignisdaten erfolgreich abgerufen!",
+                            En = "Organizer event data fetched successfully!",
+                            Hu = "Szervező esemény adatok sikeresen lekérve!",
+                            It = "Dati evento dell'organizzatore recuperati con successo!",
+                            Jp = "主催者イベントデータの取得に成功しました！",
+                            Key = "organizer_event_data_fetched",
+                            Ru = "Данные о событиях организатора успешно получены!"
+                        },
+                        new
+                        {
+                            Id = 544,
+                            Cz = "Událost úspěšně zaplacena",
+                            De = "Veranstaltung erfolgreich bezahlt",
+                            En = "Event paid successfully",
+                            Hu = "Esemény sikeresen kifizetve",
+                            It = "Evento pagato con successo",
+                            Jp = "イベントの支払いに成功しました",
+                            Key = "event_paid_success_exclamation",
+                            Ru = "Событие успешно оплачено"
+                        },
+                        new
+                        {
+                            Id = 545,
+                            Cz = "Typ události nenalezen",
+                            De = "Ereignistyp nicht gefunden",
+                            En = "Event type not found",
+                            Hu = "Eseménytípus nem található",
+                            It = "Tipo di evento non trovato",
+                            Jp = "イベントタイプが見つかりません",
+                            Key = "event_type_not_found",
+                            Ru = "Тип события не найден"
+                        },
+                        new
+                        {
+                            Id = 546,
+                            Cz = "Slovník úspěšně načten",
+                            De = "Wörterbuch erfolgreich geladen",
+                            En = "Dictionary loaded successfully",
+                            Hu = "Szótár sikeresen betöltve",
+                            It = "Dizionario caricato con successo",
+                            Jp = "辞書が正常に読み込まれました",
+                            Key = "dictionary_loaded",
+                            Ru = "Словарь успешно загружен"
+                        },
+                        new
+                        {
+                            Id = 547,
+                            Cz = "Jazyk je vyžadován",
+                            De = "Sprache ist erforderlich",
+                            En = "Language is required",
+                            Hu = "Nyelv megadása kötelező",
+                            It = "La lingua è obbligatoria",
+                            Jp = "言語が必要です",
+                            Key = "language_required",
+                            Ru = "Требуется указать язык"
+                        },
+                        new
+                        {
+                            Id = 548,
+                            Cz = "Neplatný kód jazyka",
+                            De = "Ungültiger Sprachcode",
+                            En = "Invalid language code",
+                            Hu = "Érvénytelen nyelvi kód",
+                            It = "Codice lingua non valido",
+                            Jp = "無効な言語コード",
+                            Key = "invalid_language_code",
+                            Ru = "Недействительный код языка"
+                        },
+                        new
+                        {
+                            Id = 549,
+                            Cz = "Správa zrušení",
+                            De = "Stornierung verwalten",
+                            En = "Manage Cancellation",
+                            Hu = "Lemondás kezelése",
+                            It = "Gestisci cancellazione",
+                            Jp = "キャンセルの管理",
+                            Key = "manage_cancellation",
+                            Ru = "Управление отменой"
+                        },
+                        new
+                        {
+                            Id = 550,
+                            Cz = "Prosím čekejte",
+                            De = "Bitte warten",
+                            En = "Please wait",
+                            Hu = "Kérem várjon",
+                            It = "Attendere prego",
+                            Jp = "お待ちください",
+                            Key = "please_wait",
+                            Ru = "Пожалуйста, подождите"
+                        },
+                        new
+                        {
+                            Id = 551,
+                            Cz = "Uložit",
+                            De = "Speichern",
+                            En = "Save",
+                            Hu = "Mentés",
+                            It = "Salva",
+                            Jp = "保存",
+                            Key = "save",
+                            Ru = "Сохранить"
+                        },
+                        new
+                        {
+                            Id = 552,
+                            Cz = "osob",
+                            De = "Personen",
+                            En = "people",
+                            Hu = "fő",
+                            It = "persone",
+                            Jp = "人",
+                            Key = "number_of_people",
+                            Ru = "человек"
+                        },
+                        new
+                        {
+                            Id = 553,
+                            Cz = "Telefonní číslo organizátora:",
+                            De = "Telefonnummer des Organisators:",
+                            En = "Organizer's phone number:",
+                            Hu = "Szervező telefonszáma:",
+                            It = "Numero di telefono dell'organizzatore:",
+                            Jp = "主催者の電話番号：",
+                            Key = "organizer_phone",
+                            Ru = "Номер телефона организатора:"
+                        },
+                        new
+                        {
+                            Id = 554,
+                            Cz = "Zprávy",
+                            De = "Nachrichten",
+                            En = "Messages",
+                            Hu = "Üzenetek",
+                            It = "Messaggi",
+                            Jp = "メッセージ",
+                            Key = "messages",
+                            Ru = "Сообщения"
+                        },
+                        new
+                        {
+                            Id = 555,
+                            Cz = "Úspěšné smazání",
+                            De = "Erfolgreich gelöscht",
+                            En = "Successful deletion",
+                            Hu = "Sikeres törlés",
+                            It = "Eliminazione riuscita",
+                            Jp = "削除に成功しました",
+                            Key = "successful_deletion",
+                            Ru = "Успешное удаление"
+                        },
+                        new
+                        {
+                            Id = 556,
+                            Cz = "Můj účet",
+                            De = "Mein Konto",
+                            En = "My Account",
+                            Hu = "Fiókom",
+                            It = "Il mio account",
+                            Jp = "マイアカウント",
+                            Key = "my_account",
+                            Ru = "Мой аккаунт"
+                        },
+                        new
+                        {
+                            Id = 557,
+                            Cz = "Autentizátor",
+                            De = "Authentifikator",
+                            En = "Authenticator",
+                            Hu = "Autentikátor",
+                            It = "Autenticatore",
+                            Jp = "認証アプリ",
+                            Key = "authenticator",
+                            Ru = "Аутентификатор"
+                        },
+                        new
+                        {
+                            Id = 558,
+                            Cz = "Místo",
+                            De = "Ort",
+                            En = "Location",
+                            Hu = "Helyszín",
+                            It = "Luogo",
+                            Jp = "場所",
+                            Key = "place",
+                            Ru = "Место"
+                        },
+                        new
+                        {
+                            Id = 559,
+                            Cz = "Finalizace události úspěšná!",
+                            De = "Veranstaltungsfinalisierung erfolgreich!",
+                            En = "Event finalization successful!",
+                            Hu = "Esemény véglegesítése sikeres!",
+                            It = "Finalizzazione dell'evento riuscita!",
+                            Jp = "イベントの確定に成功しました！",
+                            Key = "event_finalization_success",
+                            Ru = "Финализация события успешна!"
+                        },
+                        new
+                        {
+                            Id = 560,
+                            Cz = "den",
+                            De = "Tag",
+                            En = "day",
+                            Hu = "nap",
+                            It = "giorno",
+                            Jp = "日",
+                            Key = "day",
+                            Ru = "день"
+                        },
+                        new
+                        {
+                            Id = 561,
+                            Cz = "Název události",
+                            De = "Veranstaltungsname",
+                            En = "Event name",
+                            Hu = "Esemény neve",
+                            It = "Nome evento",
+                            Jp = "イベント名",
+                            Key = "event_name_review",
+                            Ru = "Название события"
+                        },
+                        new
+                        {
+                            Id = 562,
+                            Cz = "před % dny",
+                            De = "vor % Tagen",
+                            En = "% days ago",
+                            Hu = "% napja",
+                            It = "% giorni fa",
+                            Jp = "%日前",
+                            Key = "days_ago",
+                            Ru = "% дней назад"
+                        },
+                        new
+                        {
+                            Id = 563,
+                            Cz = "Názor",
+                            De = "Meinung",
+                            En = "Opinion",
+                            Hu = "Vélemény",
+                            It = "Opinione",
+                            Jp = "意見",
+                            Key = "review_text",
+                            Ru = "Мнение"
+                        },
+                        new
+                        {
+                            Id = 564,
+                            Cz = "Potvrzení e-mailu",
+                            De = "E-Mail-Bestätigung",
+                            En = "Email Confirmation",
+                            Hu = "E-mail megerősítés",
+                            It = "Conferma email",
+                            Jp = "メール確認",
+                            Key = "email_confirmation",
+                            Ru = "Подтверждение электронной почты"
+                        },
+                        new
+                        {
+                            Id = 565,
+                            Cz = "Potvrďte prosím svou e-mailovou adresu kliknutím na odkaz níže:",
+                            De = "Bitte bestätigen Sie Ihre E-Mail-Adresse, indem Sie auf den unten stehenden Link klicken:",
+                            En = "Please confirm your email address by clicking the link below:",
+                            Hu = "Kérjük, erősítse meg e-mail címét az alábbi linkre kattintva:",
+                            It = "Conferma il tuo indirizzo email facendo clic sul link qui sotto:",
+                            Jp = "以下のリンクをクリックして、メールアドレスを確認してください：",
+                            Key = "confirm_email_instructions",
+                            Ru = "Пожалуйста, подтвердите свой адрес электронной почты, нажав на ссылку ниже:"
+                        },
+                        new
+                        {
+                            Id = 566,
+                            Cz = "Potvrdit e-mail",
+                            De = "E-Mail bestätigen",
+                            En = "Confirm Email",
+                            Hu = "E-mail megerősítése",
+                            It = "Conferma email",
+                            Jp = "メールを確認する",
+                            Key = "confirm_email_button",
+                            Ru = "Подтвердить электронную почту"
+                        },
+                        new
+                        {
+                            Id = 567,
+                            Cz = "E-FAKTURA",
+                            De = "E-RECHNUNG",
+                            En = "E-INVOICE",
+                            Hu = "E-SZÁMLA",
+                            It = "FATTURA ELETTRONICA",
+                            Jp = "電子請求書",
+                            Key = "e_invoice",
+                            Ru = "ЭЛЕКТРОННЫЙ СЧЕТ"
+                        },
+                        new
+                        {
+                            Id = 568,
+                            Cz = "POPIS",
+                            De = "BESCHREIBUNG",
+                            En = "DESCRIPTION",
+                            Hu = "MEGNEVEZÉS",
+                            It = "DESCRIZIONE",
+                            Jp = "説明",
+                            Key = "description_pdf",
+                            Ru = "ОПИСАНИЕ"
+                        },
+                        new
+                        {
+                            Id = 569,
+                            Cz = "ČISTÁ CENA",
+                            De = "NETTOPREIS",
+                            En = "NET PRICE",
+                            Hu = "NETTÓ ÁR",
+                            It = "PREZZO NETTO",
+                            Jp = "純価格",
+                            Key = "net_price",
+                            Ru = "ЧИСТАЯ ЦЕНА"
+                        },
+                        new
+                        {
+                            Id = 570,
+                            Cz = "DPH",
+                            De = "MWST",
+                            En = "VAT",
+                            Hu = "ÁFA",
+                            It = "IVA",
+                            Jp = "消費税",
+                            Key = "vat",
+                            Ru = "НДС"
+                        },
+                        new
+                        {
+                            Id = 571,
+                            Cz = "HODNOTA DPH",
+                            De = "MWST-WERT",
+                            En = "VAT VALUE",
+                            Hu = "ÁFAÉRTÉK",
+                            It = "VALORE IVA",
+                            Jp = "消費税額",
+                            Key = "vat_value",
+                            Ru = "ЗНАЧЕНИЕ НДС"
+                        },
+                        new
+                        {
+                            Id = 572,
+                            Cz = "HRUBÁ CENA",
+                            De = "BRUTTOPREIS",
+                            En = "GROSS PRICE",
+                            Hu = "BRUTTÓ ÁR",
+                            It = "PREZZO LORDO",
+                            Jp = "総額",
+                            Key = "gross_price",
+                            Ru = "ВАЛОВАЯ ЦЕНА"
+                        },
+                        new
+                        {
+                            Id = 573,
+                            Cz = "Poznámka",
+                            De = "Anmerkung",
+                            En = "Note",
+                            Hu = "Megjegyzés",
+                            It = "Nota",
+                            Jp = "備考",
+                            Key = "note",
+                            Ru = "Примечание"
+                        },
+                        new
+                        {
+                            Id = 574,
+                            Cz = "CELKEM",
+                            De = "GESAMT",
+                            En = "TOTAL",
+                            Hu = "ÖSSZESEN",
+                            It = "TOTALE",
+                            Jp = "合計",
+                            Key = "total",
+                            Ru = "ИТОГО"
+                        },
+                        new
+                        {
+                            Id = 575,
+                            Cz = "Zákazník",
+                            De = "Kunde",
+                            En = "Customer",
+                            Hu = "Vevő",
+                            It = "Cliente",
+                            Jp = "顧客",
+                            Key = "customer_pdf",
+                            Ru = "Покупатель"
+                        },
+                        new
+                        {
+                            Id = 576,
+                            Cz = "Vystavitel faktury",
+                            De = "Rechnungssteller",
+                            En = "Invoice Issuer",
+                            Hu = "Számla Kibocsátó",
+                            It = "Emittente fattura",
+                            Jp = "請求書発行者",
+                            Key = "invoice_issuer",
+                            Ru = "Поставщик счета"
+                        },
+                        new
+                        {
+                            Id = 577,
+                            Cz = "Platba",
+                            De = "Zahlung",
+                            En = "Payment",
+                            Hu = "Fizetés",
+                            It = "Pagamento",
+                            Jp = "支払い",
+                            Key = "payment",
+                            Ru = "Оплата"
+                        },
+                        new
+                        {
+                            Id = 578,
+                            Cz = "Banka",
+                            De = "Bank",
+                            En = "Bank",
+                            Hu = "Bank",
+                            It = "Banca",
+                            Jp = "銀行",
+                            Key = "bank",
+                            Ru = "Банк"
+                        },
+                        new
+                        {
+                            Id = 579,
+                            Cz = "Číslo účtu",
+                            De = "Kontonummer",
+                            En = "Account Number",
+                            Hu = "Számlaszám",
+                            It = "Numero conto",
+                            Jp = "口座番号",
+                            Key = "account_number",
+                            Ru = "Номер счета"
+                        },
+                        new
+                        {
+                            Id = 580,
+                            Cz = "DIČ",
+                            De = "Steuernummer",
+                            En = "Tax ID",
+                            Hu = "Adószám",
+                            It = "Codice fiscale",
+                            Jp = "税識別番号",
+                            Key = "tax_id",
+                            Ru = "ИНН"
+                        },
+                        new
+                        {
+                            Id = 581,
+                            Cz = "Způsob",
+                            De = "Methode",
+                            En = "Method",
+                            Hu = "Mód",
+                            It = "Metodo",
+                            Jp = "方法",
+                            Key = "method",
+                            Ru = "Метод"
+                        },
+                        new
+                        {
+                            Id = 582,
+                            Cz = "Datum plnění",
+                            De = "Erfüllungsdatum",
+                            En = "Date of Fulfillment",
+                            Hu = "Teljesítés dátuma",
+                            It = "Data di adempimento",
+                            Jp = "履行日",
+                            Key = "date_of_fulfillment",
+                            Ru = "Дата исполнения"
+                        },
+                        new
+                        {
+                            Id = 583,
+                            Cz = "Bankovní převod",
+                            De = "Überweisung",
+                            En = "Bank Transfer",
+                            Hu = "Átutalás",
+                            It = "Bonifico bancario",
+                            Jp = "銀行振込",
+                            Key = "bank_transfer_pdf",
+                            Ru = "Банковский перевод"
+                        },
+                        new
+                        {
+                            Id = 584,
+                            Cz = "Datum",
+                            De = "Datum",
+                            En = "Date",
+                            Hu = "Dátum",
+                            It = "Data",
+                            Jp = "日付",
+                            Key = "date_pdf",
+                            Ru = "Дата"
                         });
                 });
 

@@ -10,6 +10,7 @@ using NuGet.Packaging;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
+using static EventMaster.Email.Services.EmailService;
 
 namespace EventMaster.Controllers
 {
@@ -1055,8 +1056,8 @@ namespace EventMaster.Controllers
             });
         }
 
-        [HttpGet("events/{eventId}/generate-pdf")]
-        public async Task<IActionResult> GenerateEventPdf(int eventId)
+        [HttpGet("events/{eventId}/generate-pdf/{lang}")]
+        public async Task<IActionResult> GenerateEventPdf(int eventId, string lang)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
@@ -1087,6 +1088,17 @@ namespace EventMaster.Controllers
                     Type = "billing_info_required",
                     Message = "Billing information is required."
                 });
+
+            lang = lang.ToLower().Trim();
+            List<string> validLangs = ["hu", "en", "de", "it", "cz", "ru", "jp"];
+            if (lang.Length != 2 || !validLangs.Contains(lang))
+            {
+                return BadRequest(new
+                {
+                    Type = "invalid_language_code",
+                    Message = "Invalid language code"
+                });
+            }
 
             var @event = await _context.Events
                 .Include(e => e.Client)
@@ -1120,9 +1132,26 @@ namespace EventMaster.Controllers
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
             var pdfFileName = "Event-" + eventId + ".pdf";
 
+            var dictionary = await _context.Translations.ToListAsync();
+            IEnumerable<LangDictionaryDto> translations = dictionary.Select(x => new LangDictionaryDto
+            {
+                Id = x.Id,
+                Key = x.Key,
+                Value = lang switch
+                {
+                    "hu" => x.Hu,
+                    "en" => x.En,
+                    "de" => x.De,
+                    "it" => x.It,
+                    "cz" => x.Cz,
+                    "ru" => x.Ru,
+                    _ => x.Hu
+                }
+            });
+
             // Generate PDF
             var invoiceGenerator = new InvoiceGenerator();
-            var pdf = invoiceGenerator.GenerateInvoice(@event);
+            var pdf = invoiceGenerator.GenerateInvoice(@event, translations);
             if (pdf == null)
                 return StatusCode(500, new
                 {
