@@ -970,7 +970,7 @@ const MyAccount = () => {
         {l(dictionary, "my_account")}
       </Title>
       <Title styles={{ fontSize: "1rem", fontWeight: "400", margin: "0" }}>
-        Üdv, {user?.userName} (
+        {l(dictionary, "greeting")}, {user?.userName} (
         {role === "Client"
           ? l(dictionary, "customer")
           : role === "Organizer"

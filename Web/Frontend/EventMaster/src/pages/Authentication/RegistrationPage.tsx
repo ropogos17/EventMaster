@@ -100,7 +100,7 @@ const RegistrationPage = () => {
           Language: lang,
         });
         if (res.status === 200) {
-          enqueueSnackbar(l(dictionary, "registration_successfully"), {
+          enqueueSnackbar(l(dictionary, "registration_successfully_sent"), {
             variant: "info",
             autoHideDuration: 5000,
           });
@@ -139,6 +139,8 @@ const RegistrationPage = () => {
     }
     dispatch(setIsLoading(false));
   };
+
+  console.log(lang)
 
   return (
     <>

@@ -97,7 +97,7 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
           {new Date(
             event?.topData?.date || event?.date || "",
           ).toLocaleDateString()}{" "}
-          {`(${Math.ceil((new Date(event?.date || event?.topData?.date || "").getTime() - new Date().getTime()) / (1000 * 3600 * 24))} ${l(dictionary, "day")}})`}
+          {`(${Math.ceil((new Date(event?.date || event?.topData?.date || "").getTime() - new Date().getTime()) / (1000 * 3600 * 24))} ${l(dictionary, "day")})`}
         </div>
         <div className={styles["item"]}>
           <span className={styles["label"]}>
@@ -252,8 +252,14 @@ const SignedEventInfo: React.FC<SignedEventInfoProps> = ({
             }
             navigate(`/chat/${found ? found?.id : -1}`, {
               state: {
-                newPartnerId: !found ? user?.id?.toString() : null,
-                newPartnerUsername: found?.partner?.userName,
+                newPartnerId: !found
+                  ? event?.client?.id ||
+                    event?.topData?.organizer?.id.toString()
+                  : null,
+                newPartnerUsername:
+                  found?.partner?.userName ||
+                  event?.client?.userName ||
+                  event?.topData?.organizer?.userName,
               },
             });
           }}

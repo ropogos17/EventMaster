@@ -143,7 +143,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
 
   return (
     <div className={styles["location-container"]}>
-      <h2 className={styles["title"]}>l(dictionary, "venue_and_time")</h2>
+      <h2 className={styles["title"]}>{l(dictionary, "venue_and_time")}</h2>
       <div className={styles["location-appointment-container"]}>
         <div className={styles["location"]}>
           <div className={styles["row"]}>

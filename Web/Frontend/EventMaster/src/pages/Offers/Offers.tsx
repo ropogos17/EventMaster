@@ -201,7 +201,8 @@ const Offers = () => {
               <span className={styles["subtitle"]}>
                 {l(dictionary, "capacity")}
               </span>{" "}
-              {chosenOffer.location.capacity} {l(dictionary, "save")}
+              {chosenOffer.location.capacity}{" "}
+              {l(dictionary, "number_of_people")}
             </div>
             <div className={styles["services"]}>
               <PendingEventServiceList
@@ -261,7 +262,9 @@ const Offers = () => {
         {l(dictionary, "view_quotes")}
       </Title>
       <p className={styles["event-name"]}>
-        <span className={styles["title"]}>{l(dictionary, "event_name_review")}</span>{" "}
+        <span className={styles["title"]}>
+          {l(dictionary, "event_name_review")}
+        </span>{" "}
         {event?.name || "-"}
       </p>
       {offers?.length === 0 && !isLoading && (

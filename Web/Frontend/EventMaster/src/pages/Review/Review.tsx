@@ -88,7 +88,7 @@ const Review = () => {
       }
     }
 
-    dispatch(setIsLoading(true));
+    dispatch(setIsLoading(false));
   };
 
   return (

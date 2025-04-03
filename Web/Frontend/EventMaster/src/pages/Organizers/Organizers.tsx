@@ -264,7 +264,7 @@ const Organizers = () => {
         )}
       </div>
 
-      {organizers ? (
+      {filteredOrganizers.length !== 0 ? (
         <div className={styles["organizers"]}>
           {filteredOrganizers.map((organizer) => {
             return (

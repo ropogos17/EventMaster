@@ -18,7 +18,7 @@ import TermsAndConditions from "./pages/TermsAndConditions/TermsAndConditions.ts
 import { useAppDispatch, useAppSelector } from "../store/hooks.ts";
 import { useEffect } from "react";
 import { axiosInstance } from "./utils/axiosInstance.ts";
-import { setDictionary } from "../store/user/slice.ts";
+import { setDictionary, setLang } from "../store/user/slice.ts";
 
 const App = () => {
   const queryClient = new QueryClient();
@@ -28,6 +28,7 @@ const App = () => {
   const fetchDict = async () => {
     const newLang = localStorage.getItem("lang") ?? "hu";
     const res = await axiosInstance.get(`/api/dictionary/${newLang}`);
+    dispatch(setLang(newLang));
     dispatch(setDictionary(res.data.data));
   };
 

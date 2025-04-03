@@ -16,7 +16,6 @@ const getAccessToken = async () => {
         withCredentials: true,
       },
     );
-    console.log(res?.data?.accessToken || "HIBA!");
     return res?.data?.accessToken;
   } catch (error) {
     console.error("Failed to refresh token", error);

@@ -158,9 +158,18 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         await axiosInstance.post(
           `/api/organizer/events/${currentEvent?.id}/upload-invoice-pdf`,
           formData,
+          {
+            headers: {
+              "Content-Type": "multipart/form-data",
+            },
+          },
         );
         dispatch(fetchEvents({ role: user?.role || "" }));
-        success(l(dictionary, "invoice_success"));
+        enqueueSnackbar(l(dictionary, "invoice_success"), {
+          variant: "success",
+          autoHideDuration: 5000,
+        });
+        modalRef?.current?.close();
       } catch (e) {
         if (axios.isAxiosError(e)) {
           if (e.status === 401) {
@@ -169,6 +178,8 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
           } else {
             danger(l(dictionary, e?.response?.data?.type));
           }
+        } else {
+          danger(l(dictionary, "other_error"));
         }
       }
     }
@@ -346,8 +357,9 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
               );
             navigate(`/chat/${found ? found?.id : -1}`, {
               state: {
-                newPartnerId: !found ? user?.id?.toString() : null,
-                newPartnerUsername: found?.partner?.userName,
+                newPartnerId: !found ? event?.client?.id : null,
+                newPartnerUsername:
+                  found?.partner?.userName || event?.client?.userName,
               },
             });
           }}

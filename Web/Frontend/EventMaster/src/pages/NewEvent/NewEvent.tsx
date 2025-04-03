@@ -537,7 +537,7 @@ const NewEvent = () => {
                 padding: "0.5rem 1rem",
               }}
             >
-              Mégse
+              {l(dictionary, "cancel")}
             </Button>
             <Button
               buttonEvent={() => {}}

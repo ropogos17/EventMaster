@@ -65,7 +65,7 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
             ) : (
               <ServiceCard
                 key={service.name}
-                title={service.name}
+                title={l(dictionary, service.name)}
                 id={service.id}
                 editPrice={true}
                 value={service.isCoupon ? l(dictionary, "coupon") : null}

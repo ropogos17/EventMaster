@@ -95,7 +95,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
             position: "fixed",
             top: 0,
             left: 0,
-            zIndex: 100,
+            zIndex: 10000,
             height: "100vh",
             width: "100vw",
             backgroundColor: "rgba(0,0,0,.5)",

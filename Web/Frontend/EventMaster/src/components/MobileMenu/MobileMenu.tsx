@@ -86,7 +86,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
                 {l(dictionary, "account")}
               </Link>
               <Link to={"/chat"} onClick={() => setShowMobileMenu(false)}>
-                Chat
+                {l(dictionary, "chat")}
                 <span className={styles["chat-notification"]}>
                   {unreadMessagesCount || 0}
                 </span>
