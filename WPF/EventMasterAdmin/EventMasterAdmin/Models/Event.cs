@@ -4,6 +4,9 @@ using Newtonsoft.Json;
 
 namespace EventMasterAdmin.Models
 {
+    /// <summary>
+    /// Represents an event in the system.
+    /// </summary>
     public class Event
     {
         [Key]

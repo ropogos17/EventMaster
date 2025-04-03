@@ -92,15 +92,6 @@ namespace EventMasterAdmin
             Log.WriteLog([], LogType.OpenApplication);
         }
 
-        /// <summary>
-        /// Refreshes the label that shows the path of the currently loaded EventMasterAdmin
-        /// </summary>
-        public void RefreshLblPath()
-        {
-            //lblPath.Text = Path.GetFileName(EventMasterAdminPath);
-            //loadNavItem.Content = TranslationSource.T("Menu.LoadAnother");
-        }
-
         public void ToggleEnableNavigationItems(bool toAuth = true)
         {
             List<object> menuItems = RootNavigation.FooterMenuItems.Cast<object>().ToList().Concat(RootNavigation.MenuItems.Cast<object>()).ToList();
@@ -139,7 +130,7 @@ namespace EventMasterAdmin
         }
 
         /// <summary>
-        /// If MainWindow loaded sets light or dark mode then switches to the last opened EventMasterAdmin
+        /// If MainWindow loaded sets light or dark mode
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
@@ -193,32 +184,6 @@ namespace EventMasterAdmin
         private void FluentWindow_Closed(object sender, EventArgs e)
         {
             Log.WriteLog([], LogType.CloseApplication);
-        }
-
-        /// <summary>
-        /// Opening file explorer at the EventMasterAdmin path with mouse
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void LblPath_OnMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-        {
-            if (EventMasterAdminPath != "")
-            {
-                System.Diagnostics.Process.Start("explorer.exe", EventMasterAdminPath);
-            }
-        }
-
-        /// <summary>
-        /// Opening file explorer at the EventMasterAdmin path with keyboard
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void LblPath_OnKeyUp(object sender, KeyEventArgs e)
-        {
-            if (e.Key is Key.Enter or Key.Space && EventMasterAdminPath != "")
-            {
-                System.Diagnostics.Process.Start("explorer.exe", EventMasterAdminPath);
-            }
         }
     }
 }

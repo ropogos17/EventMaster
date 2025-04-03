@@ -35,7 +35,6 @@ namespace EventMasterAdmin
             Registry.SetValue(MainWindow.SETTINGS_KEY, "language", newLanguage);
 
             ChangeTitle(TranslationSource.T("Settings.Title"));
-            _window.RefreshLblPath();
         }
 
         /// <summary>

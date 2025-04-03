@@ -5,6 +5,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMasterAdmin.Models
 {
+    /// <summary>
+    /// Represents the billing information of a user.
+    /// </summary>
     public class Billing
     {
         [Key]

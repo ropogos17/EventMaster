@@ -790,6 +790,24 @@ namespace EventMasterAdmin.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You have been logged out..
+        /// </summary>
+        public static string logged_out {
+            get {
+                return ResourceManager.GetString("logged_out", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have been logged out locally, but there was an error with the server..
+        /// </summary>
+        public static string logged_out_locally {
+            get {
+                return ResourceManager.GetString("logged_out_locally", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Login successful.
         /// </summary>
         public static string login_success {
@@ -1200,6 +1218,15 @@ namespace EventMasterAdmin.Resources {
         public static string no_role {
             get {
                 return ResourceManager.GetString("no_role", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are not authorized to view this page.
+        /// </summary>
+        public static string not_authorized {
+            get {
+                return ResourceManager.GetString("not_authorized", resourceCulture);
             }
         }
         

@@ -30,11 +30,6 @@ namespace EventMasterAdmin
 			_window.PropertyChanged += _window_PropertyChanged;
 		}
 
-		/// <summary>
-		/// Updates charts if window loaded
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
 		private async void _window_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
 		{
 			if (e.PropertyName == nameof(MainWindow.DarkMode))
@@ -43,7 +38,7 @@ namespace EventMasterAdmin
 			bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
 			if (!isAdmin)
 			{
-				_window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+				_window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
 					new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
 				_window.RootNavigation.Navigate(typeof(LoginPage));
 				_window.ToggleEnableNavigationItems(true);
@@ -52,15 +47,12 @@ namespace EventMasterAdmin
 			}
 		}
 
-		/// <summary>
-		/// Loading the programs of the EventMasterAdmin
-		/// </summary>
 		private async void LoadData()
 		{
 			bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
 			if (!isAdmin)
 			{
-				_window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+				_window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
 					new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
 				_window.RootNavigation.Navigate(typeof(LoginPage));
 				_window.ToggleEnableNavigationItems(true);
@@ -72,7 +64,7 @@ namespace EventMasterAdmin
                 _user = userRes.User;
 			else
 			{
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
@@ -100,10 +92,6 @@ namespace EventMasterAdmin
 			EventCount
 		}
 
-		/// <summary>
-		/// Updates the filtering of the programs
-		/// </summary>
-		/// <exception cref="NotImplementedException">If filtering is not implemented</exception>
 		private void UpdateFiltering()
 		{
 			IEnumerable<EventType> filtered = [.. EventTypes];
@@ -125,21 +113,11 @@ namespace EventMasterAdmin
 			icEventTypes.ItemsSource = filtered;
 		}
 
-		/// <summary>
-		/// Opens the AddNewEventTypePage
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
 		private void MenuItemNew_Click(object sender, RoutedEventArgs e)
 		{
 			_window.RootNavigation.NavigateWithHierarchy(typeof(AddNewEventTypePage));
 		}
 
-		/// <summary>
-		/// Opens the ModifyProgramPage based on the program
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
 		private void btnEdit_Click(object sender, RoutedEventArgs e)
 		{
 			e.Handled = true;
@@ -149,11 +127,7 @@ namespace EventMasterAdmin
 			_window.RootNavigation.NavigateWithHierarchy(typeof(AddNewEventTypePage), eventType);
 		}
 
-		/// <summary>
-		/// Shuts down the program
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
+
 		private async void btnDelete_Click(object sender, RoutedEventArgs e)
 		{
 			e.Handled = true;
@@ -247,21 +221,12 @@ namespace EventMasterAdmin
 			}
 		}
 
-		/// <summary>
-		/// Filter updating
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
+
 		private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
 		{
 			UpdateFiltering();
 		}
 
-		/// <summary>
-		/// Sorting the menu items by program name
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
 		private void MenuItemSort_Click(object sender, RoutedEventArgs e)
 		{
 			foreach (object item in MenuItemSort.Items)
@@ -279,11 +244,6 @@ namespace EventMasterAdmin
 			UpdateFiltering();
 		}
 
-		/// <summary>
-		/// Sorting the menu items by program name
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
 		private void MenuItemSortOrder_Click(object sender, RoutedEventArgs e)
 		{
 			UpdateFiltering();

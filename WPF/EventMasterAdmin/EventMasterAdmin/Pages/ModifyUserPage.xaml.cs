@@ -33,7 +33,7 @@ namespace EventMasterAdmin
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
             if (!isAdmin)
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);

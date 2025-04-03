@@ -28,17 +28,13 @@ namespace EventMasterAdmin
             _window.PropertyChanged += _window_PropertyChanged;
         }
 
-        /// <summary>
-        /// Sets the data of the page if the DataContext is a Computer
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private async void OnLoaded(object sender, RoutedEventArgs e)
         {
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
             if (!isAdmin)
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
@@ -55,11 +51,7 @@ namespace EventMasterAdmin
             SetData(user);
         }
 
-        /// <summary>
-        /// Changing values of the charts
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void _window_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(MainWindow.DarkMode))
@@ -68,10 +60,6 @@ namespace EventMasterAdmin
             }
         }
 
-        /// <summary>
-        /// Sets the data of the page
-        /// </summary>
-        /// <param name="user">Instance of a computer</param>
         private async void SetData(User user)
         {
             User = user;
@@ -96,22 +84,14 @@ namespace EventMasterAdmin
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(User)));
         }
 
-        /// <summary>
-        ///  Navigate to ModifyUserRole page
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void Edit_OnClick(object sender, RoutedEventArgs e)
         {
             _window.RootNavigation.GoBack();
             _window.RootNavigation.NavigateWithHierarchy(typeof(ModifyUserPage), User);
         }
 
-        /// <summary>
-        /// Deleting computer or outsourcing programs
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private async void Delete_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -173,15 +153,6 @@ namespace EventMasterAdmin
             _window.RootNavigation.NavigateWithHierarchy(typeof(CouponsPage), User);
         }
 
-        /// <summary>
-        /// Set data with the right computers
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        //private void ProcessCard_OnProcessChange(object sender, EventArgs e)
-        //{
-        //    SetData(Computer.GetComputers(MainWindow.EventMasterAdminPath).Find(x => x.Name == PageComputer.Name)!);
-        //}
     }
 
     public class DateTimeConverter : IValueConverter

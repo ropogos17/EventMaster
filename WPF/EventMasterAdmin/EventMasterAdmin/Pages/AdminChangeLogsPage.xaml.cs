@@ -7,9 +7,6 @@ using Wpf.Ui.Controls;
 
 namespace EventMasterAdmin
 {
-    /// <summary>
-    /// Interaction logic for EventMasterAdminChangeLogsPage.xaml
-    /// </summary>
     public partial class AdminChangeLogsPage
     {
         private readonly List<KeyValuePair<string, string>> logTypeOptions =
@@ -99,11 +96,6 @@ namespace EventMasterAdmin
             }
         }
 
-        /// <summary>
-        /// Expand all sub items of the main expander.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private static void expandAll_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Wpf.Ui.Controls.Button { Parent: Grid grid })
@@ -112,9 +104,6 @@ namespace EventMasterAdmin
             }
         }
 
-        /// <summary>
-        /// Generate the log view based on the log entries.
-        /// </summary>
         private void GenerateLogView()
         {
             stLogs.Children.Clear();

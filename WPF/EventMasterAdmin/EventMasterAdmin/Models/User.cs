@@ -5,6 +5,9 @@ using System.Text.Json.Serialization;
 
 namespace EventMasterAdmin.Models
 {
+    /// <summary>
+    /// Represents a user in the system.
+    /// </summary>
     public class User
     {
         [Key]

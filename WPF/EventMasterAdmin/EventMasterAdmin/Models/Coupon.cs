@@ -6,6 +6,9 @@ using System.Windows;
 
 namespace EventMasterAdmin.Models
 {
+    /// <summary>
+    /// Represents a coupon for a user.
+    /// </summary>
     public class Coupon
     {
         [Key]

@@ -582,4 +582,13 @@
   <data name="role_no_permission" xml:space="preserve">
     <value>has no permission to access this application.</value>
   </data>
+  <data name="not_authorized" xml:space="preserve">
+    <value>You are not authorized to view this page</value>
+  </data>
+  <data name="logged_out" xml:space="preserve">
+    <value>You have been logged out.</value>
+  </data>
+  <data name="logged_out_locally" xml:space="preserve">
+    <value>You have been logged out locally, but there was an error with the server.</value>
+  </data>
 </root>

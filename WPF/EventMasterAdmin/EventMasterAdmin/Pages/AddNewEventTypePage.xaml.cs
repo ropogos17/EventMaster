@@ -6,9 +6,6 @@ using Wpf.Ui.Controls;
 
 namespace EventMasterAdmin
 {
-    /// <summary>
-    /// Interaction logic for AddNewEventTypePage.xaml
-    /// </summary>
     public partial class AddNewEventTypePage
     {
         private readonly MainWindow _window;
@@ -36,11 +33,6 @@ namespace EventMasterAdmin
             tbEventTypeName.Text = EventType.Name;
         }
 
-        /// <summary>
-        /// Saves the new program to the EventMasterAdmin.
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private async void btnSave_Click(object sender, RoutedEventArgs e)
         {
             tbEventTypeName.Text = tbEventTypeName.Text.Trim();

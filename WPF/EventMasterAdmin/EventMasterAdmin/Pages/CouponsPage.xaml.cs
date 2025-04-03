@@ -14,9 +14,6 @@ using Wpf.Ui;
 
 namespace EventMasterAdmin
 {
-    /// <summary>
-    /// Interaction logic for ModifyProgram.xaml
-    /// </summary>
     public partial class CouponsPage : INotifyPropertyChanged
     {
         public User User { get; set; } = null!;
@@ -34,17 +31,12 @@ namespace EventMasterAdmin
         private DashboardPageSort sort = DashboardPageSort.Name;
         private CouponStatus statusFilter = CouponStatus.All;
 
-        /// <summary>
-        /// If page loaded get computer data and set it to the page
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private async void CouponsPage_Loaded(object sender, RoutedEventArgs e)
         {
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
             if (!isAdmin)
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);

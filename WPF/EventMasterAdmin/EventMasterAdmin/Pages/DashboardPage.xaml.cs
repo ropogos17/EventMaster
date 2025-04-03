@@ -17,7 +17,6 @@ namespace EventMasterAdmin
 {
     public partial class DashboardPage
     {
-        //private List<Computer> Computers;
         private readonly MainWindow _window;
         private List<User> Users;
         private UserProfile User;
@@ -49,15 +48,13 @@ namespace EventMasterAdmin
             }
         }
 
-        /// <summary>
-        /// Loading the computers of the EventMasterAdmin
-        /// </summary>
+
         private async void LoadUsers()
         {
             bool isAdmin = await IsAdminUserAsync(_window);
             if (!isAdmin)
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
@@ -71,7 +68,7 @@ namespace EventMasterAdmin
                 _window.User = userData.User;
             } else
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
@@ -129,7 +126,7 @@ namespace EventMasterAdmin
             }
             else
             {
-                _window.RootSnackbarService.Show("Error", response.Message, ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), response.Message, ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
             }
             UpdateFiltering();
@@ -243,10 +240,7 @@ namespace EventMasterAdmin
             Banned
         }
 
-        /// <summary>
-        /// Updates the filtering of the computers
-        /// </summary>
-        /// <exception cref="NotImplementedException">If filtering is not implemented</exception>
+
         private void UpdateFiltering()
         {
             IEnumerable<User> filtered = [.. Users];
@@ -277,11 +271,7 @@ namespace EventMasterAdmin
             icUsers.ItemsSource = filtered;
         }
 
-        /// <summary>
-        /// Navigate to the UserDetailsPage
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void UserCard_OnClick(object sender, RoutedEventArgs e)
         {
             var cardControl = (CardAction)sender;
@@ -300,11 +290,7 @@ namespace EventMasterAdmin
             _window.RootNavigation.NavigateWithHierarchy(typeof(CouponsPage), user);
         }
 
-        /// <summary>
-        /// Edit computer click event
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void Edit_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -315,11 +301,7 @@ namespace EventMasterAdmin
             _window.RootNavigation.NavigateWithHierarchy(typeof(ModifyUserPage), user);
         }
 
-        /// <summary>
-        /// Deleting a computer
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private async void Delete_OnClick(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -375,11 +357,7 @@ namespace EventMasterAdmin
             LoadUsers();
         }
 
-        /// <summary>
-        /// Sorting the computers
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void MenuItemSort_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemSort.Items)
@@ -397,11 +375,6 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
-        /// <summary>
-        /// Filter the processes based on the selected status
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void MenuItemStatus_Click(object sender, RoutedEventArgs e)
         {
             foreach (object item in MenuItemStatus.Items)
@@ -419,11 +392,7 @@ namespace EventMasterAdmin
             UpdateFiltering();
         }
 
-        /// <summary>
-        /// Filtering the computers
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+
         private void tbFilter_TextChanged(object sender, TextChangedEventArgs e)
         {
             UpdateFiltering();

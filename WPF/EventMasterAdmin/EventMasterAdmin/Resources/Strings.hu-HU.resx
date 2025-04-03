@@ -582,4 +582,13 @@
   <data name="role_no_permission" xml:space="preserve">
     <value>szerepkörnek nincs jogosultsága ehhez.</value>
   </data>
+  <data name="not_authorized" xml:space="preserve">
+    <value>Nem vagy jogosult az oldal megtekintéséhez.</value>
+  </data>
+  <data name="logged_out" xml:space="preserve">
+    <value>Sikeresen kijelentkeztél!</value>
+  </data>
+  <data name="logged_out_locally" xml:space="preserve">
+    <value>Önt helyileg kijelentkeztették, de hiba történt a szerverrel.</value>
+  </data>
 </root>

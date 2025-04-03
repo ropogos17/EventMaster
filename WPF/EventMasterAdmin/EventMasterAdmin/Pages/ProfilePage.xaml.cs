@@ -37,7 +37,7 @@ namespace EventMasterAdmin
             bool isAdmin = await DashboardPage.IsAdminUserAsync(_window);
             if (!isAdmin)
             {
-                _window.RootSnackbarService.Show("Error", "You are not authorized to view this page.", ControlAppearance.Danger,
+                _window.RootSnackbarService.Show(TranslationSource.T("Errors.Error"), TranslationSource.T("not_authorized"), ControlAppearance.Danger,
                     new SymbolIcon(SymbolRegular.Warning24), TimeSpan.FromSeconds(10));
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
@@ -74,10 +74,10 @@ namespace EventMasterAdmin
                 _window.RootNavigation.Navigate(typeof(LoginPage));
                 _window.ToggleEnableNavigationItems(true);
                 _window.RootNavigation.ClearJournal();
-                if (logoutResponse.Type == "Success")
-                    _window.RootSnackbarService.Show("Success", "You have been logged out.", ControlAppearance.Success, new SymbolIcon(SymbolRegular.Checkmark24), TimeSpan.FromSeconds(10));
+                if (logoutResponse.Type == "logout_success")
+                    _window.RootSnackbarService.Show(TranslationSource.T("Success"), TranslationSource.T("logged_out"), ControlAppearance.Success, new SymbolIcon(SymbolRegular.Checkmark24), TimeSpan.FromSeconds(10));
                 else
-                    _window.RootSnackbarService.Show("Info", "You have been logged out locally, but there was an error with the server.", ControlAppearance.Info, new SymbolIcon(SymbolRegular.Info24), TimeSpan.FromSeconds(10));
+                    _window.RootSnackbarService.Show("Info", TranslationSource.T("logged_out_locally"), ControlAppearance.Info, new SymbolIcon(SymbolRegular.Info24), TimeSpan.FromSeconds(10));
                 LogoutButton.Visibility = Visibility.Visible;
                 ProgressRing.Visibility = Visibility.Collapsed;
             }
