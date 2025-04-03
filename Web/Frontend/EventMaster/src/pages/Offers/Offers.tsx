@@ -261,7 +261,7 @@ const Offers = () => {
         {l(dictionary, "view_quotes")}
       </Title>
       <p className={styles["event-name"]}>
-        <span className={styles["title"]}>{l(dictionary, "event_name")}</span>{" "}
+        <span className={styles["title"]}>{l(dictionary, "event_name_review")}</span>{" "}
         {event?.name || "-"}
       </p>
       {offers?.length === 0 && !isLoading && (
