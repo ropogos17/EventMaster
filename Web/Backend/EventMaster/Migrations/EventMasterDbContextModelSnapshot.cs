@@ -341,6 +341,30 @@ namespace EventMaster.Migrations
                         new
                         {
                             Id = 16,
+                            Cz = "Zrušení",
+                            De = "Stornierung",
+                            En = "Cancellation",
+                            Hu = "Lemondás",
+                            It = "Cancellazione",
+                            Jp = "キャンセル",
+                            Key = "cancellation",
+                            Ru = "Отмена"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Cz = "Hodnocení",
+                            De = "Bewertung",
+                            En = "Rating",
+                            Hu = "Értékelés",
+                            It = "Valutazione",
+                            Jp = "評価",
+                            Key = "rating_evaluation",
+                            Ru = "Оценка"
+                        },
+                        new
+                        {
+                            Id = 18,
                             Cz = "Kreativní a vzrušující programy, dokonalá atmosféra, profesionální a pozorný tým. Pokud chcete nezapomenutelnou párty, vyberte si je!",
                             De = "Kreative und spannende Programme, perfekte Atmosphäre, professionelles und aufmerksames Team. Wenn Sie eine unvergessliche Party wollen, wählen Sie sie!",
                             En = "Creative and exciting programs, perfect atmosphere, professional and attentive team. If you want a memorable party, choose them!",
@@ -352,7 +376,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 17,
+                            Id = 19,
                             Cz = "Byl to fantastický zážitek! Tým věnoval pozornost každému detailu a zorganizoval pro nás dokonalou událost.",
                             De = "Es war ein fantastisches Erlebnis! Das Team achtete auf jedes Detail und organisierte ein perfektes Event für uns.",
                             En = "It was a fantastic experience! The team paid attention to every detail and organized a perfect event for us.",
@@ -364,7 +388,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 18,
+                            Id = 20,
                             Cz = "Byl jsem velmi spokojen se službou. Profesionální tým, skvělé nápady, mohu jen doporučit všem!",
                             De = "Ich war mit dem Service sehr zufrieden. Professionelles Team, tolle Ideen, ich kann es nur jedem empfehlen!",
                             En = "I was very satisfied with the service. Professional team, great ideas, I can only recommend it to everyone!",
@@ -376,7 +400,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 19,
+                            Id = 21,
                             Cz = "Skvělá atmosféra, vynikající organizace. Děkujeme za nezapomenutelný zážitek!",
                             De = "Tolle Atmosphäre, ausgezeichnete Organisation. Vielen Dank für das unvergessliche Erlebnis!",
                             En = "Great atmosphere, excellent organization. Thank you for the unforgettable experience!",
@@ -388,7 +412,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 20,
+                            Id = 22,
                             Cz = "Předčilo to všechna naše očekávání! Každý okamžik byl od začátku do konce dokonalý.",
                             De = "Es hat alle unsere Erwartungen übertroffen! Jeder Moment war von Anfang bis Ende perfekt.",
                             En = "It exceeded all our expectations! Every moment was perfect from beginning to end.",
@@ -400,7 +424,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 21,
+                            Id = 23,
                             Cz = "Všechna pole musí být vyplněna!",
                             De = "Alle Felder müssen ausgefüllt werden!",
                             En = "All fields must be filled out!",
@@ -412,7 +436,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 22,
+                            Id = 24,
                             Cz = "Místo s tímto názvem a adresou již existuje!",
                             De = "Ein Veranstaltungsort mit diesem Namen und dieser Adresse existiert bereits!",
                             En = "A venue with this name and address already exists!",
@@ -424,7 +448,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 23,
+                            Id = 25,
                             Cz = "Minimální kapacita musí být alespoň 1!",
                             De = "Die Mindestkapazität muss mindestens 1 sein!",
                             En = "The minimum capacity must be at least 1!",
@@ -436,7 +460,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 24,
+                            Id = 26,
                             Cz = "Úspěšné uložení!",
                             De = "Erfolgreich gespeichert!",
                             En = "Successful save!",
@@ -448,7 +472,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 25,
+                            Id = 27,
                             Cz = "Místo a čas",
                             De = "Veranstaltungsort und Zeit",
                             En = "Venue and time",
@@ -460,7 +484,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 26,
+                            Id = 28,
                             Cz = "Vyberte prosím místo konání!",
                             De = "Bitte wählen Sie einen Veranstaltungsort!",
                             En = "Please choose a venue!",
@@ -472,7 +496,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 27,
+                            Id = 29,
                             Cz = "Název nového místa...",
                             De = "Name des neuen Veranstaltungsortes...",
                             En = "New venue name...",
@@ -484,7 +508,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 28,
+                            Id = 30,
                             Cz = "Adresa místa...",
                             De = "Adresse des Veranstaltungsortes...",
                             En = "Venue address...",
@@ -496,7 +520,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 29,
+                            Id = 31,
                             Cz = "Kapacita:",
                             De = "Kapazität:",
                             En = "Capacity:",
@@ -508,7 +532,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 30,
+                            Id = 32,
                             Cz = "Přidat",
                             De = "Hinzufügen",
                             En = "Add",
@@ -520,7 +544,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 31,
+                            Id = 33,
                             Cz = "Při odhlášení došlo k chybě!",
                             De = "Während des Abmeldens ist ein Fehler aufgetreten!",
                             En = "An error occurred during logout!",
@@ -532,7 +556,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 32,
+                            Id = 34,
                             Cz = "Ovládací panel",
                             De = "Dashboard",
                             En = "Dashboard",
@@ -544,7 +568,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 33,
+                            Id = 35,
                             Cz = "Účet",
                             De = "Konto",
                             En = "Account",
@@ -556,7 +580,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 34,
+                            Id = 36,
                             Cz = "Chat",
                             De = "Chat",
                             En = "Chat",
@@ -568,7 +592,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 35,
+                            Id = 37,
                             Cz = "Domů",
                             De = "Startseite",
                             En = "Home",
@@ -580,7 +604,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 36,
+                            Id = 38,
                             Cz = "O nás",
                             De = "Über uns",
                             En = "About us",
@@ -592,7 +616,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 37,
+                            Id = 39,
                             Cz = "Organizátoři",
                             De = "Organisatoren",
                             En = "Organizers",
@@ -604,7 +628,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 38,
+                            Id = 40,
                             Cz = "Kontakt",
                             De = "Kontakt",
                             En = "Contact",
@@ -616,7 +640,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 39,
+                            Id = 41,
                             Cz = "Odhlásit se",
                             De = "Abmelden",
                             En = "Logout",
@@ -628,7 +652,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 40,
+                            Id = 42,
                             Cz = "Přihlášení",
                             De = "Anmelden",
                             En = "Login",
@@ -640,7 +664,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 41,
+                            Id = 43,
                             Cz = "Registrovat",
                             De = "Registrieren",
                             En = "Register",
@@ -652,7 +676,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 42,
+                            Id = 44,
                             Cz = "Odstranění události úspěšné!",
                             De = "Veranstaltung erfolgreich gelöscht!",
                             En = "Event deletion successful!",
@@ -664,7 +688,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 43,
+                            Id = 45,
                             Cz = "Přihlaste se prosím!",
                             De = "Bitte melden Sie sich an!",
                             En = "Please log in!",
@@ -676,7 +700,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 44,
+                            Id = 46,
                             Cz = "Při mazání došlo k chybě!",
                             De = "Bei der Löschung ist ein Fehler aufgetreten!",
                             En = "An error occurred during deletion!",
@@ -688,7 +712,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 45,
+                            Id = 47,
                             Cz = "Jste si jisti?",
                             De = "Sind Sie sicher?",
                             En = "Are you sure?",
@@ -700,7 +724,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 46,
+                            Id = 48,
                             Cz = "Tuto akci nelze vrátit!",
                             De = "Diese Aktion kann nicht rückgängig gemacht werden!",
                             En = "This action cannot be undone!",
@@ -712,7 +736,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 47,
+                            Id = 49,
                             Cz = "Zrušit",
                             De = "Abbrechen",
                             En = "Cancel",
@@ -724,7 +748,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 48,
+                            Id = 50,
                             Cz = "Smazat",
                             De = "Löschen",
                             En = "Delete",
@@ -736,7 +760,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 49,
+                            Id = 51,
                             Cz = "Zobrazit nabídky",
                             De = "Angebote anzeigen",
                             En = "View quotes",
@@ -748,7 +772,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 50,
+                            Id = 52,
                             Cz = "Preferované umístění:",
                             De = "Bevorzugter Ort:",
                             En = "Preferred location:",
@@ -760,7 +784,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 51,
+                            Id = 53,
                             Cz = "Zavřít",
                             De = "Schließen",
                             En = "Close",
@@ -772,7 +796,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 52,
+                            Id = 54,
                             Cz = "Dárky",
                             De = "Geschenke",
                             En = "Gifts",
@@ -784,7 +808,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 53,
+                            Id = 55,
                             Cz = "Služby",
                             De = "Dienstleistungen",
                             En = "Services",
@@ -796,7 +820,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 54,
+                            Id = 56,
                             Cz = "Kupón",
                             De = "Coupon",
                             En = "coupon",
@@ -808,7 +832,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 55,
+                            Id = 57,
                             Cz = "Dárek",
                             De = "Geschenk",
                             En = "gift",
@@ -820,7 +844,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 56,
+                            Id = 58,
                             Cz = "Žádné dárky k zobrazení!",
                             De = "Keine Geschenke anzuzeigen!",
                             En = "No gifts to display!",
@@ -832,7 +856,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 57,
+                            Id = 59,
                             Cz = "Datum události nemůže být v minulosti!",
                             De = "Das Veranstaltungsdatum darf nicht in der Vergangenheit liegen!",
                             En = "The event date cannot be in the past!",
@@ -844,7 +868,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 58,
+                            Id = 60,
                             Cz = "Úspěšné podání nabídky!",
                             De = "Angebot erfolgreich abgegeben!",
                             En = "Quote submission successful!",
@@ -856,7 +880,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 59,
+                            Id = 61,
                             Cz = "Došlo k jiné chybě!",
                             De = "Ein anderer Fehler ist aufgetreten!",
                             En = "Other error occurred!",
@@ -868,7 +892,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 60,
+                            Id = 62,
                             Cz = "Odeslat",
                             De = "Senden",
                             En = "Send",
@@ -880,7 +904,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 61,
+                            Id = 63,
                             Cz = "Zaplaceno",
                             De = "Bezahlt",
                             En = "Paid",
@@ -892,7 +916,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 62,
+                            Id = 64,
                             Cz = "Nezaplaceno",
                             De = "Nicht bezahlt",
                             En = "Not paid",
@@ -904,7 +928,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 63,
+                            Id = 65,
                             Cz = "Vyberte kupón…",
                             De = "Coupon auswählen…",
                             En = "Select coupon…",
@@ -916,7 +940,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 64,
+                            Id = 66,
                             Cz = "Nové přání…",
                             De = "Neuer Wunsch…",
                             En = "New wish…",
@@ -928,7 +952,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 65,
+                            Id = 67,
                             Cz = "Nový dárek…",
                             De = "Neues Geschenk…",
                             En = "New gift…",
@@ -940,7 +964,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 66,
+                            Id = 68,
                             Cz = "Cena…",
                             De = "Preis…",
                             En = "Price…",
@@ -952,7 +976,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 67,
+                            Id = 69,
                             Cz = "Událost úspěšně zaplacena!",
                             De = "Veranstaltung erfolgreich bezahlt!",
                             En = "Event successfully paid!",
@@ -964,7 +988,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 68,
+                            Id = 70,
                             Cz = "Úspěšné odeslání faktury!",
                             De = "Rechnungseinreichung erfolgreich!",
                             En = "Invoice submission successful!",
@@ -976,7 +1000,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 69,
+                            Id = 71,
                             Cz = "Potvrdit platbu",
                             De = "Zahlung bestätigen",
                             En = "Confirm payment",
@@ -988,7 +1012,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 70,
+                            Id = 72,
                             Cz = "Zobrazit fakturu",
                             De = "Rechnung anzeigen",
                             En = "View invoice",
@@ -1000,7 +1024,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 71,
+                            Id = 73,
                             Cz = "Odeslat fakturu",
                             De = "Rechnung einreichen",
                             En = "Submit invoice",
@@ -1012,7 +1036,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 72,
+                            Id = 74,
                             Cz = "Fakturu nelze zobrazit bez fakturační adresy!",
                             De = "Die Rechnung kann ohne Rechnungsadresse nicht angezeigt werden!",
                             En = "The invoice cannot be viewed without a billing address!",
@@ -1024,7 +1048,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 73,
+                            Id = 75,
                             Cz = "Dohodnutá cena:",
                             De = "Vereinbarter Preis:",
                             En = "Agreed price:",
@@ -1036,7 +1060,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 74,
+                            Id = 76,
                             Cz = "Zaplaceno:",
                             De = "Bezahlt:",
                             En = "Paid:",
@@ -1048,7 +1072,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 75,
+                            Id = 77,
                             Cz = "Popis:",
                             De = "Beschreibung:",
                             En = "Description:",
@@ -1060,7 +1084,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 76,
+                            Id = 78,
                             Cz = "Místo",
                             De = "Veranstaltungsort",
                             En = "Venue",
@@ -1072,7 +1096,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 77,
+                            Id = 79,
                             Cz = "Název:",
                             De = "Name:",
                             En = "Name:",
@@ -1084,7 +1108,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 78,
+                            Id = 80,
                             Cz = "Adresa:",
                             De = "Adresse:",
                             En = "Address:",
@@ -1096,7 +1120,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 79,
+                            Id = 81,
                             Cz = "Faktura",
                             De = "Rechnung",
                             En = "Invoice",
@@ -1108,7 +1132,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 80,
+                            Id = 82,
                             Cz = "Stáhnout",
                             De = "Herunterladen",
                             En = "Download",
@@ -1120,7 +1144,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 81,
+                            Id = 83,
                             Cz = "Další informace",
                             De = "Weitere Informationen",
                             En = "Other information",
@@ -1132,7 +1156,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 82,
+                            Id = 84,
                             Cz = "Datum objednávky:",
                             De = "Bestelldatum:",
                             En = "Order date:",
@@ -1144,7 +1168,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 83,
+                            Id = 85,
                             Cz = "Datum platby:",
                             De = "Zahlungsdatum:",
                             En = "Payment date:",
@@ -1156,7 +1180,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 84,
+                            Id = 86,
                             Cz = "Způsob platby:",
                             De = "Zahlungsmethode:",
                             En = "Payment method:",
@@ -1168,7 +1192,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 85,
+                            Id = 87,
                             Cz = "bankovní převod",
                             De = "Überweisung",
                             En = "bank transfer",
@@ -1180,7 +1204,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 86,
+                            Id = 88,
                             Cz = "Úspěšná aktualizace!",
                             De = "Erfolgreiche Aktualisierung!",
                             En = "Successful update!",
@@ -1192,7 +1216,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 87,
+                            Id = 89,
                             Cz = "smazáno",
                             De = "gelöscht",
                             En = "deleted",
@@ -1204,7 +1228,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 88,
+                            Id = 90,
                             Cz = "probíhá",
                             De = "in Bearbeitung",
                             En = "in progress",
@@ -1216,7 +1240,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 89,
+                            Id = 91,
                             Cz = "zorganizováno",
                             De = "organisiert",
                             En = "organized",
@@ -1228,7 +1252,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 90,
+                            Id = 92,
                             Cz = "Založení",
                             De = "Gründung",
                             En = "Foundation",
@@ -1240,7 +1264,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 91,
+                            Id = 93,
                             Cz = "EventMaster byl vytvořen s vizí revolucionizovat organizaci událostí.",
                             De = "EventMaster wurde mit der Vision gegründet, die Veranstaltungsorganisation zu revolutionieren.",
                             En = "EventMaster was created with the vision to revolutionize event organization.",
@@ -1252,7 +1276,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 92,
+                            Id = 94,
                             Cz = "První velký klient",
                             De = "Erster großer Kunde",
                             En = "First major client",
@@ -1264,7 +1288,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 93,
+                            Id = 95,
                             Cz = "Získali jsme našeho prvního významného klienta a úspěšně jsme uspořádali konferenci s více než 1000 účastníky.",
                             De = "Wir haben unseren ersten bedeutenden Kunden gewonnen und erfolgreich eine Konferenz mit mehr als 1000 Teilnehmern durchgeführt.",
                             En = "We acquired our first significant client and successfully conducted a conference with more than 1000 attendees.",
@@ -1276,7 +1300,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 94,
+                            Id = 96,
                             Cz = "Uvedení produktu",
                             De = "Produkteinführung",
                             En = "Product launch",
@@ -1288,7 +1312,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 95,
+                            Id = 97,
                             Cz = "Spustili jsme náš vlajkový produkt, EventMaster Pro, komplexní platformu pro organizaci událostí.",
                             De = "Wir haben unser Flaggschiff-Produkt EventMaster Pro eingeführt, eine umfassende Plattform für die Veranstaltungsorganisation.",
                             En = "We launched our flagship product, EventMaster Pro, a comprehensive event organizing platform.",
@@ -1300,7 +1324,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 96,
+                            Id = 98,
                             Cz = "Mezinárodní expanze",
                             De = "Internationale Expansion",
                             En = "International expansion",
@@ -1312,7 +1336,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 97,
+                            Id = 99,
                             Cz = "Rozšířili jsme naše působení do 5 nových zemí v Evropě a Asii.",
                             De = "Wir haben unsere Tätigkeiten auf 5 neue Länder in Europa und Asien ausgeweitet.",
                             En = "We expanded our operations to 5 new countries in Europe and Asia.",
@@ -1324,7 +1348,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 98,
+                            Id = 100,
                             Cz = "Cena za inovaci",
                             De = "Innovationspreis",
                             En = "Innovation award",
@@ -1336,7 +1360,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 99,
+                            Id = 101,
                             Cz = "Získali jsme ocenění za inovace v oboru za náš systém doporučování událostí podporovaný umělou inteligencí.",
                             De = "Wir haben den Brancheninnovationspreis für unser KI-gestütztes Veranstaltungsempfehlungssystem gewonnen.",
                             En = "We won the industry innovation award for our artificial intelligence-supported event recommendation system.",
@@ -1348,7 +1372,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 100,
+                            Id = 102,
                             Cz = "Vize",
                             De = "Vision",
                             En = "Vision",
@@ -1360,7 +1384,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 101,
+                            Id = 103,
                             Cz = "Pracujeme na vytvoření nejintuitivnějšího a nejefektivnějšího ekosystému pro organizaci událostí na světě.",
                             De = "Wir arbeiten daran, das intuitivste und effizienteste Ökosystem für die Veranstaltungsorganisation der Welt zu schaffen.",
                             En = "We are working to create the world's most intuitive and efficient event organizing ecosystem.",
@@ -1372,7 +1396,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 102,
+                            Id = 104,
                             Cz = "Historie naší společnosti",
                             De = "Unsere Firmengeschichte",
                             En = "Our company history",
@@ -1384,7 +1408,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 103,
+                            Id = 105,
                             Cz = "EventMaster byl vytvořen, aby posunul organizaci událostí na novou úroveň a vytvářel nezapomenutelné zážitky. Věříme, že každá událost je výjimečná, ať už jde o firemní setkání, narozeniny nebo dokonce větší festival.",
                             De = "EventMaster wurde gegründet, um die Veranstaltungsorganisation auf eine neue Ebene zu heben und unvergessliche Erlebnisse zu schaffen. Wir glauben, dass jede Veranstaltung besonders ist, sei es ein Unternehmenstreffen, ein Geburtstag oder sogar ein größeres Festival.",
                             En = "EventMaster was created to take event organization to a new level and create unforgettable experiences. We believe that every event is special, whether it's a corporate meeting, a birthday, or even a larger festival.",
@@ -1396,7 +1420,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 104,
+                            Id = 106,
                             Cz = "S našimi službami můžete rychle a snadno najít místa, účinkující nebo týmy pro organizaci akcí, které nejlépe vyhovují vašim potřebám.",
                             De = "Mit unseren Dienstleistungen können Sie schnell und einfach Veranstaltungsorte, Künstler oder Veranstaltungsteams finden, die am besten zu Ihren Bedürfnissen passen.",
                             En = "With our services, you can quickly and easily find venues, performers, or event organizing teams that best suit your needs.",
@@ -1408,7 +1432,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 105,
+                            Id = 107,
                             Cz = "Posuňte pro podrobnosti",
                             De = "Scrollen Sie für Details",
                             En = "Scroll for details",
@@ -1420,7 +1444,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 106,
+                            Id = 108,
                             Cz = "Náš Příběh",
                             De = "Unsere Geschichte",
                             En = "Our Story",
@@ -1432,7 +1456,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 107,
+                            Id = 109,
                             Cz = "Získejte přehled o tom, jak naše společnost EventMaster začínala a jak jsme se stali tak úspěšnými.",
                             De = "Gewinnen Sie Einblicke darüber, wie unser Unternehmen, EventMaster, gegründet wurde und wie wir so erfolgreich wurden.",
                             En = "Gain insight into how our company, EventMaster, started and how we became so successful.",
@@ -1444,7 +1468,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 108,
+                            Id = 110,
                             Cz = "Buďte součástí naší společné cesty!",
                             De = "Sei Teil unserer gemeinsamen Reise!",
                             En = "Be part of our shared journey!",
@@ -1456,7 +1480,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 109,
+                            Id = 111,
                             Cz = "V EventMaster se neustále vyvíjíme a posouváme hranice možného. Jsme nadšeni z budoucnosti a rádi bychom, abyste byli součástí našeho příběhu.",
                             De = "Bei EventMaster entwickeln wir uns ständig weiter und überschreiten die Grenzen des Möglichen. Wir sind begeistert von der Zukunft und würden uns freuen, wenn Sie Teil unserer Geschichte werden würden.",
                             En = "At EventMaster, we are constantly evolving and pushing the boundaries of what's possible. We are excited about the future and would love to have you be part of our story.",
@@ -1468,7 +1492,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 110,
+                            Id = 112,
                             Cz = "S touto e-mailovou adresou není registrován žádný účet!",
                             De = "Mit dieser E-Mail-Adresse ist kein Konto registriert!",
                             En = "No account is registered with this email address!",
@@ -1480,7 +1504,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 111,
+                            Id = 113,
                             Cz = "Nesprávné heslo!",
                             De = "Falsches Passwort!",
                             En = "Incorrect password!",
@@ -1492,7 +1516,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 112,
+                            Id = 114,
                             Cz = "Zadejte kód!",
                             De = "Bitte geben Sie den Code ein!",
                             En = "Please enter the code!",
@@ -1504,7 +1528,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 113,
+                            Id = 115,
                             Cz = "Úspěšné přihlášení!",
                             De = "Erfolgreich angemeldet!",
                             En = "Successful login!",
@@ -1516,7 +1540,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 114,
+                            Id = 116,
                             Cz = "Google není připojen k žádnému externímu účtu!",
                             De = "Google ist mit keinem externen Konto verbunden!",
                             En = "Google is not connected to any external account!",
@@ -1528,7 +1552,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 115,
+                            Id = 117,
                             Cz = "Facebook není připojen k žádnému externímu účtu!",
                             De = "Facebook ist mit keinem externen Konto verbunden!",
                             En = "Facebook is not connected to any external account!",
@@ -1540,7 +1564,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 116,
+                            Id = 118,
                             Cz = "Microsoft není připojen k žádnému externímu účtu!",
                             De = "Microsoft ist mit keinem externen Konto verbunden!",
                             En = "Microsoft is not connected to any external account!",
@@ -1552,7 +1576,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 117,
+                            Id = 119,
                             Cz = "Přihlášení",
                             De = "Anmelden",
                             En = "Login",
@@ -1564,7 +1588,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 118,
+                            Id = 120,
                             Cz = "E-mailová adresa",
                             De = "E-Mail-Adresse",
                             En = "Email address",
@@ -1576,7 +1600,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 119,
+                            Id = 121,
                             Cz = "Heslo",
                             De = "Passwort",
                             En = "Password",
@@ -1588,7 +1612,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 120,
+                            Id = 122,
                             Cz = "Registrace",
                             De = "Registrierung",
                             En = "Registration",
@@ -1600,7 +1624,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 121,
+                            Id = 123,
                             Cz = "Pro přihlášení zadejte 6místný kód z aplikace autentifikátoru!",
                             De = "Geben Sie zum Anmelden den 6-stelligen Code aus der Authenticator-App ein!",
                             En = "To log in, enter the 6-digit code from the authenticator app!",
@@ -1612,7 +1636,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 122,
+                            Id = 124,
                             Cz = "Přihlásit se",
                             De = "Anmelden",
                             En = "Log in",
@@ -1624,7 +1648,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 123,
+                            Id = 125,
                             Cz = "Všechna pole jsou povinná!",
                             De = "Alle Felder sind obligatorisch!",
                             En = "All fields are mandatory!",
@@ -1636,7 +1660,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 124,
+                            Id = 126,
                             Cz = "Zadejte platnou e-mailovou adresu!",
                             De = "Bitte geben Sie eine gültige E-Mail-Adresse ein!",
                             En = "Please enter a valid email address!",
@@ -1648,7 +1672,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 125,
+                            Id = 127,
                             Cz = "Heslo musí mít délku mezi 6 a 20 znaky a obsahovat alespoň jedno malé písmeno, jedno velké písmeno, jedno číslo a jeden speciální znak.",
                             De = "Das Passwort muss zwischen 6 und 20 Zeichen lang sein und mindestens einen Kleinbuchstaben, einen Großbuchstaben, eine Zahl und ein Sonderzeichen enthalten.",
                             En = "The password must be between 6 and 20 characters and contain at least one lowercase letter, one uppercase letter, one number, and one special character.",
@@ -1660,7 +1684,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 126,
+                            Id = 128,
                             Cz = "Dvě hesla se neshodují!",
                             De = "Die beiden Passwörter stimmen nicht überein!",
                             En = "The two passwords do not match!",
@@ -1672,7 +1696,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 127,
+                            Id = 129,
                             Cz = "Přijměte prosím Smluvní podmínky!",
                             De = "Bitte akzeptieren Sie die Allgemeinen Geschäftsbedingungen!",
                             En = "Please accept the Terms and Conditions!",
@@ -1684,7 +1708,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 128,
+                            Id = 130,
                             Cz = "Úspěšné odeslání! Potvrďte svou registraci e-mailem!",
                             De = "Erfolgreiche Übermittlung! Bestätigen Sie Ihre Registrierung per E-Mail!",
                             En = "Successful submission! Confirm your registration via email!",
@@ -1696,7 +1720,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 129,
+                            Id = 131,
                             Cz = "Jméno",
                             De = "Name",
                             En = "Name",
@@ -1708,7 +1732,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 130,
+                            Id = 132,
                             Cz = "Typ účtu",
                             De = "Kontotyp",
                             En = "Account type",
@@ -1720,7 +1744,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 131,
+                            Id = 133,
                             Cz = "Heslo znovu",
                             De = "Passwort wiederholen",
                             En = "Password again",
@@ -1732,7 +1756,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 132,
+                            Id = 134,
                             Cz = "Přijímám Smluvní podmínky",
                             De = "Ich akzeptiere die Allgemeinen Geschäftsbedingungen",
                             En = "I accept the Terms and Conditions",
@@ -1744,7 +1768,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 133,
+                            Id = 135,
                             Cz = "Došlo k chybě!",
                             De = "Ein Fehler ist aufgetreten!",
                             En = "An error occurred!",
@@ -1756,7 +1780,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 134,
+                            Id = 136,
                             Cz = "Zákaznický servis",
                             De = "Kundendienst",
                             En = "Customer Service",
@@ -1768,7 +1792,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 135,
+                            Id = 137,
                             Cz = "Napište svou zprávu zde...",
                             De = "Schreibe deine Nachricht hier...",
                             En = "Write your message here...",
@@ -1780,7 +1804,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 136,
+                            Id = 138,
                             Cz = "Zatím nemáte žádné konverzace!",
                             De = "Du hast noch keine Gespräche!",
                             En = "You don't have any conversations yet!",
@@ -1792,7 +1816,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 137,
+                            Id = 139,
                             Cz = "Zpráva úspěšně odeslána!",
                             De = "Nachricht erfolgreich gesendet!",
                             En = "Message sent successfully!",
@@ -1804,7 +1828,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 138,
+                            Id = 140,
                             Cz = "Napište nám!",
                             De = "Schreibe uns!",
                             En = "Message us!",
@@ -1816,7 +1840,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 139,
+                            Id = 141,
                             Cz = "Zpráva",
                             De = "Nachricht",
                             En = "Message",
@@ -1828,7 +1852,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 140,
+                            Id = 142,
                             Cz = "Zadejte telefonní číslo ve formátu +36301234567!",
                             De = "Bitte geben Sie die Telefonnummer im Format +36301234567 ein!",
                             En = "Please enter the phone number in +36301234567 format!",
@@ -1840,7 +1864,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 141,
+                            Id = 143,
                             Cz = "Minimální věk je 18 let!",
                             De = "Das Mindestalter beträgt 18 Jahre!",
                             En = "The minimum age is 18 years!",
@@ -1852,7 +1876,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 142,
+                            Id = 144,
                             Cz = "Uveďte své pohlaví!",
                             De = "Bitte geben Sie Ihr Geschlecht an!",
                             En = "Please specify your gender!",
@@ -1864,7 +1888,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 143,
+                            Id = 145,
                             Cz = "Uveďte alespoň 1 typ!",
                             De = "Bitte geben Sie mindestens 1 Typ an!",
                             En = "Please specify at least 1 type!",
@@ -1876,7 +1900,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 144,
+                            Id = 146,
                             Cz = "Vyplňte všechna pole!",
                             De = "Bitte füllen Sie alle Felder aus!",
                             En = "Please fill out all fields!",
@@ -1888,7 +1912,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 145,
+                            Id = 147,
                             Cz = "Nová hesla se neshodují!",
                             De = "Die neuen Passwörter stimmen nicht überein!",
                             En = "The new passwords do not match!",
@@ -1900,7 +1924,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 146,
+                            Id = 148,
                             Cz = "Změna hesla úspěšná!",
                             De = "Passwortänderung erfolgreich!",
                             En = "Password change successful!",
@@ -1912,7 +1936,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 147,
+                            Id = 149,
                             Cz = "Chyba při změně hesla!",
                             De = "Fehler beim Ändern des Passworts!",
                             En = "Error changing password!",
@@ -1924,7 +1948,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 148,
+                            Id = 150,
                             Cz = "Odstranění účtu úspěšné!",
                             De = "Kontolöschung erfolgreich!",
                             En = "Account deletion successful!",
@@ -1936,7 +1960,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 149,
+                            Id = 151,
                             Cz = "Ověřovací kód je povinný!",
                             De = "Der Verifizierungscode ist erforderlich!",
                             En = "The verification code is required!",
@@ -1948,7 +1972,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 150,
+                            Id = 152,
                             Cz = "Nastavení dvoufaktorového ověření úspěšné!",
                             De = "Einrichtung der Zwei-Faktor-Authentifizierung erfolgreich!",
                             En = "Two-factor authentication setup successful!",
@@ -1960,7 +1984,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 151,
+                            Id = 153,
                             Cz = "Dvoufaktorové ověření úspěšně deaktivováno!",
                             De = "Zwei-Faktor-Authentifizierung erfolgreich deaktiviert!",
                             En = "Two-factor authentication successfully disabled!",
@@ -1972,7 +1996,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 152,
+                            Id = 154,
                             Cz = "Úspěšné připojení!",
                             De = "Erfolgreiche Verbindung!",
                             En = "Successful connection!",
@@ -1984,7 +2008,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 153,
+                            Id = 155,
                             Cz = "Změnit heslo",
                             De = "Passwort ändern",
                             En = "Change password",
@@ -1996,7 +2020,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 154,
+                            Id = 156,
                             Cz = "Staré heslo",
                             De = "Altes Passwort",
                             En = "Old password",
@@ -2008,7 +2032,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 155,
+                            Id = 157,
                             Cz = "Nové heslo",
                             De = "Neues Passwort",
                             En = "New password",
@@ -2020,7 +2044,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 156,
+                            Id = 158,
                             Cz = "Zopakujte nové heslo",
                             De = "Neues Passwort wiederholen",
                             En = "Repeat new password",
@@ -2032,7 +2056,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 157,
+                            Id = 159,
                             Cz = "Vypnout dvoufaktorové ověřování",
                             De = "Zwei-Faktor-Authentifizierung deaktivieren",
                             En = "Disable two-factor authentication",
@@ -2044,7 +2068,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 158,
+                            Id = 160,
                             Cz = "Zapnout dvoufaktorové ověřování",
                             De = "Zwei-Faktor-Authentifizierung aktivieren",
                             En = "Enable two-factor authentication",
@@ -2056,7 +2080,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 159,
+                            Id = 161,
                             Cz = "Naskenujte QR kód pomocí aplikace pro ověřování nebo zadejte níže uvedený textový kód pro začátek. Po dokončení stiskněte tlačítko další!",
                             De = "Scannen Sie den QR-Code mit der Authenticator-App oder geben Sie den untenstehenden Textcode ein, um zu beginnen. Wenn Sie fertig sind, drücken Sie die Weiter-Taste!",
                             En = "Scan the QR code with the authenticator app, or enter the text code below to get started. When you're done, press the next button!",
@@ -2068,7 +2092,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 160,
+                            Id = 162,
                             Cz = "Další",
                             De = "Weiter",
                             En = "Next",
@@ -2080,7 +2104,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 161,
+                            Id = 163,
                             Cz = "Nyní zadejte 6místný kód zobrazený aplikací.",
                             De = "Geben Sie nun den von der Anwendung angezeigten 6-stelligen Code ein.",
                             En = "Now enter the 6-digit code displayed by the application.",
@@ -2092,7 +2116,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 162,
+                            Id = 164,
                             Cz = "Dokončit",
                             De = "Abschließen",
                             En = "Finalize",
@@ -2104,7 +2128,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 163,
+                            Id = 165,
                             Cz = "Zadejte své heslo pro vypnutí dvoufaktorového ověřování!",
                             De = "Geben Sie Ihr Passwort ein, um die Zwei-Faktor-Authentifizierung zu deaktivieren!",
                             En = "Enter your password to disable two-factor authentication!",
@@ -2116,7 +2140,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 164,
+                            Id = 166,
                             Cz = "Potvrdit",
                             De = "Bestätigen",
                             En = "Confirm",
@@ -2128,7 +2152,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 165,
+                            Id = 167,
                             Cz = "Zdravím,",
                             De = "Hallo,",
                             En = "Hi,",
@@ -2140,7 +2164,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 166,
+                            Id = 168,
                             Cz = "Zákazník",
                             De = "Kunde",
                             En = "Customer",
@@ -2152,7 +2176,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 167,
+                            Id = 169,
                             Cz = "Organizátor",
                             De = "Organisator",
                             En = "Organizer",
@@ -2164,7 +2188,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 168,
+                            Id = 170,
                             Cz = "Změnit profilový obrázek",
                             De = "Profilbild ändern",
                             En = "Change profile picture",
@@ -2176,7 +2200,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 169,
+                            Id = 171,
                             Cz = "Telefonní číslo",
                             De = "Telefonnummer",
                             En = "Phone number",
@@ -2188,7 +2212,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 170,
+                            Id = 172,
                             Cz = "Datum narození",
                             De = "Geburtsdatum",
                             En = "Birth date",
@@ -2200,7 +2224,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 171,
+                            Id = 173,
                             Cz = "Pohlaví",
                             De = "Geschlecht",
                             En = "Gender",
@@ -2212,7 +2236,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 172,
+                            Id = 174,
                             Cz = "Muž",
                             De = "Männlich",
                             En = "Male",
@@ -2224,7 +2248,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 173,
+                            Id = 175,
                             Cz = "Žena",
                             De = "Weiblich",
                             En = "Female",
@@ -2236,7 +2260,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 174,
+                            Id = 176,
                             Cz = "Popis...",
                             De = "Beschreibung...",
                             En = "Description...",
@@ -2248,7 +2272,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 175,
+                            Id = 177,
                             Cz = "Sídlo",
                             De = "Hauptsitz",
                             En = "Headquarters",
@@ -2260,7 +2284,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 176,
+                            Id = 178,
                             Cz = "Typy událostí",
                             De = "Veranstaltungstypen",
                             En = "Event types",
@@ -2272,7 +2296,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 177,
+                            Id = 179,
                             Cz = "Vyberte prosím...",
                             De = "Bitte wählen...",
                             En = "Please select...",
@@ -2284,7 +2308,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 178,
+                            Id = 180,
                             Cz = "Zadejte typ události...",
                             De = "Bitte geben Sie einen Veranstaltungstyp ein...",
                             En = "Please enter an event type...",
@@ -2296,7 +2320,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 179,
+                            Id = 181,
                             Cz = "Typ události musí mít alespoň 3 znaky!",
                             De = "Der Veranstaltungstyp muss mindestens 3 Zeichen lang sein!",
                             En = "The event type must be at least 3 characters!",
@@ -2308,7 +2332,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 180,
+                            Id = 182,
                             Cz = "Typ události nemůže obsahovat pouze čísla!",
                             De = "Der Veranstaltungstyp darf nicht nur Zahlen enthalten!",
                             En = "The event type cannot contain only numbers!",
@@ -2320,7 +2344,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 181,
+                            Id = 183,
                             Cz = "Aktualizovat",
                             De = "Aktualisieren",
                             En = "Update",
@@ -2332,7 +2356,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 182,
+                            Id = 184,
                             Cz = "Zabezpečení",
                             De = "Sicherheit",
                             En = "Security",
@@ -2344,7 +2368,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 183,
+                            Id = 185,
                             Cz = "Poslední aktualizace:",
                             De = "Letzte Aktualisierung:",
                             En = "Last update:",
@@ -2356,7 +2380,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 184,
+                            Id = 186,
                             Cz = "Opravdu chcete smazat svůj účet?",
                             De = "Möchten Sie Ihr Konto wirklich löschen?",
                             En = "Do you really want to delete your account?",
@@ -2368,7 +2392,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 185,
+                            Id = 187,
                             Cz = "Smazat účet",
                             De = "Konto löschen",
                             En = "Delete account",
@@ -2380,7 +2404,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 186,
+                            Id = 188,
                             Cz = "Nevratné!",
                             De = "Nicht rückgängig zu machen!",
                             En = "Irreversible!",
@@ -2392,7 +2416,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 187,
+                            Id = 189,
                             Cz = "Připojení externího účtu",
                             De = "Verbindung mit externem Konto",
                             En = "External account connection",
@@ -2404,7 +2428,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 188,
+                            Id = 190,
                             Cz = "Účet Google",
                             De = "Google-Konto",
                             En = "Google account",
@@ -2416,7 +2440,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 189,
+                            Id = 191,
                             Cz = "Přidat Google",
                             De = "Google hinzufügen",
                             En = "Add Google",
@@ -2428,7 +2452,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 190,
+                            Id = 192,
                             Cz = "Odebrat Google",
                             De = "Google entfernen",
                             En = "Remove Google",
@@ -2440,7 +2464,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 191,
+                            Id = 193,
                             Cz = "Účet Facebook",
                             De = "Facebook-Konto",
                             En = "Facebook account",
@@ -2452,7 +2476,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 192,
+                            Id = 194,
                             Cz = "Přidat Facebook",
                             De = "Facebook hinzufügen",
                             En = "Add Facebook",
@@ -2464,7 +2488,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 193,
+                            Id = 195,
                             Cz = "Odebrat Facebook",
                             De = "Facebook entfernen",
                             En = "Remove Facebook",
@@ -2476,7 +2500,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 194,
+                            Id = 196,
                             Cz = "Účet Microsoft",
                             De = "Microsoft-Konto",
                             En = "Microsoft account",
@@ -2488,7 +2512,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 195,
+                            Id = 197,
                             Cz = "Přidat Microsoft",
                             De = "Microsoft hinzufügen",
                             En = "Add Microsoft",
@@ -2500,7 +2524,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 196,
+                            Id = 198,
                             Cz = "Odebrat Microsoft",
                             De = "Microsoft entfernen",
                             En = "Remove Microsoft",
@@ -2512,7 +2536,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 197,
+                            Id = 199,
                             Cz = "Fakturační adresa",
                             De = "Rechnungsadresse",
                             En = "Billing address",
@@ -2524,7 +2548,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 198,
+                            Id = 200,
                             Cz = "Celé jméno",
                             De = "Vollständiger Name",
                             En = "Full name",
@@ -2536,7 +2560,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 199,
+                            Id = 201,
                             Cz = "Země",
                             De = "Land",
                             En = "Country",
@@ -2548,7 +2572,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 200,
+                            Id = 202,
                             Cz = "Maďarsko",
                             De = "Ungarn",
                             En = "Hungary",
@@ -2560,7 +2584,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 201,
+                            Id = 203,
                             Cz = "Německo",
                             De = "Deutschland",
                             En = "Germany",
@@ -2572,7 +2596,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 202,
+                            Id = 204,
                             Cz = "PSČ",
                             De = "Postleitzahl",
                             En = "ZIP code",
@@ -2584,7 +2608,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 203,
+                            Id = 205,
                             Cz = "Město",
                             De = "Stadt",
                             En = "City",
@@ -2596,7 +2620,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 204,
+                            Id = 206,
                             Cz = "Ulice, číslo domu",
                             De = "Straße, Hausnummer",
                             En = "Street, house number",
@@ -2608,7 +2632,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 205,
+                            Id = 207,
                             Cz = "Slevy",
                             De = "Rabatte",
                             En = "Discounts",
@@ -2620,7 +2644,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 206,
+                            Id = 208,
                             Cz = "Zatím nemáte žádné slevy!",
                             De = "Du hast noch keine Rabatte!",
                             En = "You don't have any discounts yet!",
@@ -2632,7 +2656,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 207,
+                            Id = 209,
                             Cz = "Další informace",
                             De = "Weitere Informationen",
                             En = "Other information",
@@ -2644,7 +2668,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 208,
+                            Id = 210,
                             Cz = "Registrován:",
                             De = "Registriert:",
                             En = "Registered:",
@@ -2656,7 +2680,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 209,
+                            Id = 211,
                             Cz = "Celkové výdaje:",
                             De = "Gesamtausgaben:",
                             En = "Total spending:",
@@ -2668,7 +2692,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 210,
+                            Id = 212,
                             Cz = "Celkové události:",
                             De = "Gesamtereignisse:",
                             En = "Total events:",
@@ -2680,7 +2704,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 211,
+                            Id = 213,
                             Cz = "počet",
                             De = "Anzahl",
                             En = "count",
@@ -2692,7 +2716,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 212,
+                            Id = 214,
                             Cz = "Organizované události:",
                             De = "Organisierte Veranstaltungen:",
                             En = "Organized events:",
@@ -2704,7 +2728,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 213,
+                            Id = 215,
                             Cz = "Počet hodnocení:",
                             De = "Anzahl der Bewertungen:",
                             En = "Number of ratings:",
@@ -2716,7 +2740,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 214,
+                            Id = 216,
                             Cz = "Počet vyměněných zpráv:",
                             De = "Anzahl der ausgetauschten Nachrichten:",
                             En = "Number of exchanged messages:",
@@ -2728,7 +2752,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 215,
+                            Id = 217,
                             Cz = "Nejoblíbenější služba:",
                             De = "Beliebtester Service:",
                             En = "Most popular service:",
@@ -2740,7 +2764,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 216,
+                            Id = 218,
                             Cz = "Nejpopulárnější služba:",
                             De = "Beliebtester Service:",
                             En = "Most popular service:",
@@ -2752,7 +2776,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 217,
+                            Id = 219,
                             Cz = "Nejdražší událost:",
                             De = "Teuerste Veranstaltung:",
                             En = "Most expensive event:",
@@ -2764,7 +2788,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 218,
+                            Id = 220,
                             Cz = "Svatba",
                             De = "Hochzeit",
                             En = "Wedding",
@@ -2776,7 +2800,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 219,
+                            Id = 221,
                             Cz = "Svatba je slavnostní událost, při které se dva lidé, kteří se milují, oficiálně spojí na celý život...",
                             De = "Eine Hochzeit ist ein festliches Ereignis, bei dem zwei Menschen, die sich lieben, offiziell fürs Leben verbunden werden...",
                             En = "A wedding is a celebratory event where two people who are in love officially unite for life...",
@@ -2788,7 +2812,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 220,
+                            Id = 222,
                             Cz = "Dort",
                             De = "Torte",
                             En = "Cake",
@@ -2800,7 +2824,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 221,
+                            Id = 223,
                             Cz = "Večeře",
                             De = "Abendessen",
                             En = "Dinner",
@@ -2812,7 +2836,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 222,
+                            Id = 224,
                             Cz = "Dekorace",
                             De = "Dekoration",
                             En = "Decoration",
@@ -2824,7 +2848,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 223,
+                            Id = 225,
                             Cz = "Fotograf a kameraman",
                             De = "Fotograf und Videograf",
                             En = "Photographer and videographer",
@@ -2836,7 +2860,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 224,
+                            Id = 226,
                             Cz = "DJ",
                             De = "DJ",
                             En = "DJ",
@@ -2848,7 +2872,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 225,
+                            Id = 227,
                             Cz = "Ceremoniář",
                             De = "Zeremonienmeister",
                             En = "Master of ceremonies",
@@ -2860,7 +2884,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 226,
+                            Id = 228,
                             Cz = "Konference",
                             De = "Konferenz",
                             En = "Conference",
@@ -2872,7 +2896,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 227,
+                            Id = 229,
                             Cz = "Konference je událost, kde se profesionálové, výzkumníci, podnikatelé nebo zájemci scházejí, aby...",
                             De = "Eine Konferenz ist eine Veranstaltung, bei der Fachleute, Forscher, Geschäftsleute oder Interessierte zusammenkommen, um...",
                             En = "A conference is an event where professionals, researchers, businesspeople, or interested parties gather to...",
@@ -2884,7 +2908,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 228,
+                            Id = 230,
                             Cz = "Bezpečnostní služba",
                             De = "Sicherheitsdienst",
                             En = "Security service",
@@ -2896,7 +2920,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 229,
+                            Id = 231,
                             Cz = "Přestávka na kávu a Catering",
                             De = "Kaffeepause und Catering",
                             En = "Coffee break and Catering",
@@ -2908,7 +2932,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 230,
+                            Id = 232,
                             Cz = "Živé vysílání",
                             De = "Live-Streaming",
                             En = "Live streaming",
@@ -2920,7 +2944,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 231,
+                            Id = 233,
                             Cz = "Komunitní programy",
                             De = "Gemeinschaftsprogramme",
                             En = "Community programs",
@@ -2932,7 +2956,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 232,
+                            Id = 234,
                             Cz = "Rozlučka se svobodou",
                             De = "Junggesellen-/Junggesellinnenabschied",
                             En = "Bachelor/bachelorette party",
@@ -2944,7 +2968,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 233,
+                            Id = 235,
                             Cz = "Rozlučky se svobodou jsou události pořádané před svatbou, kde budoucí manželka a manžel slaví se svými přáteli a rodinou...",
                             De = "Junggesellen- und Junggesellinnenabschiede sind Veranstaltungen, die vor der Hochzeit abgehalten werden, damit die zukünftige Ehefrau und der zukünftige Ehemann mit ihren Freunden und Familien...",
                             En = "Bachelor and bachelorette parties are events held before marriage, where the future wife and husband celebrate with their friends and family...",
@@ -2956,7 +2980,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 234,
+                            Id = 236,
                             Cz = "Nápoje",
                             De = "Getränke",
                             En = "Drinks",
@@ -2968,7 +2992,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 235,
+                            Id = 237,
                             Cz = "Zábava",
                             De = "Unterhaltung",
                             En = "Entertainment",
@@ -2980,7 +3004,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 236,
+                            Id = 238,
                             Cz = "Jídlo",
                             De = "Mahlzeit",
                             En = "Meal",
@@ -2992,7 +3016,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 237,
+                            Id = 239,
                             Cz = "Fotograf",
                             De = "Fotograf",
                             En = "Photographer",
@@ -3004,7 +3028,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 238,
+                            Id = 240,
                             Cz = "Překvapení a hry",
                             De = "Überraschungen und Spiele",
                             En = "Surprises and games",
@@ -3016,7 +3040,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 239,
+                            Id = 241,
                             Cz = "Firemní večírek",
                             De = "Firmenfeier",
                             En = "Corporate party",
@@ -3028,7 +3052,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 240,
+                            Id = 242,
                             Cz = "Firemní večírek je akce pořádaná společností pro své zaměstnance, aby oslavili zábavným způsobem...",
                             De = "Eine Firmenfeier ist eine Veranstaltung, die von einem Unternehmen für seine Mitarbeiter organisiert wird, um auf unterhaltsame Weise zu feiern...",
                             En = "A corporate party is an event organized by a company for its employees to celebrate in an entertaining way...",
@@ -3040,7 +3064,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 241,
+                            Id = 243,
                             Cz = "Catering a balíčky nápojů",
                             De = "Catering und Getränkepakete",
                             En = "Catering and drink packages",
@@ -3052,7 +3076,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 242,
+                            Id = 244,
                             Cz = "Živá hudba",
                             De = "Live-Musik",
                             En = "Live music",
@@ -3064,7 +3088,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 243,
+                            Id = 245,
                             Cz = "Show program",
                             De = "Show-Programm",
                             En = "Show program",
@@ -3076,7 +3100,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 244,
+                            Id = 246,
                             Cz = "Teambuildingové programy",
                             De = "Teambuilding-Programme",
                             En = "Team building programs",
@@ -3088,7 +3112,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 245,
+                            Id = 247,
                             Cz = "Vlastní událost",
                             De = "Individuelle Veranstaltung",
                             En = "Custom event",
@@ -3100,7 +3124,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 246,
+                            Id = 248,
                             Cz = "Personalizované místo, programy a dekorace přispívají k tomu, aby se událost odlišila od ostatních...",
                             De = "Personalisierter Veranstaltungsort, Programme und Dekorationen tragen alle dazu bei, dass die Veranstaltung sich von anderen abhebt...",
                             En = "Personalized venue, programs, and decorations all contribute to making the event stand out from the rest...",
@@ -3112,7 +3136,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 247,
+                            Id = 249,
                             Cz = "Nelze vytvořit novou událost bez služby!",
                             De = "Ohne Dienstleistung kann kein neues Ereignis erstellt werden!",
                             En = "Cannot create a new event without a service!",
@@ -3124,7 +3148,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 248,
+                            Id = 250,
                             Cz = "Události se musí zúčastnit alespoň 1 osoba!",
                             De = "Mindestens 1 Person muss an der Veranstaltung teilnehmen!",
                             En = "At least 1 person must attend the event!",
@@ -3136,7 +3160,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 249,
+                            Id = 251,
                             Cz = "Vybrat šablonu",
                             De = "Vorlage auswählen",
                             En = "Select template",
@@ -3148,7 +3172,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 250,
+                            Id = 252,
                             Cz = "Podrobnosti",
                             De = "Details",
                             En = "Details",
@@ -3160,7 +3184,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 251,
+                            Id = 253,
                             Cz = "Typ události",
                             De = "Veranstaltungstyp",
                             En = "Event type",
@@ -3172,7 +3196,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 252,
+                            Id = 254,
                             Cz = "Vyberte prosím jednu!",
                             De = "Bitte wählen Sie eine aus!",
                             En = "Please select one!",
@@ -3184,7 +3208,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 253,
+                            Id = 255,
                             Cz = "Název události",
                             De = "Name der Veranstaltung",
                             En = "Event name",
@@ -3196,7 +3220,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 254,
+                            Id = 256,
                             Cz = "Datum",
                             De = "Datum",
                             En = "Date",
@@ -3208,7 +3232,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 255,
+                            Id = 257,
                             Cz = "Preferované umístění:",
                             De = "Bevorzugter Ort:",
                             En = "Preferred location:",
@@ -3220,7 +3244,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 256,
+                            Id = 258,
                             Cz = "Počet účastníků:",
                             De = "Teilnehmerzahl:",
                             En = "Number of attendees:",
@@ -3232,7 +3256,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 257,
+                            Id = 259,
                             Cz = "Služby",
                             De = "Dienstleistungen",
                             En = "Services",
@@ -3244,7 +3268,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 258,
+                            Id = 260,
                             Cz = "Uplatnit kupón",
                             De = "Gutschein einlösen",
                             En = "Redeem coupon",
@@ -3256,7 +3280,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 259,
+                            Id = 261,
                             Cz = "Nemáte žádné uplatnitelné kupóny!",
                             De = "Du hast keine einlösbaren Gutscheine!",
                             En = "You don't have any redeemable coupons!",
@@ -3268,7 +3292,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 260,
+                            Id = 262,
                             Cz = "Dokončení",
                             De = "Fertigstellung",
                             En = "Finalization",
@@ -3280,7 +3304,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 261,
+                            Id = 263,
                             Cz = "Nabídka úspěšně přijata!",
                             De = "Angebot erfolgreich angenommen!",
                             En = "Offer successfully accepted!",
@@ -3292,7 +3316,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 262,
+                            Id = 264,
                             Cz = "Nabídka úspěšně smazána!",
                             De = "Angebot erfolgreich gelöscht!",
                             En = "Offer deleted successfully!",
@@ -3304,7 +3328,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 263,
+                            Id = 265,
                             Cz = "Přijmout nabídku",
                             De = "Angebot annehmen",
                             En = "Accept offer",
@@ -3316,7 +3340,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 264,
+                            Id = 266,
                             Cz = "Nabídky",
                             De = "Angebote",
                             En = "Quotes",
@@ -3328,7 +3352,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 265,
+                            Id = 267,
                             Cz = "Žádné dostupné nabídky!",
                             De = "Keine verfügbaren Angebote!",
                             En = "No available offers!",
@@ -3340,7 +3364,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 266,
+                            Id = 268,
                             Cz = "Špatné",
                             De = "Schlecht",
                             En = "Poor",
@@ -3352,7 +3376,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 267,
+                            Id = 269,
                             Cz = "Podprůměrné",
                             De = "Unterdurchschnittlich",
                             En = "Below average",
@@ -3364,7 +3388,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 268,
+                            Id = 270,
                             Cz = "Průměrné",
                             De = "Durchschnittlich",
                             En = "Average",
@@ -3376,7 +3400,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 269,
+                            Id = 271,
                             Cz = "Velmi dobré",
                             De = "Sehr gut",
                             En = "Very good",
@@ -3388,7 +3412,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 270,
+                            Id = 272,
                             Cz = "Vynikající",
                             De = "Ausgezeichnet",
                             En = "Excellent",
@@ -3400,7 +3424,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 271,
+                            Id = 273,
                             Cz = "Žádné hodnocení",
                             De = "Keine Bewertung",
                             En = "No rating",
@@ -3412,7 +3436,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 272,
+                            Id = 274,
                             Cz = "Dosud pořádané události:",
                             De = "Bisher organisierte Veranstaltungen:",
                             En = "Events organized so far:",
@@ -3424,7 +3448,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 273,
+                            Id = 275,
                             Cz = "Typy událostí:",
                             De = "Veranstaltungstypen:",
                             En = "Event types:",
@@ -3436,7 +3460,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 274,
+                            Id = 276,
                             Cz = "Kontakt",
                             De = "Kontakt",
                             En = "Contact",
@@ -3448,7 +3472,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 275,
+                            Id = 277,
                             Cz = "Hodnocení",
                             De = "Bewertung",
                             En = "Rating",
@@ -3460,7 +3484,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 276,
+                            Id = 278,
                             Cz = "Recenze",
                             De = "Bewertungen",
                             En = "Reviews",
@@ -3472,7 +3496,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 277,
+                            Id = 279,
                             Cz = "Zatím žádné recenze!",
                             De = "Noch keine Bewertungen!",
                             En = "No reviews yet!",
@@ -3484,7 +3508,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 278,
+                            Id = 280,
                             Cz = "Filtr",
                             De = "Filter",
                             En = "Filter",
@@ -3496,7 +3520,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 279,
+                            Id = 281,
                             Cz = "Všechny kategorie",
                             De = "Alle Kategorien",
                             En = "All categories",
@@ -3508,7 +3532,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 280,
+                            Id = 282,
                             Cz = "Minimální hodnocení",
                             De = "Mindestbewertung",
                             En = "Minimum rating",
@@ -3520,7 +3544,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 281,
+                            Id = 283,
                             Cz = "Žádní organizátoři k zobrazení podle kritérií!",
                             De = "Keine Organisatoren nach den Kriterien anzuzeigen!",
                             En = "No organizers to display according to the criteria!",
@@ -3532,7 +3556,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 282,
+                            Id = 284,
                             Cz = "Délka recenze nesmí přesáhnout 500 znaků!",
                             De = "Die Bewertungslänge darf 500 Zeichen nicht überschreiten!",
                             En = "The review length must not exceed 500 characters!",
@@ -3544,7 +3568,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 283,
+                            Id = 285,
                             Cz = "Nemůžete odeslat prázdnou recenzi!",
                             De = "Sie können keine leere Bewertung abgeben!",
                             En = "You cannot submit an empty review!",
@@ -3556,7 +3580,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 284,
+                            Id = 286,
                             Cz = "Děkujeme za vaši recenzi!",
                             De = "Vielen Dank für Ihre Bewertung!",
                             En = "Thank you for your review!",
@@ -3568,7 +3592,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 285,
+                            Id = 287,
                             Cz = "Obchodní podmínky",
                             De = "Allgemeine Geschäftsbedingungen",
                             En = "Terms and Conditions",
@@ -3580,7 +3604,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 286,
+                            Id = 288,
                             Cz = "Platné od: 1. dubna 2024",
                             De = "Gültig ab: 1. April 2024",
                             En = "Effective: April 1, 2024",
@@ -3592,7 +3616,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 287,
+                            Id = 289,
                             Cz = "1. Úvod",
                             De = "1. Einführung",
                             En = "1. Introduction",
@@ -3604,7 +3628,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 288,
+                            Id = 290,
                             Cz = "EventMaster je aplikace pro organizaci událostí, která pomáhá uživatelům vytvářet události, spravovat faktury a administrovat uživatelské účty. Používáním aplikace přijímáte následující podmínky.",
                             De = "EventMaster ist eine Veranstaltungsorganisations-Anwendung, die Benutzern hilft, Veranstaltungen zu erstellen, Rechnungen zu verwalten und Benutzerkonten zu administrieren. Durch die Nutzung der Anwendung akzeptieren Sie die folgenden Bedingungen.",
                             En = "EventMaster is an event organizing application that helps users create events, manage invoices, and administer user accounts. By using the application, you accept the following terms.",
@@ -3616,7 +3640,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 289,
+                            Id = 291,
                             Cz = "2. Použití služby",
                             De = "2. Nutzung des Dienstes",
                             En = "2. Service Usage",
@@ -3628,7 +3652,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 290,
+                            Id = 292,
                             Cz = "Službu lze používat pouze k legálním účelům. Uživatelé nesmí porušovat práva třetích stran a nesmí používat systém k odesílání spamu nebo podvodům.",
                             De = "Der Dienst darf nur für rechtmäßige Zwecke genutzt werden. Benutzer dürfen nicht die Rechte Dritter verletzen und das System nicht für das Versenden von Spam oder Betrug nutzen.",
                             En = "The service may only be used for lawful purposes. Users may not violate the rights of third parties and may not use the system for sending spam or fraud.",
@@ -3640,7 +3664,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 291,
+                            Id = 293,
                             Cz = "3. Účet a bezpečnost",
                             De = "3. Konto und Sicherheit",
                             En = "3. Account and Security",
@@ -3652,7 +3676,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 292,
+                            Id = 294,
                             Cz = "Uživatelé jsou povinni zajistit bezpečnost svých účtů. EventMaster nenese odpovědnost za škody vyplývající z neoprávněného přístupu.",
                             De = "Benutzer sind verpflichtet, für die Sicherheit ihres Kontos zu sorgen. EventMaster übernimmt keine Haftung für Schäden, die aus unbefugtem Zugriff resultieren.",
                             En = "Users are responsible for maintaining the security of their accounts. EventMaster is not liable for damages resulting from unauthorized access.",
@@ -3664,7 +3688,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 293,
+                            Id = 295,
                             Cz = "4. Platební podmínky",
                             De = "4. Zahlungsbedingungen",
                             En = "4. Payment Terms",
@@ -3676,7 +3700,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 294,
+                            Id = 296,
                             Cz = "Pokud používáte placené části služby, souhlasíte s úhradou stanovených poplatků. Platební informace jsou zpracovávány bezpečně.",
                             De = "Wenn Sie die kostenpflichtigen Teile des Dienstes nutzen, erklären Sie sich damit einverstanden, die festgelegten Gebühren zu zahlen. Zahlungsinformationen werden sicher behandelt.",
                             En = "If you use the paid portions of the service, you agree to pay the specified fees. Payment information is handled securely.",
@@ -3688,7 +3712,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 295,
+                            Id = 297,
                             Cz = "5. Omezení odpovědnosti",
                             De = "5. Haftungsbeschränkung",
                             En = "5. Limitation of Liability",
@@ -3700,7 +3724,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 296,
+                            Id = 298,
                             Cz = "EventMaster nenese odpovědnost za škody vyplývající z chyb, výpadků nebo potenciální ztráty dat v aplikaci.",
                             De = "EventMaster übernimmt keine Haftung für Schäden, die aus Fehlern, Ausfällen oder potenziellem Datenverlust in der Anwendung resultieren.",
                             En = "EventMaster is not liable for damages resulting from errors, outages, or potential data loss in the application.",
@@ -3712,7 +3736,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 297,
+                            Id = 299,
                             Cz = "6. Zpracování dat",
                             De = "6. Datenverarbeitung",
                             En = "6. Data Processing",
@@ -3724,7 +3748,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 298,
+                            Id = 300,
                             Cz = "Vaše osobní údaje jsou zpracovávány v souladu s našimi Zásadami ochrany osobních údajů. Další informace o ochraně údajů naleznete v prohlášení o ochraně osobních údajů.",
                             De = "Ihre persönlichen Daten werden gemäß unserer Datenschutzrichtlinie verarbeitet. Weitere Informationen zum Datenschutz finden Sie in der Datenschutzerklärung.",
                             En = "Your personal data is processed in accordance with our Privacy Policy. Additional information regarding data protection can be found in the privacy statement.",
@@ -3736,7 +3760,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 299,
+                            Id = 301,
                             Cz = "7. Úpravy",
                             De = "7. Änderungen",
                             En = "7. Modifications",
@@ -3748,7 +3772,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 300,
+                            Id = 302,
                             Cz = "Vyhrazujeme si právo kdykoli upravit Obchodní podmínky. Uživatelé budou o změnách informováni předem.",
                             De = "Wir behalten uns das Recht vor, die Allgemeinen Geschäftsbedingungen jederzeit zu ändern. Benutzer werden im Voraus über Änderungen informiert.",
                             En = "We reserve the right to modify the Terms and Conditions at any time. Users will be notified in advance of any changes.",
@@ -3760,7 +3784,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 301,
+                            Id = 303,
                             Cz = "Uspořádejte si vlastní akci snadno!",
                             De = "Organisieren Sie einfach Ihre eigene Veranstaltung!",
                             En = "Organize your own event easily!",
@@ -3772,7 +3796,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 302,
+                            Id = 304,
                             Cz = "Více informací",
                             De = "Mehr Infos",
                             En = "More info",
@@ -3784,7 +3808,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 303,
+                            Id = 305,
                             Cz = "Svatby, konference, stand-up show...",
                             De = "Hochzeiten, Konferenzen, Stand-up-Shows...",
                             En = "Weddings, conferences, standup shows...",
@@ -3796,7 +3820,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 304,
+                            Id = 306,
                             Cz = "(téměř)",
                             De = "(fast)",
                             En = "(almost)",
@@ -3808,7 +3832,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 305,
+                            Id = 307,
                             Cz = "VŠE",
                             De = "ALLES",
                             En = "EVERYTHING",
@@ -3820,7 +3844,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 306,
+                            Id = 308,
                             Cz = "zařídíme!",
                             De = "erledigen wir!",
                             En = "we handle!",
@@ -3832,7 +3856,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 307,
+                            Id = 309,
                             Cz = "A neříkáme to jen my:",
                             De = "Und nicht nur wir sagen das:",
                             En = "And we're not the only ones saying this:",
@@ -3844,7 +3868,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 308,
+                            Id = 310,
                             Cz = "registrovaní uživatelé",
                             De = "registrierte Benutzer",
                             En = "registered users",
@@ -3856,7 +3880,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 309,
+                            Id = 311,
                             Cz = "úspěšných událostí",
                             De = "erfolgreiche Veranstaltungen",
                             En = "successful events",
@@ -3868,7 +3892,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 310,
+                            Id = 312,
                             Cz = "Jste připraveni uspořádat svou první událost?",
                             De = "Sind Sie bereit, Ihre erste Veranstaltung zu organisieren?",
                             En = "Are you ready to organize your first event?",
@@ -3880,7 +3904,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 311,
+                            Id = 313,
                             Cz = "Pojďme začít!",
                             De = "Fangen wir an!",
                             En = "Let's get started!",
@@ -3892,7 +3916,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 312,
+                            Id = 314,
                             Cz = "Účet je odhlášen.",
                             De = "Das Konto ist abgemeldet.",
                             En = "The account is logged out.",
@@ -3904,7 +3928,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 313,
+                            Id = 315,
                             Cz = "Uživatel nebyl nalezen.",
                             De = "Der Benutzer wurde nicht gefunden.",
                             En = "The user was not found.",
@@ -3916,7 +3940,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 314,
+                            Id = 316,
                             Cz = "Uživatelé úspěšně načteni",
                             De = "Benutzer erfolgreich abgerufen",
                             En = "Users fetched successfully",
@@ -3928,7 +3952,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 315,
+                            Id = 317,
                             Cz = "Uživatel nenalezen",
                             De = "Benutzer nicht gefunden",
                             En = "User not found",
@@ -3940,7 +3964,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 316,
+                            Id = 318,
                             Cz = "Uživatel úspěšně načten",
                             De = "Benutzer erfolgreich abgerufen",
                             En = "User fetched successfully",
@@ -3952,7 +3976,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 317,
+                            Id = 319,
                             Cz = "Uživatel nemá avatar.",
                             De = "Der Benutzer hat keinen Avatar.",
                             En = "The user has no avatar.",
@@ -3964,7 +3988,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 318,
+                            Id = 320,
                             Cz = "Události uživatele úspěšně načteny",
                             De = "Benutzerereignisse erfolgreich abgerufen",
                             En = "User events fetched successfully",
@@ -3976,7 +4000,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 319,
+                            Id = 321,
                             Cz = "Odstranění účtu",
                             De = "Kontolöschung",
                             En = "Account Deletion",
@@ -3988,7 +4012,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 320,
+                            Id = 322,
                             Cz = "Byl jste vyloučen z platformy. Pokud se domníváte, že se jedná o chybu, kontaktujte podporu.",
                             De = "Sie wurden von der Plattform gesperrt. Wenn Sie glauben, dass dies ein Fehler ist, kontaktieren Sie bitte den Support.",
                             En = "You have been banned from the platform. If you believe this is a mistake, please contact support.",
@@ -4000,7 +4024,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 321,
+                            Id = 323,
                             Cz = "Uživatel úspěšně smazán",
                             De = "Benutzer erfolgreich gelöscht",
                             En = "User deleted successfully",
@@ -4012,7 +4036,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 322,
+                            Id = 324,
                             Cz = "Uživatel není smazán",
                             De = "Benutzer ist nicht gelöscht",
                             En = "User is not deleted",
@@ -4024,7 +4048,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 323,
+                            Id = 325,
                             Cz = "Obnovení účtu",
                             De = "Kontowiederherstellung",
                             En = "Account Restoration",
@@ -4036,7 +4060,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 324,
+                            Id = 326,
                             Cz = "Váš účet byl obnoven. Vítejte zpět!",
                             De = "Ihr Konto wurde wiederhergestellt. Willkommen zurück!",
                             En = "Your account has been restored. Welcome back!",
@@ -4048,7 +4072,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 325,
+                            Id = 327,
                             Cz = "Uživatel úspěšně obnoven",
                             De = "Benutzer erfolgreich wiederhergestellt",
                             En = "User restored successfully",
@@ -4060,7 +4084,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 326,
+                            Id = 328,
                             Cz = "Role úspěšně načteny",
                             De = "Rollen erfolgreich abgerufen",
                             En = "Roles fetched successfully",
@@ -4072,7 +4096,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 327,
+                            Id = 329,
                             Cz = "Role nenalezena",
                             De = "Rolle nicht gefunden",
                             En = "Role not found",
@@ -4084,7 +4108,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 328,
+                            Id = 330,
                             Cz = "Nejste oprávněni provést tuto akci.",
                             De = "Sie sind nicht berechtigt, diese Aktion auszuführen.",
                             En = "You are not authorized to perform this action.",
@@ -4096,7 +4120,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 329,
+                            Id = 331,
                             Cz = "Uživatel již tuto roli má",
                             De = "Benutzer hat diese Rolle bereits",
                             En = "User already has this role",
@@ -4108,7 +4132,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 330,
+                            Id = 332,
                             Cz = "Změna role",
                             De = "Rollenänderung",
                             En = "Role Change",
@@ -4120,7 +4144,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 331,
+                            Id = 333,
                             Cz = "Vaše role byla změněna! Nyní jste",
                             De = "Ihre Rolle wurde geändert! Sie sind jetzt ein(e)",
                             En = "Your role has been changed! You are now a(n)",
@@ -4132,7 +4156,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 332,
+                            Id = 334,
                             Cz = "Role úspěšně změněna",
                             De = "Rolle erfolgreich geändert",
                             En = "Role changed successfully",
@@ -4144,7 +4168,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 333,
+                            Id = 335,
                             Cz = "Kupóny úspěšně aktualizovány",
                             De = "Gutscheine erfolgreich aktualisiert",
                             En = "Coupons updated successfully",
@@ -4156,7 +4180,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 334,
+                            Id = 336,
                             Cz = "Typ události již existuje",
                             De = "Ereignistyp existiert bereits",
                             En = "Event type already exists",
@@ -4168,7 +4192,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 335,
+                            Id = 337,
                             Cz = "Typ události úspěšně přidán",
                             De = "Ereignistyp erfolgreich hinzugefügt",
                             En = "Event type added successfully",
@@ -4180,7 +4204,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 336,
+                            Id = 338,
                             Cz = "Typ události úspěšně upraven",
                             De = "Ereignistyp erfolgreich geändert",
                             En = "Event type modified successfully",
@@ -4192,7 +4216,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 337,
+                            Id = 339,
                             Cz = "Existuje pouze jeden typ události, který je používán událostmi",
                             De = "Es existiert nur ein Ereignistyp, der von Ereignissen verwendet wird",
                             En = "Only one event type exists, which is used by events",
@@ -4204,7 +4228,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 338,
+                            Id = 340,
                             Cz = "Typ události má události",
                             De = "Ereignistyp hat Ereignisse",
                             En = "Event type has events",
@@ -4216,7 +4240,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 339,
+                            Id = 341,
                             Cz = "Náhradní typ je stejný jako odstraněný typ",
                             De = "Ersatztyp ist derselbe wie der entfernte Typ",
                             En = "Replacement type is the same as the removed type",
@@ -4228,7 +4252,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 340,
+                            Id = 342,
                             Cz = "Náhradní typ nenalezen",
                             De = "Ersatztyp nicht gefunden",
                             En = "Replacement type not found",
@@ -4240,7 +4264,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 341,
+                            Id = 343,
                             Cz = "Typ události úspěšně odstraněn",
                             De = "Ereignistyp erfolgreich entfernt",
                             En = "Event type removed successfully",
@@ -4252,7 +4276,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 342,
+                            Id = 344,
                             Cz = "Dvoufaktorová autentizace vyžadována",
                             De = "Zwei-Faktor-Authentifizierung erforderlich",
                             En = "Two-factor authentication required",
@@ -4264,7 +4288,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 343,
+                            Id = 345,
                             Cz = "Neplatné heslo",
                             De = "Ungültiges Passwort",
                             En = "Invalid password",
@@ -4276,7 +4300,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 344,
+                            Id = 346,
                             Cz = "Účet uzamčen. Zkuste to prosím později.",
                             De = "Konto gesperrt. Bitte versuchen Sie es später erneut.",
                             En = "Account locked. Please try again later.",
@@ -4288,7 +4312,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 345,
+                            Id = 347,
                             Cz = "Potvrďte svůj e-mail pro přihlášení",
                             De = "Bitte bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden",
                             En = "Please confirm your email to login",
@@ -4300,7 +4324,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 346,
+                            Id = 348,
                             Cz = "Neplatný ověřovací kód",
                             De = "Ungültiger Bestätigungscode",
                             En = "Invalid verification code",
@@ -4312,7 +4336,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 347,
+                            Id = 349,
                             Cz = "Role neexistuje",
                             De = "Rolle existiert nicht",
                             En = "Role does not exist",
@@ -4324,7 +4348,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 348,
+                            Id = 350,
                             Cz = "E-mail je již používán",
                             De = "E-Mail wird bereits verwendet",
                             En = "Email is already in use",
@@ -4336,7 +4360,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 349,
+                            Id = 351,
                             Cz = "Uživatelské jméno nemůže obsahovat po sobě jdoucí mezery.",
                             De = "Benutzername darf keine aufeinanderfolgenden Leerzeichen enthalten.",
                             En = "Username cannot contain consecutive spaces.",
@@ -4348,7 +4372,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 350,
+                            Id = 352,
                             Cz = "Registrace úspěšná! Potvrďte svůj e-mail pro přihlášení.",
                             De = "Erfolgreich registriert! Bitte bestätigen Sie Ihre E-Mail-Adresse, um sich anzumelden.",
                             En = "Registered successfully! Please confirm your email to login.",
@@ -4360,7 +4384,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 351,
+                            Id = 353,
                             Cz = "Je vyžadováno ID uživatele a token",
                             De = "Benutzer-ID und Token sind erforderlich",
                             En = "User ID and token are required",
@@ -4372,7 +4396,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 352,
+                            Id = 354,
                             Cz = "Chyba při potvrzování vašeho e-mailu. Zkuste to prosím znovu.",
                             De = "Fehler beim Bestätigen Ihrer E-Mail. Bitte versuchen Sie es erneut.",
                             En = "Error confirming your email. Please try again.",
@@ -4384,7 +4408,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 353,
+                            Id = 355,
                             Cz = "Úspěšná registrace!",
                             De = "Erfolgreiche Registrierung!",
                             En = "Successful registration!",
@@ -4396,7 +4420,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 354,
+                            Id = 356,
                             Cz = "Můžete bezpečně zavřít stránku a přihlásit se.",
                             De = "Sie können die Seite sicher schließen und sich anmelden.",
                             En = "You can safely close the page and log in.",
@@ -4408,7 +4432,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 355,
+                            Id = 357,
                             Cz = "Je vyžadováno ID uživatele, telefonní token a telefonní číslo",
                             De = "Benutzer-ID, Telefon-Token und Telefonnummer sind erforderlich",
                             En = "User ID, phone token, and phone number are required",
@@ -4420,7 +4444,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 356,
+                            Id = 358,
                             Cz = "Chyba při ověřování vašeho telefonního čísla. Zkuste to prosím znovu.",
                             De = "Fehler bei der Überprüfung Ihrer Telefonnummer. Bitte versuchen Sie es erneut.",
                             En = "Error verifying your phone number. Please try again.",
@@ -4432,7 +4456,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 357,
+                            Id = 359,
                             Cz = "Děkujeme za ověření telefonního čísla. Nyní se můžete přihlásit ke svému účtu.",
                             De = "Vielen Dank für die Bestätigung Ihrer Telefonnummer. Sie können sich jetzt bei Ihrem Konto anmelden.",
                             En = "Thank you for verifying your phone number. You can now login to your account.",
@@ -4444,7 +4468,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 358,
+                            Id = 360,
                             Cz = "E-mail je vyžadován",
                             De = "E-Mail ist erforderlich",
                             En = "Email is required",
@@ -4456,7 +4480,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 359,
+                            Id = 361,
                             Cz = "Odkaz pro resetování hesla byl odeslán na váš e-mail.",
                             De = "Ein Link zum Zurücksetzen des Passworts wurde an Ihre E-Mail-Adresse gesendet.",
                             En = "Password reset link has been sent to your email.",
@@ -4468,7 +4492,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 360,
+                            Id = 362,
                             Cz = "E-mail, token a heslo jsou vyžadovány",
                             De = "E-Mail, Token und Passwort sind erforderlich",
                             En = "Email, token, and password are required",
@@ -4480,7 +4504,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 361,
+                            Id = 363,
                             Cz = "Chyba při resetování hesla. Zkuste to prosím znovu.",
                             De = "Fehler beim Zurücksetzen Ihres Passworts. Bitte versuchen Sie es erneut.",
                             En = "Error resetting your password. Please try again.",
@@ -4492,7 +4516,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 362,
+                            Id = 364,
                             Cz = "Heslo bylo úspěšně resetováno. Nyní se můžete přihlásit ke svému účtu.",
                             De = "Passwort erfolgreich zurückgesetzt. Sie können sich jetzt bei Ihrem Konto anmelden.",
                             En = "Password reset successfully. You can now login to your account.",
@@ -4504,7 +4528,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 363,
+                            Id = 365,
                             Cz = "Odhlášení úspěšné",
                             De = "Erfolgreich abgemeldet",
                             En = "Logged out successfully",
@@ -4516,7 +4540,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 364,
+                            Id = 366,
                             Cz = "Nebyl poskytnut žádný token",
                             De = "Kein Token angegeben",
                             En = "No token provided",
@@ -4528,7 +4552,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 365,
+                            Id = 367,
                             Cz = "Token úspěšně obnoven",
                             De = "Token erfolgreich aktualisiert",
                             En = "Token refreshed successfully",
@@ -4540,7 +4564,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 366,
+                            Id = 368,
                             Cz = "Chyba při načítání informací o externím přihlášení",
                             De = "Fehler beim Laden externer Anmeldeinformationen",
                             En = "Error loading external login information",
@@ -4552,7 +4576,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 367,
+                            Id = 369,
                             Cz = "Chyba při přihlašování s externím poskytovatelem",
                             De = "Fehler bei der Anmeldung mit externem Anbieter",
                             En = "Error logging in with external provider",
@@ -4564,7 +4588,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 368,
+                            Id = 370,
                             Cz = "Tato metoda přihlášení byla odstraněna z účtu.",
                             De = "Diese Anmeldemethode wurde aus dem Konto entfernt.",
                             En = "This login method has been removed from the account.",
@@ -4576,7 +4600,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 369,
+                            Id = 371,
                             Cz = "Chaty úspěšně načteny.",
                             De = "Chats erfolgreich abgerufen.",
                             En = "Chats fetched successfully.",
@@ -4588,7 +4612,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 370,
+                            Id = 372,
                             Cz = "Účet není oprávněn vytvářet chaty.",
                             De = "Das Konto ist nicht berechtigt, Chats zu erstellen.",
                             En = "The account is not authorized to create chats.",
@@ -4600,7 +4624,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 371,
+                            Id = 373,
                             Cz = "Zprávy úspěšně načteny.",
                             De = "Nachrichten erfolgreich abgerufen.",
                             En = "Messages fetched successfully.",
@@ -4612,7 +4636,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 372,
+                            Id = 374,
                             Cz = "Chat nenalezen.",
                             De = "Chat nicht gefunden.",
                             En = "Chat not found.",
@@ -4624,7 +4648,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 373,
+                            Id = 375,
                             Cz = "Uživatel nemá přístup k tomuto chatu.",
                             De = "Benutzer hat keinen Zugriff auf diesen Chat.",
                             En = "User does not have access to this chat.",
@@ -4636,7 +4660,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 374,
+                            Id = 376,
                             Cz = "Zpráva je vyžadována.",
                             De = "Nachricht ist erforderlich.",
                             En = "Message is required.",
@@ -4648,7 +4672,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 375,
+                            Id = 377,
                             Cz = "Partner nebyl nalezen.",
                             De = "Der Partner wurde nicht gefunden.",
                             En = "The partner was not found.",
@@ -4660,7 +4684,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 376,
+                            Id = 378,
                             Cz = "Nemůžete vytvořit chat sami se sebou.",
                             De = "Sie können keinen Chat mit sich selbst erstellen.",
                             En = "You cannot create a chat with yourself.",
@@ -4672,7 +4696,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 377,
+                            Id = 379,
                             Cz = "Neplatný partner.",
                             De = "Ungültiger Partner.",
                             En = "Invalid partner.",
@@ -4684,7 +4708,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 378,
+                            Id = 380,
                             Cz = "Chat úspěšně vytvořen.",
                             De = "Chat erfolgreich erstellt.",
                             En = "Chat created successfully.",
@@ -4696,7 +4720,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 379,
+                            Id = 381,
                             Cz = "Účet není oprávněn odesílat zprávy.",
                             De = "Das Konto ist nicht berechtigt, Nachrichten zu senden.",
                             En = "The account is not authorized to send messages.",
@@ -4708,7 +4732,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 380,
+                            Id = 382,
                             Cz = "Zpráva úspěšně odeslána.",
                             De = "Nachricht erfolgreich gesendet.",
                             En = "Message sent successfully.",
@@ -4720,7 +4744,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 381,
+                            Id = 383,
                             Cz = "Účet není oprávněn získat počet nepřečtených zpráv.",
                             De = "Das Konto ist nicht berechtigt, die Anzahl ungelesener Nachrichten abzurufen.",
                             En = "The account is not authorized to get unread messages count.",
@@ -4732,7 +4756,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 382,
+                            Id = 384,
                             Cz = "Počet nepřečtených zpráv úspěšně načten.",
                             De = "Anzahl ungelesener Nachrichten erfolgreich abgerufen.",
                             En = "Unread messages count fetched successfully.",
@@ -4744,7 +4768,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 383,
+                            Id = 385,
                             Cz = "Profil klienta nalezen",
                             De = "Kundenprofil gefunden",
                             En = "Client profile found",
@@ -4756,7 +4780,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 384,
+                            Id = 386,
                             Cz = "E-mail je již obsazen.",
                             De = "E-Mail ist bereits vergeben.",
                             En = "Email is already taken.",
@@ -4768,7 +4792,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 385,
+                            Id = 387,
                             Cz = "Neplatné datum narození. Uživatel musí být alespoň 18 let starý.",
                             De = "Ungültiges Geburtsdatum. Der Benutzer muss mindestens 18 Jahre alt sein.",
                             En = "Invalid birth date. The user must be at least 18 years old.",
@@ -4780,7 +4804,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 386,
+                            Id = 388,
                             Cz = "Neplatný formát telefonního čísla.",
                             De = "Ungültiges Telefonnummernformat.",
                             En = "Invalid phone number format.",
@@ -4792,7 +4816,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 387,
+                            Id = 389,
                             Cz = "Telefonní číslo je již obsazeno.",
                             De = "Telefonnummer ist bereits vergeben.",
                             En = "Phone number is already taken.",
@@ -4804,7 +4828,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 388,
+                            Id = 390,
                             Cz = "Profil klienta úspěšně aktualizován",
                             De = "Kundenprofil erfolgreich aktualisiert",
                             En = "Client profile updated successfully",
@@ -4816,7 +4840,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 389,
+                            Id = 391,
                             Cz = "Uživatel nemá žádné události.",
                             De = "Der Benutzer hat keine Ereignisse.",
                             En = "The user has no events.",
@@ -4828,7 +4852,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 390,
+                            Id = 392,
                             Cz = "Neplatná data události. Zkontrolujte databázi.",
                             De = "Ungültige Ereignisdaten. Überprüfen Sie die Datenbank.",
                             En = "Invalid event data. Check database.",
@@ -4840,7 +4864,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 391,
+                            Id = 393,
                             Cz = "Událost nalezena",
                             De = "Ereignis gefunden",
                             En = "Event found",
@@ -4852,7 +4876,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 392,
+                            Id = 394,
                             Cz = "Kupony nalezeny",
                             De = "Gutscheine gefunden",
                             En = "Coupons found",
@@ -4864,7 +4888,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 393,
+                            Id = 395,
                             Cz = "Neplatná data. Vyplňte prosím všechna povinná pole.",
                             De = "Ungültige Daten. Bitte geben Sie alle erforderlichen Felder an.",
                             En = "Invalid data. Please provide all required fields.",
@@ -4876,7 +4900,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 394,
+                            Id = 396,
                             Cz = "Datum musí být v budoucnosti.",
                             De = "Datum muss in der Zukunft liegen.",
                             En = "Date must be in the future.",
@@ -4888,7 +4912,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 395,
+                            Id = 397,
                             Cz = "Kapacita musí být větší než 0.",
                             De = "Kapazität muss größer als 0 sein.",
                             En = "Capacity must be greater than 0.",
@@ -4900,7 +4924,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 396,
+                            Id = 398,
                             Cz = "Je vyžadována alespoň jedna služba.",
                             De = "Mindestens ein Dienst ist erforderlich.",
                             En = "At least one service is required.",
@@ -4912,7 +4936,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 397,
+                            Id = 399,
                             Cz = "Neplatné ID kupónu.",
                             De = "Ungültige Gutschein-ID.",
                             En = "Invalid coupon id.",
@@ -4924,7 +4948,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 398,
+                            Id = 400,
                             Cz = "Duplicitní ID kupónu.",
                             De = "Doppelte Gutschein-ID.",
                             En = "Duplicate coupon id.",
@@ -4936,7 +4960,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 399,
+                            Id = 401,
                             Cz = "Duplicitní služba.",
                             De = "Doppelter Dienst.",
                             En = "Duplicate service.",
@@ -4948,7 +4972,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 400,
+                            Id = 402,
                             Cz = "Název služby musí mít méně než 50 znaků.",
                             De = "Dienstname muss weniger als 50 Zeichen haben.",
                             En = "Service name must be less than 50 characters.",
@@ -4960,7 +4984,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 401,
+                            Id = 403,
                             Cz = "Název události je již obsazen.",
                             De = "Ereignisname ist bereits vergeben.",
                             En = "Event name is already taken.",
@@ -4972,7 +4996,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 402,
+                            Id = 404,
                             Cz = "Chyba při přidávání služby místa.",
                             De = "Fehler beim Hinzufügen des Ortsdienstes.",
                             En = "Error adding place service.",
@@ -4984,7 +5008,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 403,
+                            Id = 405,
                             Cz = "Chyba při přidávání služby.",
                             De = "Fehler beim Hinzufügen des Dienstes.",
                             En = "Error adding service.",
@@ -4996,7 +5020,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 404,
+                            Id = 406,
                             Cz = "Chyba při přidávání kupónové služby.",
                             De = "Fehler beim Hinzufügen des Gutscheindienstes.",
                             En = "Error adding coupon service.",
@@ -5008,7 +5032,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 405,
+                            Id = 407,
                             Cz = "Klientská událost úspěšně přidána",
                             De = "Kundenereignis erfolgreich hinzugefügt",
                             En = "Client event added successfully",
@@ -5020,7 +5044,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 406,
+                            Id = 408,
                             Cz = "Smlouva je již podepsána.",
                             De = "Der Vertrag ist bereits unterschrieben.",
                             En = "The contract is already signed.",
@@ -5032,7 +5056,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 407,
+                            Id = 409,
                             Cz = "Nabídky nalezeny",
                             De = "Angebote gefunden",
                             En = "Offers found",
@@ -5044,7 +5068,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 408,
+                            Id = 410,
                             Cz = "Služba nabídky nebyla nalezena.",
                             De = "Der Angebotsdienst wurde nicht gefunden.",
                             En = "The offer service is not found.",
@@ -5056,7 +5080,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 409,
+                            Id = 411,
                             Cz = "Událost úspěšně smazána",
                             De = "Ereignis erfolgreich gelöscht",
                             En = "Event deleted successfully",
@@ -5068,7 +5092,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 410,
+                            Id = 412,
                             Cz = "Smlouva ještě není podepsána. Použijte API pro odstranění.",
                             De = "Der Vertrag ist noch nicht unterschrieben. Verwenden Sie die Lösch-API.",
                             En = "The contract is not signed yet. Use the delete api.",
@@ -5080,7 +5104,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 411,
+                            Id = 413,
                             Cz = "Recenze již byla přidána.",
                             De = "Die Bewertung wurde bereits hinzugefügt.",
                             En = "The review is already added.",
@@ -5092,7 +5116,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 412,
+                            Id = 414,
                             Cz = "Hodnocení musí být mezi 1 a 5.",
                             De = "Bewertung muss zwischen 1 und 5 liegen.",
                             En = "Rating must be between 1 and 5.",
@@ -5104,7 +5128,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 413,
+                            Id = 415,
                             Cz = "Komentář je vyžadován.",
                             De = "Kommentar ist erforderlich.",
                             En = "Comment is required.",
@@ -5116,7 +5140,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 414,
+                            Id = 416,
                             Cz = "Komentář musí mít méně než 500 znaků.",
                             De = "Kommentar muss weniger als 500 Zeichen haben.",
                             En = "Comment must be less than 500 characters.",
@@ -5128,7 +5152,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 415,
+                            Id = 417,
                             Cz = "Nová recenze",
                             De = "Neue Bewertung",
                             En = "New Review",
@@ -5140,7 +5164,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 416,
+                            Id = 418,
                             Cz = "Klient",
                             De = "Der Kunde",
                             En = "The client",
@@ -5152,7 +5176,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 417,
+                            Id = 419,
                             Cz = "přidal",
                             De = "hat eine",
                             En = "has added a",
@@ -5164,7 +5188,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 418,
+                            Id = 420,
                             Cz = "hvězdičkovou recenzi pro událost",
                             De = "Sterne-Bewertung für das Ereignis",
                             En = "star review for the event",
@@ -5176,7 +5200,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 419,
+                            Id = 421,
                             Cz = "řekl:",
                             De = "sagte:",
                             En = "said:",
@@ -5188,7 +5212,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 420,
+                            Id = 422,
                             Cz = "Recenze úspěšně přidána",
                             De = "Bewertung erfolgreich hinzugefügt",
                             En = "Review added successfully",
@@ -5200,7 +5224,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 421,
+                            Id = 423,
                             Cz = "Žádost o zrušení již byla odeslána.",
                             De = "Die Stornierungsanfrage wurde bereits gesendet.",
                             En = "The cancel request is already sent.",
@@ -5212,7 +5236,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 422,
+                            Id = 424,
                             Cz = "Žádost o zrušení již byla odeslána a ještě nevypršela.",
                             De = "Die Stornierungsanfrage wurde bereits gesendet und ist noch nicht abgelaufen.",
                             En = "The cancel request is already sent and not expired yet.",
@@ -5224,7 +5248,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 423,
+                            Id = 425,
                             Cz = "Žádost o zrušení",
                             De = "Stornierungsanfrage",
                             En = "Cancel Request",
@@ -5236,7 +5260,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 424,
+                            Id = 426,
                             Cz = "Klient",
                             De = "Der Kunde",
                             En = "The client",
@@ -5248,7 +5272,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 425,
+                            Id = 427,
                             Cz = "požádal o zrušení události",
                             De = "hat beantragt, die Veranstaltung zu stornieren",
                             En = "has requested to cancel the event",
@@ -5260,7 +5284,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 426,
+                            Id = 428,
                             Cz = "Žádost o zrušení úspěšně odeslána",
                             De = "Stornierungsanfrage erfolgreich gesendet",
                             En = "Cancel request sent successfully",
@@ -5272,7 +5296,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 427,
+                            Id = 429,
                             Cz = "Fakturační údaje jsou vyžadovány.",
                             De = "Rechnungsinformationen sind erforderlich.",
                             En = "Billing information is required.",
@@ -5284,7 +5308,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 428,
+                            Id = 430,
                             Cz = "Nejste oprávněni generovat PDF pro tuto událost.",
                             De = "Sie sind nicht berechtigt, ein PDF für dieses Ereignis zu generieren.",
                             En = "You are not authorized to generate a PDF for this event.",
@@ -5296,7 +5320,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 429,
+                            Id = 431,
                             Cz = "Událost ještě není zaplacena.",
                             De = "Die Veranstaltung ist noch nicht bezahlt.",
                             En = "The event is not paid yet.",
@@ -5308,7 +5332,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 430,
+                            Id = 432,
                             Cz = "Chyba při generování PDF.",
                             De = "Fehler beim Generieren des PDFs.",
                             En = "Error while generating PDF.",
@@ -5320,7 +5344,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 431,
+                            Id = 433,
                             Cz = "E-mail úspěšně odeslán",
                             De = "E-Mail erfolgreich gesendet",
                             En = "Email sent successfully",
@@ -5332,7 +5356,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 432,
+                            Id = 434,
                             Cz = "Nepodařilo se odeslat zprávu. Zkuste to prosím později.",
                             De = "Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.",
                             En = "Failed to send message. Please try again later.",
@@ -5344,7 +5368,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 433,
+                            Id = 435,
                             Cz = "Propojené účty úspěšně načteny.",
                             De = "Verknüpfte Konten erfolgreich abgerufen.",
                             En = "Linked accounts retrieved successfully.",
@@ -5356,7 +5380,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 434,
+                            Id = 436,
                             Cz = "Chyba při odstraňování propojeného účtu Google.",
                             De = "Fehler beim Entfernen des verknüpften Google-Kontos.",
                             En = "Error removing linked Google account.",
@@ -5368,7 +5392,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 435,
+                            Id = 437,
                             Cz = "Chyba při odstraňování propojeného účtu Facebook.",
                             De = "Fehler beim Entfernen des verknüpften Facebook-Kontos.",
                             En = "Error removing linked Facebook account.",
@@ -5380,7 +5404,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 436,
+                            Id = 438,
                             Cz = "Chyba při odstraňování propojeného účtu Microsoft.",
                             De = "Fehler beim Entfernen des verknüpften Microsoft-Kontos.",
                             En = "Error removing linked Microsoft account.",
@@ -5392,7 +5416,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 437,
+                            Id = 439,
                             Cz = "Propojený účet Google úspěšně odstraněn.",
                             De = "Verknüpftes Google-Konto erfolgreich entfernt.",
                             En = "Linked Google account removed successfully.",
@@ -5404,7 +5428,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 438,
+                            Id = 440,
                             Cz = "Propojený účet Facebook úspěšně odstraněn.",
                             De = "Verknüpftes Facebook-Konto erfolgreich entfernt.",
                             En = "Linked Facebook account removed successfully.",
@@ -5416,7 +5440,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 439,
+                            Id = 441,
                             Cz = "Propojený účet Microsoft úspěšně odstraněn.",
                             De = "Verknüpftes Microsoft-Konto erfolgreich entfernt.",
                             En = "Linked Microsoft account removed successfully.",
@@ -5428,7 +5452,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 440,
+                            Id = 442,
                             Cz = "Neplatný token",
                             De = "Ungültiges Token",
                             En = "Invalid token",
@@ -5440,7 +5464,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 441,
+                            Id = 443,
                             Cz = "ID uživatele nenalezeno.",
                             De = "Benutzer-ID nicht gefunden.",
                             En = "User ID not found.",
@@ -5452,7 +5476,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 442,
+                            Id = 444,
                             Cz = "Neplatný poskytovatel.",
                             De = "Ungültiger Anbieter.",
                             En = "Invalid provider.",
@@ -5464,7 +5488,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 443,
+                            Id = 445,
                             Cz = "Účet Google již propojen.",
                             De = "Google-Konto bereits verknüpft.",
                             En = "Google account already linked.",
@@ -5476,7 +5500,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 444,
+                            Id = 446,
                             Cz = "Účet Facebook již propojen.",
                             De = "Facebook-Konto bereits verknüpft.",
                             En = "Facebook account already linked.",
@@ -5488,7 +5512,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 445,
+                            Id = 447,
                             Cz = "Účet Microsoft již propojen.",
                             De = "Microsoft-Konto bereits verknüpft.",
                             En = "Microsoft account already linked.",
@@ -5500,7 +5524,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 446,
+                            Id = 448,
                             Cz = "Chyba při načítání propojeného účtu Google.",
                             De = "Fehler beim Abrufen des verknüpften Google-Kontos.",
                             En = "Error retrieving linked Google account.",
@@ -5512,7 +5536,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 447,
+                            Id = 449,
                             Cz = "Chyba při načítání propojeného účtu Facebook.",
                             De = "Fehler beim Abrufen des verknüpften Facebook-Kontos.",
                             En = "Error retrieving linked Facebook account.",
@@ -5524,7 +5548,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 448,
+                            Id = 450,
                             Cz = "Chyba při načítání propojeného účtu Microsoft.",
                             De = "Fehler beim Abrufen des verknüpften Microsoft-Kontos.",
                             En = "Error retrieving linked Microsoft account.",
@@ -5536,7 +5560,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 449,
+                            Id = 451,
                             Cz = "Tento účet Google je již propojen s jiným uživatelem.",
                             De = "Dieses Google-Konto ist bereits mit einem anderen Benutzer verknüpft.",
                             En = "This Google account is already linked to another user.",
@@ -5548,7 +5572,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 450,
+                            Id = 452,
                             Cz = "Tento účet Facebook je již propojen s jiným uživatelem.",
                             De = "Dieses Facebook-Konto ist bereits mit einem anderen Benutzer verknüpft.",
                             En = "This Facebook account is already linked to another user.",
@@ -5560,7 +5584,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 451,
+                            Id = 453,
                             Cz = "Tento účet Microsoft je již propojen s jiným uživatelem.",
                             De = "Dieses Microsoft-Konto ist bereits mit einem anderen Benutzer verknüpft.",
                             En = "This Microsoft account is already linked to another user.",
@@ -5572,7 +5596,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 452,
+                            Id = 454,
                             Cz = "Chyba při propojování účtu Google.",
                             De = "Fehler beim Verknüpfen des Google-Kontos.",
                             En = "Error linking Google account.",
@@ -5584,7 +5608,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 453,
+                            Id = 455,
                             Cz = "Chyba při propojování účtu Facebook.",
                             De = "Fehler beim Verknüpfen des Facebook-Kontos.",
                             En = "Error linking Facebook account.",
@@ -5596,7 +5620,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 454,
+                            Id = 456,
                             Cz = "Chyba při propojování účtu Microsoft.",
                             De = "Fehler beim Verknüpfen des Microsoft-Kontos.",
                             En = "Error linking Microsoft account.",
@@ -5608,7 +5632,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 455,
+                            Id = 457,
                             Cz = "Účet Google úspěšně propojen.",
                             De = "Google-Konto erfolgreich verknüpft.",
                             En = "Google account linked successfully.",
@@ -5620,7 +5644,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 456,
+                            Id = 458,
                             Cz = "Účet Facebook úspěšně propojen.",
                             De = "Facebook-Konto erfolgreich verknüpft.",
                             En = "Facebook account linked successfully.",
@@ -5632,7 +5656,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 457,
+                            Id = 459,
                             Cz = "Účet Microsoft úspěšně propojen.",
                             De = "Microsoft-Konto erfolgreich verknüpft.",
                             En = "Microsoft account linked successfully.",
@@ -5644,7 +5668,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 458,
+                            Id = 460,
                             Cz = "Data profilu organizátora",
                             De = "Organisatorprofildaten",
                             En = "Organizer profile data",
@@ -5656,7 +5680,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 459,
+                            Id = 461,
                             Cz = "Uživatel není organizátor.",
                             De = "Der Benutzer ist kein Organisator.",
                             En = "The user is not an organizer.",
@@ -5668,7 +5692,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 460,
+                            Id = 462,
                             Cz = "Organizátor nebyl nalezen.",
                             De = "Der Organisator wurde nicht gefunden.",
                             En = "The organizer was not found.",
@@ -5680,7 +5704,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 461,
+                            Id = 463,
                             Cz = "Neplatná data typu události. Vyplňte prosím všechna povinná pole.",
                             De = "Ungültige Ereignistypdaten. Bitte geben Sie alle erforderlichen Felder an.",
                             En = "Invalid event type data. Please provide all required fields.",
@@ -5692,7 +5716,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 462,
+                            Id = 464,
                             Cz = "Neplatná data typu události. Typ události musí být mezi 3 a 50 znaky.",
                             De = "Ungültige Ereignistypdaten. Der Ereignistyp muss zwischen 3 und 50 Zeichen lang sein.",
                             En = "Invalid event type data. The event type must be between 3 and 50 characters.",
@@ -5704,7 +5728,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 463,
+                            Id = 465,
                             Cz = "Neplatná data typu události. Typ události musí obsahovat alespoň jedno písmeno.",
                             De = "Ungültige Ereignistypdaten. Der Ereignistyp muss mindestens einen Buchstaben enthalten.",
                             En = "Invalid event type data. The event type must contain at least one letter.",
@@ -5716,7 +5740,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 464,
+                            Id = 466,
                             Cz = "Profil organizátora úspěšně aktualizován",
                             De = "Organisatorprofil erfolgreich aktualisiert",
                             En = "Organizer profile updated successfully",
@@ -5728,7 +5752,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 465,
+                            Id = 467,
                             Cz = "Organizátor má události s neplatným stavem smlouvy. Zkontrolujte databázi.",
                             De = "Der Organisator hat Ereignisse mit ungültigem Vertragsstatus. Überprüfen Sie die Datenbank.",
                             En = "The organizer has events with invalid contract status. Check database.",
@@ -5740,7 +5764,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 466,
+                            Id = 468,
                             Cz = "Data událostí organizátora",
                             De = "Organisatorereignisdaten",
                             En = "Organizer events data",
@@ -5752,7 +5776,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 467,
+                            Id = 469,
                             Cz = "Událost nebyla nalezena.",
                             De = "Die Veranstaltung wurde nicht gefunden.",
                             En = "The event was not found.",
@@ -5764,7 +5788,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 468,
+                            Id = 470,
                             Cz = "Událost je již zaplacena.",
                             De = "Die Veranstaltung ist bereits bezahlt.",
                             En = "The event is already paid.",
@@ -5776,7 +5800,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 469,
+                            Id = 471,
                             Cz = "Událost zaplacena",
                             De = "Veranstaltung bezahlt",
                             En = "Event paid",
@@ -5788,7 +5812,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 470,
+                            Id = 472,
                             Cz = "Událost",
                             De = "Die Veranstaltung",
                             En = "The event",
@@ -5800,7 +5824,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 471,
+                            Id = 473,
                             Cz = "byla zaplacena organizátorem",
                             De = "wurde vom Organisator bezahlt",
                             En = "has been paid by the organizer",
@@ -5812,7 +5836,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 472,
+                            Id = 474,
                             Cz = "Fakturu si můžete stáhnout z webových stránek EventMaster.",
                             De = "Sie können die Rechnung von der EventMaster-Website herunterladen.",
                             En = "You can download the invoice from the EventMaster website.",
@@ -5824,7 +5848,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 473,
+                            Id = 475,
                             Cz = "Stav události nebyl nalezen.",
                             De = "Der Ereigniszustand wurde nicht gefunden.",
                             En = "The eventstate was not found.",
@@ -5836,7 +5860,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 474,
+                            Id = 476,
                             Cz = "Stav události úspěšně změněn",
                             De = "Ereigniszustand erfolgreich geändert",
                             En = "Event state changed successfully",
@@ -5848,7 +5872,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 475,
+                            Id = 477,
                             Cz = "Událost zrušena",
                             De = "Veranstaltung storniert",
                             En = "Event canceled",
@@ -5860,7 +5884,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 476,
+                            Id = 478,
                             Cz = "Vaše žádost o zrušení události",
                             De = "Ihre Stornierungsanfrage für die Veranstaltung",
                             En = "Your cancel request for the event",
@@ -5872,7 +5896,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 477,
+                            Id = 479,
                             Cz = "byla přijata organizátorem",
                             De = "wurde vom Organisator akzeptiert",
                             En = "has been accepted by the organizer",
@@ -5884,7 +5908,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 478,
+                            Id = 480,
                             Cz = "Podrobnosti můžete zkontrolovat na webových stránkách EventMaster.",
                             De = "Sie können die Details auf der EventMaster-Website überprüfen.",
                             En = "You can check the details from the EventMaster website.",
@@ -5896,7 +5920,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 479,
+                            Id = 481,
                             Cz = "Událost úspěšně zrušena",
                             De = "Veranstaltung erfolgreich storniert",
                             En = "Event canceled successfully",
@@ -5908,7 +5932,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 480,
+                            Id = 482,
                             Cz = "Zrušení události odmítnuto",
                             De = "Ereignisstornierung abgelehnt",
                             En = "Event cancel declined",
@@ -5920,7 +5944,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 481,
+                            Id = 483,
                             Cz = "Vaše žádost o zrušení události",
                             De = "Ihre Stornierungsanfrage für die Veranstaltung",
                             En = "Your cancel request for the event",
@@ -5932,7 +5956,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 482,
+                            Id = 484,
                             Cz = "byla odmítnuta organizátorem",
                             De = "wurde vom Organisator abgelehnt",
                             En = "has been declined by the organizer",
@@ -5944,7 +5968,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 483,
+                            Id = 485,
                             Cz = "Později budete moci požádat znovu. Podrobnosti můžete zkontrolovat na webových stránkách EventMaster.",
                             De = "Sie können später erneut anfragen. Sie können die Details auf der EventMaster-Website überprüfen.",
                             En = "You will be able to request again later. You can check the details from the EventMaster website.",
@@ -5956,7 +5980,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 484,
+                            Id = 486,
                             Cz = "Zrušení události úspěšně odmítnuto",
                             De = "Ereignisstornierung erfolgreich abgelehnt",
                             En = "Event cancel declined successfully",
@@ -5968,7 +5992,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 485,
+                            Id = 487,
                             Cz = "Místo nebylo nalezeno.",
                             De = "Der Ort wurde nicht gefunden.",
                             En = "The location was not found.",
@@ -5980,7 +6004,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 486,
+                            Id = 488,
                             Cz = "Datum a místo události úspěšně aktualizovány",
                             De = "Ereignisdatum und -ort erfolgreich aktualisiert",
                             En = "Event date and location updated successfully",
@@ -5992,7 +6016,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 487,
+                            Id = 489,
                             Cz = "Neplatná data o poloze. Vyplňte prosím všechna povinná pole.",
                             De = "Ungültige Ortsdaten. Bitte geben Sie alle erforderlichen Felder an.",
                             En = "Invalid location data. Please provide all required fields.",
@@ -6004,7 +6028,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 488,
+                            Id = 490,
                             Cz = "Místo úspěšně přidáno",
                             De = "Ort erfolgreich hinzugefügt",
                             En = "Location added successfully",
@@ -6016,7 +6040,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 489,
+                            Id = 491,
                             Cz = "Neplatná data nabídky. Zadejte alespoň jeden údaj o službě.",
                             De = "Ungültige Angebotsdaten. Bitte geben Sie mindestens einen Dienstdatensatz an.",
                             En = "Invalid offer data. Please provide at least one service data.",
@@ -6028,7 +6052,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 490,
+                            Id = 492,
                             Cz = "Neplatná data nabídky. Data služby musí být jedinečná.",
                             De = "Ungültige Angebotsdaten. Die Dienstdaten müssen eindeutig sein.",
                             En = "Invalid offer data. The service data must be unique.",
@@ -6040,7 +6064,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 491,
+                            Id = 493,
                             Cz = "Neplatná data nabídky. Cena musí být větší nebo rovna nule.",
                             De = "Ungültige Angebotsdaten. Der Preis muss größer oder gleich Null sein.",
                             En = "Invalid offer data. The price must be greater than or equal to zero.",
@@ -6052,7 +6076,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 492,
+                            Id = 494,
                             Cz = "Nalezena duplicitní data dárků. Zadejte prosím jedinečná data dárků.",
                             De = "Doppelte Geschenkdaten gefunden. Bitte geben Sie eindeutige Geschenkdaten an.",
                             En = "Duplicate gift data found. Please provide unique gift data.",
@@ -6064,7 +6088,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 493,
+                            Id = 495,
                             Cz = "Neplatná data nabídky. Datum musí být větší nebo rovno aktuálnímu datu.",
                             De = "Ungültige Angebotsdaten. Das Datum muss größer oder gleich dem aktuellen Datum sein.",
                             En = "Invalid offer data. The date must be greater than or equal to the current date.",
@@ -6076,7 +6100,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 494,
+                            Id = 496,
                             Cz = "Nabídka přidána",
                             De = "Angebot hinzugefügt",
                             En = "Offer added",
@@ -6088,7 +6112,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 495,
+                            Id = 497,
                             Cz = "Nabídka na akci",
                             De = "Das Angebot für die Veranstaltung",
                             En = "The offer for the event",
@@ -6100,7 +6124,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 496,
+                            Id = 498,
                             Cz = "byla přidána",
                             De = "wurde hinzugefügt von",
                             En = "has been added by",
@@ -6112,7 +6136,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 497,
+                            Id = 499,
                             Cz = "Další podrobnosti naleznete ve svém účtu.",
                             De = "Bitte überprüfen Sie Ihr Konto für weitere Details.",
                             En = "Please check your account for more details.",
@@ -6124,7 +6148,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 498,
+                            Id = 500,
                             Cz = "Nabídka úspěšně přidána",
                             De = "Angebot erfolgreich hinzugefügt",
                             En = "Offer added successfully",
@@ -6136,7 +6160,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 499,
+                            Id = 501,
                             Cz = "Nabídka úspěšně smazána",
                             De = "Angebot erfolgreich gelöscht",
                             En = "Offer deleted successfully",
@@ -6148,7 +6172,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 500,
+                            Id = 502,
                             Cz = "Neplatná data souboru. Zadejte soubor.",
                             De = "Ungültige Dateidaten. Bitte geben Sie eine Datei an.",
                             En = "Invalid file data. Please provide a file.",
@@ -6160,7 +6184,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 501,
+                            Id = 503,
                             Cz = "Neplatná data souboru. Velikost souboru musí být menší než 10 MB.",
                             De = "Ungültige Dateidaten. Die Dateigröße muss kleiner als 10 MB sein.",
                             En = "Invalid file data. The file size must be less than 10MB.",
@@ -6172,7 +6196,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 502,
+                            Id = 504,
                             Cz = "Neplatná data souboru. Soubor musí být PDF.",
                             De = "Ungültige Dateidaten. Die Datei muss ein PDF sein.",
                             En = "Invalid file data. The file must be a PDF.",
@@ -6184,7 +6208,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 503,
+                            Id = 505,
                             Cz = "Neplatná data souboru. Soubor musí mít příponu PDF.",
                             De = "Ungültige Dateidaten. Die Datei muss eine PDF-Erweiterung haben.",
                             En = "Invalid file data. The file must have a PDF extension.",
@@ -6196,7 +6220,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 504,
+                            Id = 506,
                             Cz = "Neplatná data souboru. Soubor již existuje.",
                             De = "Ungültige Dateidaten. Die Datei existiert bereits.",
                             En = "Invalid file data. The file already exists.",
@@ -6208,7 +6232,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 505,
+                            Id = 507,
                             Cz = "Neplatná data souboru. Soubor se nepodařilo nahrát.",
                             De = "Ungültige Dateidaten. Die Datei konnte nicht hochgeladen werden.",
                             En = "Invalid file data. The file could not be uploaded.",
@@ -6220,7 +6244,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 506,
+                            Id = 508,
                             Cz = "PDF faktury úspěšně nahráno",
                             De = "Rechnungs-PDF erfolgreich hochgeladen",
                             En = "Invoice PDF uploaded successfully",
@@ -6232,7 +6256,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 507,
+                            Id = 509,
                             Cz = "PDF faktury nebylo nalezeno. Nejprve nahrajte PDF faktury.",
                             De = "Das Rechnungs-PDF wurde nicht gefunden. Laden Sie zuerst das Rechnungs-PDF hoch.",
                             En = "The invoice PDF was not found. Upload the invoice PDF first.",
@@ -6244,7 +6268,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 508,
+                            Id = 510,
                             Cz = "Organizátoři úspěšně načteni",
                             De = "Organisatoren erfolgreich abgerufen",
                             En = "Organizers successfully retrieved",
@@ -6256,7 +6280,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 509,
+                            Id = 511,
                             Cz = "Organizátor nemá avatar.",
                             De = "Der Organisator hat keinen Avatar.",
                             En = "The organizer has no avatar.",
@@ -6268,7 +6292,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 510,
+                            Id = 512,
                             Cz = "Avatar organizátora nebyl nalezen.",
                             De = "Das Avatar des Organisators wurde nicht gefunden.",
                             En = "The organizer's avatar was not found.",
@@ -6280,7 +6304,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 511,
+                            Id = 513,
                             Cz = "Neplatný ověřovací kód",
                             De = "Ungültiger Bestätigungscode",
                             En = "Invalid verification code",
@@ -6292,7 +6316,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 512,
+                            Id = 514,
                             Cz = "Nepodařilo se vygenerovat kódy pro obnovení",
                             De = "Fehler beim Generieren von Wiederherstellungscodes",
                             En = "Failed to generate recovery codes",
@@ -6304,7 +6328,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 513,
+                            Id = 515,
                             Cz = "Dvoufaktorová autentizace není pro tohoto uživatele povolena",
                             De = "Die Zwei-Faktor-Authentifizierung ist für diesen Benutzer nicht aktiviert",
                             En = "Two-factor authentication is not enabled for this user",
@@ -6316,7 +6340,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 514,
+                            Id = 516,
                             Cz = "Heslo je vyžadováno",
                             De = "Passwort ist erforderlich",
                             En = "Password is required",
@@ -6328,7 +6352,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 515,
+                            Id = 517,
                             Cz = "Dvoufaktorová autentizace byla vypnuta",
                             De = "Die Zwei-Faktor-Authentifizierung wurde deaktiviert",
                             En = "Two-factor authentication has been disabled",
@@ -6340,7 +6364,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 516,
+                            Id = 518,
                             Cz = "Uživatel nemá žádná data 2FA.",
                             De = "Benutzer hat keine 2FA-Daten.",
                             En = "User has no 2FA data.",
@@ -6352,7 +6376,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 517,
+                            Id = 519,
                             Cz = "Data uživatelského profilu",
                             De = "Benutzerprofildaten",
                             En = "User profile data",
@@ -6364,7 +6388,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 518,
+                            Id = 520,
                             Cz = "Nebyl nahrán žádný soubor.",
                             De = "Es wurde keine Datei hochgeladen.",
                             En = "No file was uploaded.",
@@ -6376,7 +6400,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 519,
+                            Id = 521,
                             Cz = "Neplatný typ souboru. Povoleny jsou pouze soubory JPG, JPEG a PNG.",
                             De = "Ungültiger Dateityp. Nur JPG-, JPEG- und PNG-Dateien sind erlaubt.",
                             En = "Invalid file type. Only JPG, JPEG and PNG files are allowed.",
@@ -6388,7 +6412,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 520,
+                            Id = 522,
                             Cz = "Velikost souboru je příliš velká! Maximální velikost souboru je 2 MB.",
                             De = "Die Dateigröße ist zu groß! Die maximale Dateigröße beträgt 2 MB.",
                             En = "File size is too large! Maximum file size is 2MB.",
@@ -6400,7 +6424,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 521,
+                            Id = 523,
                             Cz = "Rozměry obrázku jsou příliš velké! Maximální rozměry jsou 512x512 pixelů.",
                             De = "Die Bildabmessungen sind zu groß! Die maximalen Abmessungen betragen 512x512 Pixel.",
                             En = "Image dimensions are too large! Maximum dimensions are 512x512 pixels.",
@@ -6412,7 +6436,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 522,
+                            Id = 524,
                             Cz = "Chyba při zpracování obrázku.",
                             De = "Fehler bei der Bildverarbeitung.",
                             En = "Error while processing image.",
@@ -6424,7 +6448,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 523,
+                            Id = 525,
                             Cz = "Chyba při aktualizaci avataru uživatele.",
                             De = "Fehler beim Aktualisieren des Benutzeravatars.",
                             En = "Error while updating user avatar.",
@@ -6436,7 +6460,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 524,
+                            Id = 526,
                             Cz = "Všechna pole musí obsahovat platnou hodnotu.",
                             De = "Alle Felder müssen einen gültigen Wert enthalten.",
                             En = "All fields must contain a valid value.",
@@ -6448,7 +6472,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 525,
+                            Id = 527,
                             Cz = "Staré heslo a nové heslo nemohou být stejné.",
                             De = "Altes Passwort und neues Passwort dürfen nicht gleich sein.",
                             En = "Old password and new password cannot be the same.",
@@ -6460,7 +6484,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 526,
+                            Id = 528,
                             Cz = "Heslo musí mít délku mezi 6 a 20 znaky.",
                             De = "Das Passwort muss zwischen 6 und 20 Zeichen lang sein.",
                             En = "Password must be between 6 and 20 characters long.",
@@ -6472,7 +6496,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 527,
+                            Id = 529,
                             Cz = "Neplatné staré heslo",
                             De = "Ungültiges altes Passwort",
                             En = "Invalid old password",
@@ -6484,7 +6508,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 528,
+                            Id = 530,
                             Cz = "Heslo úspěšně aktualizováno",
                             De = "Passwort erfolgreich aktualisiert",
                             En = "Password updated successfully",
@@ -6496,7 +6520,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 529,
+                            Id = 531,
                             Cz = "Aktualizace hesla se nezdařila",
                             De = "Passwortaktualisierung fehlgeschlagen",
                             En = "Password update failed",
@@ -6508,7 +6532,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 530,
+                            Id = 532,
                             Cz = "Máte aktivní události. Zrušte je před smazáním profilu.",
                             De = "Sie haben aktive Ereignisse. Bitte stornieren Sie diese, bevor Sie Ihr Profil löschen.",
                             En = "You have active events. Please cancel them before deleting your profile.",
@@ -6520,7 +6544,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 531,
+                            Id = 533,
                             Cz = "Uživatelský profil úspěšně smazán",
                             De = "Benutzerprofil erfolgreich gelöscht",
                             En = "User profile deleted successfully",
@@ -6532,7 +6556,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 532,
+                            Id = 534,
                             Cz = "Typy událostí úspěšně načteny",
                             De = "Ereignistypen erfolgreich abgerufen",
                             En = "Event types successfully retrieved",
@@ -6544,7 +6568,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 533,
+                            Id = 535,
                             Cz = "Nebyly nalezeny žádné typy událostí.",
                             De = "Keine Ereignistypen gefunden.",
                             En = "No event types found.",
@@ -6556,7 +6580,7 @@ namespace EventMaster.Migrations
                         },
                         new
                         {
-                            Id = 534,
+                            Id = 536,
                             Cz = "Místa úspěšně načtena",
                             De = "Orte erfolgreich abgerufen",
                             En = "Locations successfully retrieved",

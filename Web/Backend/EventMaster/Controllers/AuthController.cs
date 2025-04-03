@@ -76,7 +76,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return BadRequest(new
                 {
-                    Type = "InvalidEmail",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
 
@@ -87,7 +87,7 @@ namespace EventMaster.Controllers
             {
                 return Ok(new
                 {
-                    Type = "TwoFactorAuth",
+                    Type = "2fa_required",
                     Message = "Two-factor authentication required",
                     UserId = user.Id,
                     RequiresTwoFactor = true
@@ -97,7 +97,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "InvalidPassword",
+                    Type = "invalid_password",
                     Message = "Invalid password"
                 });
             }
@@ -105,7 +105,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "AccountLocked",
+                    Type = "account_locked",
                     Message = "Account locked. Please try again later."
                 });
             }
@@ -114,7 +114,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "EmailNotConfirmed",
+                    Type = "confirm_email",
                     Message = "Please confirm your email to login"
                 });
             }
@@ -124,7 +124,7 @@ namespace EventMaster.Controllers
             {
                 return Ok(new
                 {
-                    Type = "TwoFactorAuth",
+                    Type = "2fa_required",
                     Message = "Two-factor authentication required",
                     UserId = user.Id,
                     RequiresTwoFactor = true
@@ -134,7 +134,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "AccountLocked",
+                    Type = "account_locked",
                     Message = "Account locked. Please try again later."
                 });
             }
@@ -143,7 +143,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "EmailNotConfirmed",
+                    Type = "confirm_email",
                     Message = "Please confirm your email to login"
                 });
             }
@@ -154,7 +154,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "login_success_exclamation",
                 Message = "Logged in successfully",
                 AccessToken = token,
             });
@@ -173,7 +173,11 @@ namespace EventMaster.Controllers
 
             if (user == null)
             {
-                return NotFound("User not found");
+                return NotFound(new
+                {
+                    Type = "user_not_found_short",
+                    Message = "User not found"
+                });
             }
 
             var isValidCode = await _userManager.VerifyTwoFactorTokenAsync(
@@ -188,7 +192,11 @@ namespace EventMaster.Controllers
 
                 if (!recoveryCodeResult.Succeeded)
                 {
-                    return Unauthorized("Invalid verification code");
+                    return Unauthorized(new
+                    {
+                        Type = "invalid_verification_code_2fa",
+                        Message = "Invalid verification code"
+                    });
                 }
             }
 
@@ -198,7 +206,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "login_success_exclamation",
                 Message = "Logged in successfully",
                 AccessToken = token,
             });
@@ -217,7 +225,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "role_not_exist",
                     Message = "Role does not exist"
                 });
             }
@@ -226,7 +234,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "EmailError",
+                    Type = "email_in_use",
                     Message = $"Email is already in use"
                 });
             }
@@ -235,7 +243,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "InvalidUsername",
+                    Type = "username_spaces",
                     Message = "Username cannot contain consecutive spaces."
                 });
             }
@@ -285,7 +293,7 @@ namespace EventMaster.Controllers
 
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "register_success",
                     Message = "Registered successfully! Please confirm your email to login.",
                 });
             }
@@ -297,11 +305,19 @@ namespace EventMaster.Controllers
         public async Task<IActionResult> ConfirmEmail(string userId, string token)
         {
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
-                return BadRequest("User ID and token are required");
+                return BadRequest(new
+                {
+                    Type = "user_id_token_required",
+                    Message = "User ID and token are required"
+                });
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
-                return NotFound($"User with ID '{userId}' not found.");
+                return NotFound(new
+                {
+                    Type = "user_not_found_short",
+                    Message = $"User with ID '{userId}' not found."
+                });
 
             // Decode the token
             var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
@@ -310,7 +326,11 @@ namespace EventMaster.Controllers
             var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
 
             if (!result.Succeeded)
-                return BadRequest("Error confirming your email. Please try again.");
+                return BadRequest(new
+                {
+                    Type = "email_confirmation_failed",
+                    Message = "Error confirming your email. Please try again."
+                });
 
             var returnPage = """
                 <!DOCTYPE html>
@@ -335,48 +355,92 @@ namespace EventMaster.Controllers
         public async Task<IActionResult> VerifyPhone(string userId, string phoneToken, string phoneNumber)
         {
             if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(phoneToken) || string.IsNullOrEmpty(phoneNumber))
-                return BadRequest("User ID, phone token, and phone number are required");
+                return BadRequest(new
+                {
+                    Type = "user_id_token_required",
+                    Message = "User ID, phone token, and phone number are required"
+                });
 
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
-                return NotFound($"User with ID '{userId}' not found.");
+                return NotFound(new
+                {
+                    Type = "user_not_found_short",
+                    Message = $"User with ID '{userId}' not found."
+                });
 
             var result = await _userManager.ChangePhoneNumberAsync(user, phoneNumber, phoneToken);
 
             if (!result.Succeeded)
-                return BadRequest("Error verifying your phone number. Please try again.");
+                return BadRequest(new
+                {
+                    Type = "phone_verify_error",
+                    Message = "Error verifying your phone number. Please try again."
+                });
 
-            return Ok(new { message = "Thank you for verifying your phone number. You can now login to your account." });
+            return Ok(new
+            {
+                Type = "phone_verify_success",
+                Message = "Thank you for verifying your phone number. You can now login to your account."
+            });
         }
 
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(string email)
         {
             if (string.IsNullOrEmpty(email))
-                return BadRequest("Email is required");
+                return BadRequest(new
+                {
+                    Type = "email_required",
+                    Message = "Email is required"
+                });
             var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
-                return NotFound($"User with email '{email}' not found.");
+                return NotFound(new
+                {
+                    Type = "user_not_found_short",
+                    Message = $"User with email '{email}' not found."
+                });
             var token = await _userManager.GeneratePasswordResetTokenAsync(user);
             token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var callbackUrl = Url.Action("ResetPassword", "Auth", new { email, token }, Request.Scheme);
             await _emailService.SendPasswordReset(email, callbackUrl);
-            return Ok(new { message = "Password reset link has been sent to your email." });
+            return Ok(new
+            {
+                Type = "password_reset_link",
+                Message = "Password reset link has been sent to your email."
+            });
         }
 
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(string email, string token, string password)
         {
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(password))
-                return BadRequest("Email, token, and password are required");
+                return BadRequest(new
+                {
+                    Type = "email_token_password_required",
+                    Message = "Email, token, and password are required"
+                });
             var user = await _userManager.FindByEmailAsync(email);
             if (user == null)
-                return NotFound($"User with email '{email}' not found.");
+                return NotFound(new
+                {
+                    Type = "user_not_found_short",
+                    Message = $"User with email '{email}' not found."
+                });
             var decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
             var result = await _userManager.ResetPasswordAsync(user, decodedToken, password);
             if (!result.Succeeded)
-                return BadRequest("Error resetting your password. Please try again.");
-            return Ok(new { message = "Password reset successfully. You can now login to your account." });
+                return BadRequest(new
+                {
+                    Type = "password_reset_error",
+                    Message = "Error resetting your password. Please try again."
+                });
+            return Ok(new
+            {
+                Type = "password_reset_success",
+                Message = "Password reset successfully. You can now login to your account."
+            });
         }
 
         [HttpPost("logout")]
@@ -394,7 +458,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "Error",
+                        Type = "unexpected_error",
                         ex.Message
                     });
                 }
@@ -406,7 +470,7 @@ namespace EventMaster.Controllers
             }
             return Ok(new
             {
-                Type = "Success",
+                Type = "logout_success",
                 Message = "Logged out successfully"
             });
         }
@@ -424,7 +488,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "TokenError",
+                    Type = "no_token",
                     Message = "No token provided"
                 });
             }
@@ -440,7 +504,7 @@ namespace EventMaster.Controllers
                 var accessToken = _tokenService.GenerateAccessToken(userSession.User);
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "token_refresh_success",
                     Message = "Token refreshed successfully",
                     AccessToken = accessToken
                 });
@@ -449,7 +513,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "TokenError",
+                    Type = "invalid_token",
                     Message = $"Invalid token: {ex.Message}"
                 });
             }
@@ -478,7 +542,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'Error',
+                                type: 'external_login_error',
                                 message: 'Error loading external login information'
                         }}, '*');
                         window.close();
@@ -506,7 +570,7 @@ namespace EventMaster.Controllers
                     var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'Error',
+                                type: 'external_provider_error',
                                 message: 'Error logging in with external provider'
                         }}, '*');
                         window.close();
@@ -524,7 +588,7 @@ namespace EventMaster.Controllers
                     var res1 = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'RemovedLoginMethodError',
+                                type: 'login_method_removed',
                                 message: 'This login method has been removed from the account.'
                         }}, '*');
                         window.close();
@@ -540,7 +604,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                 <script>
                     window.opener.postMessage({{
-                            type: 'Success',
+                            type: 'login_success_exclamation',
                             message: 'Logged in successfully',
                             accessToken: '{token}'
                     }}, '*');
@@ -553,7 +617,7 @@ namespace EventMaster.Controllers
             var res = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'Error',
+                                type: 'external_provider_error',
                                 message: 'Error logging in with external provider'
                         }}, '*');
                         window.close();

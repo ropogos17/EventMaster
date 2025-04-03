@@ -15,10 +15,12 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { fetchUserProfile, setIsLoading } from "../../../store/user/slice";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { enqueueSnackbar } from "notistack";
+import { l } from "../../utils/translate.ts";
 
 const LoginPage = () => {
+  const { dictionary } = useAppSelector((state) => state.user);
   const [error, setError] = useState<string | null>(null);
   const [twoFaUserId, setTwoFaUserId] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -49,11 +51,11 @@ const LoginPage = () => {
       if (axios.isAxiosError(e)) {
         setError(
           e?.status === 400
-            ? "Az alábbi e-mail címmel nincs fiók regisztrálva!"
-            : "Hibás  jelszó!",
+            ? l(dictionary, "email_not_registered")
+            : l(dictionary, "wrong_password"),
         );
       } else {
-        alert("Egyéb hiba történt!");
+        alert(l(dictionary, "other_error"));
       }
     }
   };
@@ -69,7 +71,7 @@ const LoginPage = () => {
       >;
 
       if (twoFaCode.trim().length === 0) {
-        setError("Kérem adja meg a kódot!");
+        setError(l(dictionary, "enter_code"));
         return;
       }
 
@@ -89,7 +91,7 @@ const LoginPage = () => {
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        setError(e?.response?.data?.message);
+        setError(l(dictionary, e?.response?.data?.type));
       }
     }
     dispatch(setIsLoading(false));
@@ -113,7 +115,7 @@ const LoginPage = () => {
       };
 
       if (accessToken) {
-        enqueueSnackbar("Sikeres bejelentkezés!", {
+        enqueueSnackbar(l(dictionary, "login_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -122,7 +124,11 @@ const LoginPage = () => {
         navigate("/");
       } else {
         enqueueSnackbar(
-          `A ${provider.charAt(0).toUpperCase()}${provider.slice(1)} nincs összekötve egy külső fiókkal sem!`,
+          provider === "google"
+            ? l(dictionary, "google_not_connected")
+            : provider === "facebook"
+              ? l(dictionary, "facebook_not_connected")
+              : l(dictionary, "microsoft_not_connected"),
           {
             variant: "error",
             autoHideDuration: 5000,
@@ -156,7 +162,7 @@ const LoginPage = () => {
             fontSize: "1.7rem",
           }}
         >
-          Bejelentkezés
+          {l(dictionary, "login_title")}
         </Title>
         {error && <span className={styles["danger-text"]}>{error}</span>}
       </div>
@@ -167,7 +173,7 @@ const LoginPage = () => {
             <form className={styles["form"]} onSubmit={login} method="POST">
               <div className={styles["form-group"]}>
                 <label htmlFor="email" className={styles["form-label"]}>
-                  E-mail cím
+                  {l(dictionary, "email")}
                 </label>
                 <Input
                   type="email"
@@ -182,7 +188,7 @@ const LoginPage = () => {
               </div>
               <div className={styles["form-group"]}>
                 <label htmlFor="password" className={styles["form-label"]}>
-                  Jelszó
+                  {l(dictionary, "password")}
                 </label>
                 <Input
                   type="password"
@@ -206,7 +212,7 @@ const LoginPage = () => {
                 }}
                 buttonEvent={() => {}}
               >
-                Bejelentkezés
+                {l(dictionary, "login_title")}
               </Button>
             </form>
 
@@ -276,7 +282,7 @@ const LoginPage = () => {
                 }}
                 buttonEvent={() => {}}
               >
-                Regisztráció
+                {l(dictionary, "register_title")}
               </Button>
             </Link>
           </>
@@ -285,8 +291,7 @@ const LoginPage = () => {
             <form className={styles["form"]} onSubmit={twoFaLogin}>
               <div className={styles["form-group"]}>
                 <label htmlFor="twoFaCode" className={styles["form-label"]}>
-                  A bejelentkezéshez írja be a 6 számjegyű kódot az autentikátor
-                  alkalmazásból!
+                  {l(dictionary, "enter_auth_code")}
                 </label>
                 <Input
                   type="number"
@@ -309,7 +314,7 @@ const LoginPage = () => {
                 }}
                 buttonEvent={() => {}}
               >
-                Belépés
+                {l(dictionary, "login_button")}
               </Button>
             </form>
           </>

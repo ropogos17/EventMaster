@@ -33,7 +33,7 @@ namespace EventMaster.Controllers
             var dictionary = await _context.Translations.ToListAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "dictionary_loaded",
                 Message = "Dictionary loaded successfully",
                 Data = dictionary
             });
@@ -46,7 +46,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "Error",
+                    Type = "language_required",
                     Message = "Language is required"
                 });
             }
@@ -56,16 +56,28 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "Error",
+                    Type = "invalid_language_code",
                     Message = "Invalid language code"
                 });
             }
 
             var dictionary = await _context.Translations.ToListAsync();
-            var translations = GetTranslations(dictionary, lang);
+            IEnumerable<object> translations = [];
+            try
+            {
+                translations = GetTranslations(dictionary, lang);
+            }
+            catch (Exception)
+            {
+                return BadRequest(new
+                {
+                    Type = "invalid_language_code",
+                    Message = "Invalid language code"
+                });
+            }
             return Ok(new
             {
-                Type = "Success",
+                Type = "dictionary_loaded",
                 Message = "Dictionary loaded successfully",
                 Lang = lang,
                 Data = translations
@@ -77,43 +89,43 @@ namespace EventMaster.Controllers
         {
             return lang switch
             {
-                "Hu" => dictionary.Select(x => new
+                "hu" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.Hu
                 }),
-                "En" => dictionary.Select(x => new
+                "en" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.En
                 }),
-                "De" => dictionary.Select(x => new
+                "de" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.De
                 }),
-                "It" => dictionary.Select(x => new
+                "it" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.It
                 }),
-                "Cz" => dictionary.Select(x => new
+                "cz" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.Cz
                 }),
-                "Ru" => dictionary.Select(x => new
+                "ru" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,
                     Value = x.Ru
                 }),
-                "Jp" => dictionary.Select(x => new
+                "jp" => dictionary.Select(x => new
                 {
                     x.Id,
                     x.Key,

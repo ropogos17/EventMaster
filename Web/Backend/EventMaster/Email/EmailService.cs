@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using EventMaster.Email.Models;
+using EventMaster.Data;
 
 namespace EventMaster.Email.Services
 {
@@ -13,11 +14,13 @@ namespace EventMaster.Email.Services
     {
         private readonly EmailSettings _emailSettings;
         private readonly ILogger<EmailService> _logger;
+        private readonly EventMasterDbContext _context;
 
-        public EmailService(IOptions<EmailSettings> emailSettings, ILogger<EmailService> logger)
+        public EmailService(IOptions<EmailSettings> emailSettings, ILogger<EmailService> logger, EventMasterDbContext context)
         {
             _emailSettings = emailSettings.Value;
             _logger = logger;
+            _context = context;
         }
 
         public async Task SendEmailAsync(string to, string subject, string body, string fromEmail, string fromName, bool isHtml = true)

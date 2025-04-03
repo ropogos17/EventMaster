@@ -9,7 +9,7 @@ import Button from "../Button/Button.tsx";
 import PendingEventServiceList from "../PendingEventServiceList/PendingEventServiceList.tsx";
 import Modal from "../Modal/Modal.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { enqueueSnackbar } from "notistack";
 import axios from "axios";
 import {
@@ -17,6 +17,7 @@ import {
   setIsLoading,
 } from "../../../store/user/slice.ts";
 import { Link } from "react-router-dom";
+import { l } from "../../utils/translate.ts";
 
 type PendingClientEventProps = {
   event: PendingEvent;
@@ -31,6 +32,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
   setChosenPendingEvent,
   setChosenSignedEvent,
 }) => {
+  const { dictionary } = useAppSelector((state) => state.user);
   const deleteModalRef = useRef<HTMLDialogElement | null>(null);
   const dispatch = useAppDispatch();
 
@@ -40,7 +42,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
     try {
       const res = await axiosInstance.delete(`api/client/event/${event.id}`);
       if (res.status === 200) {
-        enqueueSnackbar("Esemény törlése sikeres!", {
+        enqueueSnackbar(l(dictionary, "event_delete_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -50,18 +52,18 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
     } catch (e) {
       if (axios.isAxiosError(e)) {
         if (e?.status === 401 || e?.status === 404) {
-          enqueueSnackbar("Kérem jelentkezzen be!", {
+          enqueueSnackbar(l(dictionary, "please_login"), {
             variant: "error",
             autoHideDuration: 5000,
           });
         } else if (e?.status === 400 || e?.status === 422) {
-          enqueueSnackbar(e?.response?.data?.message, {
+          enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
             variant: "error",
             autoHideDuration: 5000,
           });
         }
       } else {
-        enqueueSnackbar("Hiba történt a törlés során!", {
+        enqueueSnackbar(l(dictionary, "delete_error"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -76,13 +78,13 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
     <>
       <Modal
         modalRef={deleteModalRef}
-        title={"Biztos benne?"}
+        title={l(dictionary, "please_login")}
         maxWidth={400}
         type={"bookedEvent"}
       >
         <form onSubmit={deleteEvent} className={styles["modal-container"]}>
           <h2 className={styles["account-delete-danger"]}>
-            A művelet nem visszavonható!
+            {l(dictionary, "action_irreversible")}
           </h2>
           <div className={styles["modal-buttons"]}>
             <Button
@@ -96,7 +98,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Mégsem
+              {l(dictionary, "cancel")}
             </Button>
             <Button
               buttonEvent={() => {}}
@@ -107,7 +109,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Törlés
+              {l(dictionary, "delete")}
             </Button>
           </div>
         </form>
@@ -116,7 +118,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
       <div className={styles["container"]}>
         <div className={styles["item"]}>
           <span>
-            <b>Rendezvény típusa:</b> {event.eventType}
+            <b>{l(dictionary, "event_type_form")}</b> {event.eventType}
           </span>
         </div>
         <div className={styles["offer-button"]}>
@@ -129,21 +131,26 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
                 padding: "0.5rem 0.8rem",
               }}
             >
-              Árajánlatok megtekintése
+              {l(dictionary, "view_quotes")}
             </Button>
           </Link>
         </div>
         <div className={styles["item"]}>
-          <h2 className={styles["item-title"]}>Helyszín és időpont</h2>
+          <h2 className={styles["item-title"]}>
+            {l(dictionary, "venue_and_time")}
+          </h2>
           <span>
-            <b>Esemény dátuma:</b>{" "}
+            <b>{l(dictionary, "event_date_colon")}</b>{" "}
             {new Date(event.placeAndDate.date).toLocaleDateString()}
           </span>
           <span>
-            <b>Preferált település:</b> {event.placeAndDate?.preferredCity}
+            <b>{l(dictionary, "preferred_location")}</b>{" "}
+            {event.placeAndDate?.preferredCity}
           </span>
           <span>
-            <b>Férőhely:</b> {event.placeAndDate?.preferredCapacity} fő
+            <b>{l(dictionary, "capacity")}</b>{" "}
+            {event.placeAndDate?.preferredCapacity}{" "}
+            {l(dictionary, "number_of_people")}
           </span>
         </div>
         <div className={styles["item"]}>
@@ -158,7 +165,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
               padding: "0.5rem 1.2rem",
             }}
           >
-            Törlés
+            {l(dictionary, "cancel")}
           </Button>
           <Button
             buttonEvent={() => {
@@ -172,7 +179,7 @@ const PendingClientEvent: React.FC<PendingClientEventProps> = ({
               padding: "0.5rem 1.2rem",
             }}
           >
-            Bezárás
+            {l(dictionary, "close")}
           </Button>
         </div>
       </div>

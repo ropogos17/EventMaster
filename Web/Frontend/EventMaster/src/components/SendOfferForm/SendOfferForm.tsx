@@ -14,6 +14,7 @@ import toast, { Toaster } from "react-hot-toast";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus } from "@fortawesome/free-solid-svg-icons";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type SendOfferFormProps = {
   event: PendingEvent;
@@ -22,7 +23,7 @@ type SendOfferFormProps = {
 
 const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
   const dispatch = useAppDispatch();
-  const { user, chats } = useAppSelector((state) => state.user);
+  const { user, chats, dictionary } = useAppSelector((state) => state.user);
   const navigate = useNavigate();
   const [gifts, setGifts] = useState<string[] | null>(null);
   const danger = (message: string) => {
@@ -68,7 +69,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
         .map(([key]) => key);
 
       if (emptyFields.length > 0) {
-        danger("Minden mező kitöltése kötelező!");
+        danger(l(dictionary, "all_fields_required"));
         return;
       }
 
@@ -76,7 +77,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
 
       // Check date
       if (combinedDate < new Date()) {
-        danger("Az esemény dátuma nem lehet a múltban!");
+        danger(l(dictionary, "past_date_error"));
         return;
       }
 
@@ -93,7 +94,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
       );
 
       if (res.status === 200) {
-        enqueueSnackbar("Sikeres árajánlatleadás!", {
+        enqueueSnackbar(l(dictionary, "quote_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -104,10 +105,13 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
     } catch (e) {
       if (axios.isAxiosError(e)) {
         if (e.status === 401) {
-          danger("Kérem jelentkezzen be!");
+          danger(l(dictionary, "please_login"));
           navigate("/auth/login");
         } else {
-          danger(e?.response?.data?.message || "Egyéb hiba történt!");
+          danger(
+            l(dictionary, e?.response?.data?.type) ||
+              l(dictionary, "other_error"),
+          );
         }
       }
     }
@@ -119,7 +123,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
       <Toaster position={"bottom-center"} />
       <div className={styles["item"]}>
         <span>
-          <b>Rendezvény típusa:</b> {event.eventType}
+          <b>{l(dictionary, "event_type_colon")}</b> {event.eventType}
         </span>
       </div>
       <div className={styles["offer-button"]}>
@@ -132,7 +136,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
               padding: "0.5rem 0.8rem",
             }}
           >
-            Árajánlatok megtekintése
+            {l(dictionary, "view_quotes")}
           </Button>
         </Link>
       </div>
@@ -141,7 +145,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
           <PendingEventServiceList event={event} type={"Organizer"} />
         </div>
         <div className={styles["item"]}>
-          <h2 className={styles["item-title"]}>Ajándékok</h2>
+          <h2 className={styles["item-title"]}>{l(dictionary, "gifts")}</h2>
           <div className={styles["gifts"]}>
             {gifts?.map((gift) => (
               <ServiceCard
@@ -182,7 +186,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
                 padding: "0.5rem 2rem",
               }}
             >
-              Chat
+              {l(dictionary, "chat")}
             </Button>
             <Button
               type={"submit"}
@@ -193,7 +197,7 @@ const SendOfferForm: React.FC<SendOfferFormProps> = ({ event, modalRef }) => {
                 padding: "0.5rem 2rem",
               }}
             >
-              Küldés
+              {l(dictionary, "send")}
             </Button>
           </div>
         </div>

@@ -56,14 +56,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -75,7 +75,7 @@ namespace EventMaster.Controllers
             }).ToList();
             return Ok(new
             {
-                Type = "Success",
+                Type = "chats_fetched",
                 Message = "Chats fetched successfully.",
                 Chats = chats.Select(c =>
                 {
@@ -100,7 +100,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -109,7 +109,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var userRole = _userManager.GetRolesAsync(user).Result[0];
@@ -117,7 +117,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "not_authorized_chat",
                     Message = "The account is not authorized to create chats."
                 });
             }
@@ -129,7 +129,7 @@ namespace EventMaster.Controllers
                 await _chatService.MarkMessagesAsRead(chatId, userId);
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "messages_fetched",
                     Message = "Messages fetched successfully.",
                     Messages = messages
                 });
@@ -138,7 +138,7 @@ namespace EventMaster.Controllers
             {
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "chat_not_found",
                     Message = "Chat not found."
                 });
             }
@@ -146,7 +146,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "no_chat_access",
                     Message = "User does not have access to this chat."
                 });
             }
@@ -154,7 +154,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "Error",
+                    Type = "unexpected_error",
                     ex.Message
                 });
             }
@@ -173,7 +173,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -182,7 +182,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var userRole = _userManager.GetRolesAsync(user).Result[0];
@@ -190,7 +190,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "not_authorized_chat",
                     Message = "The account is not authorized to create chats."
                 });
             }
@@ -199,7 +199,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "MissingMessageError",
+                    Type = "message_required",
                     Message = "Message is required."
                 });
             }
@@ -220,14 +220,14 @@ namespace EventMaster.Controllers
                 if (partner == null || partner.IsDeleted)
                     return NotFound(new
                     {
-                        Type = "NotFound",
+                        Type = "partner_not_found",
                         Message = "The partner was not found."
                     });
                 if (partner.Id == userId)
                 {
                     return BadRequest(new
                     {
-                        Type = "OwnChatError",
+                        Type = "no_self_chat",
                         Message = "You cannot create a chat with yourself."
                     });
                 }
@@ -237,7 +237,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "PartnerError",
+                        Type = "invalid_partner",
                         Message = "Invalid partner."
                     });
                 }
@@ -246,7 +246,7 @@ namespace EventMaster.Controllers
                     var newChat = await _chatService.CreateClientOrganizerChatWithMessage(clientId, organizerId.Value, createChatDto.Message, userId);
                     return Ok(new
                     {
-                        Type = "Success",
+                        Type = "chat_created",
                         Message = "Chat created successfully.",
                         Chat = newChat
                     });
@@ -255,7 +255,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "Error",
+                        Type = "unexpected_error",
                         ex.Message
                     });
                 }
@@ -267,7 +267,7 @@ namespace EventMaster.Controllers
                     var newChat = await _chatService.CreateSupportChatWithMessage(userId, createChatDto.Message);
                     return Ok(new
                     {
-                        Type = "Success",
+                        Type = "chat_created",
                         Message = "Chat created successfully.",
                         Chat = newChat
                     });
@@ -276,7 +276,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "Error",
+                        Type = "unexpected_error",
                         ex.Message
                     });
                 }
@@ -295,14 +295,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var roles = await _userManager.GetRolesAsync(user);
@@ -311,7 +311,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "not_authorized_message",
                     Message = "The account is not authorized to send messages."
                 });
             }
@@ -323,7 +323,7 @@ namespace EventMaster.Controllers
 
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "message_sent",
                     Message = "Message sent successfully.",
                     ChatMessage = message
                 });
@@ -332,7 +332,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "Error",
+                    Type = "unexpected_error",
                     ex.Message
                 });
             }
@@ -345,7 +345,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -354,7 +354,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var userRole = _userManager.GetRolesAsync(user).Result[0];
@@ -362,14 +362,14 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "Unauthorized",
+                    Type = "not_authorized_unread",
                     Message = "The account is not authorized to get unread messages count."
                 });
             }
             var unreadMessagesCount = await _chatService.GetUnreadMessagesCount(userId);
             return Ok(new
             {
-                Type = "Success",
+                Type = "unread_fetched",
                 Message = "Unread messages count fetched successfully.",
                 UnreadMessagesCount = unreadMessagesCount
             });

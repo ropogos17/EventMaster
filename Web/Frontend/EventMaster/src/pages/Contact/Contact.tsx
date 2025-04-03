@@ -8,7 +8,8 @@ import Button from "../../components/Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { enqueueSnackbar } from "notistack";
 import { setIsLoading } from "../../../store/user/slice.ts";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 type validationErrors = {
   name?: string;
@@ -17,6 +18,7 @@ type validationErrors = {
 };
 
 const Contact = () => {
+  const { dictionary } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const [validationErrors, setValidationErrors] =
     useState<validationErrors | null>(null);
@@ -38,7 +40,10 @@ const Contact = () => {
       setValidationErrors((prevErrors) => ({
         ...prevErrors,
         ...Object.fromEntries(
-          emptyFields.map((field) => [field, "Minden mező megadása kötelező!"]),
+          emptyFields.map((field) => [
+            field,
+            l(dictionary, "all_fields_mandatory"),
+          ]),
         ),
       }));
       return;
@@ -49,7 +54,7 @@ const Contact = () => {
     if (!emailRegex.test(email)) {
       setValidationErrors((prevErrors) => ({
         ...prevErrors,
-        email: "Kérem rendes email címet adjon meg!",
+        email: l(dictionary, "enter_valid_email"),
       }));
     }
 
@@ -62,7 +67,7 @@ const Contact = () => {
       });
       if (res.status === 200) {
         form?.reset();
-        enqueueSnackbar("Üzenet elküldése sikeres!", {
+        enqueueSnackbar(l(dictionary, "message_sent_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -75,7 +80,9 @@ const Contact = () => {
     <>
       <div className={styles["container"]}>
         <div className={styles["content"]}>
-          <Title styles={{ fontSize: "1.8rem" }}>Kapcsolat</Title>
+          <Title styles={{ fontSize: "1.8rem" }}>
+            {l(dictionary, "contact")}
+          </Title>
           <ContactInfos
             contactData={{
               email: "info@eventmaster.de",
@@ -88,11 +95,11 @@ const Contact = () => {
       <form className={styles["contact-form"]} onSubmit={onSubmit}>
         <div className={styles["content"]}>
           <div className={styles["form-group"]}>
-            <h2>Üzenj nekünk!</h2>
+            <h2>{l(dictionary, "message_us")}</h2>
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="name" className={styles["form-label"]}>
-              Név
+              {l(dictionary, "name")}
             </label>
             <Input
               type="text"
@@ -115,7 +122,7 @@ const Contact = () => {
 
           <div className={styles["form-group"]}>
             <label htmlFor="email" className={styles["form-label"]}>
-              E-mail cím
+              {l(dictionary, "email")}
             </label>
             <Input
               type="email"
@@ -138,7 +145,7 @@ const Contact = () => {
 
           <div className={styles["form-group"]}>
             <label htmlFor="message" className={styles["form-label"]}>
-              Üzenet
+              {l(dictionary, "message")}
             </label>
             <Textarea
               name={"message"}
@@ -168,7 +175,7 @@ const Contact = () => {
                 padding: "0.5rem 0.8rem",
               }}
             >
-              Küldés
+              {l(dictionary, "send")}
             </Button>
           </div>
         </div>

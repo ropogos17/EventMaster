@@ -23,6 +23,7 @@ import { enqueueSnackbar } from "notistack";
 import Modal from "../Modal/Modal.tsx";
 import Input from "../Input/Input.tsx";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type SignedEventEditProps = {
   event?: SignedEvent | null;
@@ -36,7 +37,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
   setChosenSignedEvent,
 }) => {
   const { locations } = useAppSelector((state) => state.events);
-  const { user, chats } = useAppSelector((state) => state.user);
+  const { user, chats, dictionary } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const invoiceRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
@@ -85,7 +86,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
       const combinedDate = new Date(`${date}T${time}`);
       // Check date
       if (combinedDate < new Date()) {
-        danger("Az esemény dátuma nem lehet a múltban!");
+        danger(l(dictionary, "past_date_error"));
         return;
       }
 
@@ -101,7 +102,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
 
       if (res.status === 200) {
         dispatch(fetchEvents({ role: user?.role || "" }));
-        enqueueSnackbar("Sikeres mentés!", {
+        enqueueSnackbar(l(dictionary, "save_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -112,7 +113,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         if (e.status === 401) {
           navigate("/auth/login");
         } else {
-          danger(e?.response?.data?.message);
+          danger(l(dictionary, e?.response?.data?.type));
         }
       }
     }
@@ -127,7 +128,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
         {},
       );
       if (res.status === 200) {
-        success("Esemény sikeresen kifizetve!");
+        success(l(dictionary, "event_paid_success"));
         dispatch(fetchEvents({ role: user?.role || "" }));
         if (setChosenSignedEvent) setChosenSignedEvent(res?.data?.event);
         payModalRef?.current?.close();
@@ -139,7 +140,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
         } else {
-          danger(e?.response?.data?.message);
+          danger(l(dictionary, e?.response?.data?.type));
         }
       }
     }
@@ -159,14 +160,14 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
           formData,
         );
         dispatch(fetchEvents({ role: user?.role || "" }));
-        success("Sikeres számlabeküldés!");
+        success(l(dictionary, "invoice_success"));
       } catch (e) {
         if (axios.isAxiosError(e)) {
           if (e.status === 401) {
             navigate("/auth/login");
             dispatch({ type: "LOGOUT" });
           } else {
-            danger(e?.response?.data?.message);
+            danger(l(dictionary, e?.response?.data?.type));
           }
         }
       }
@@ -201,13 +202,13 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
     <form onSubmit={saveLocationAndAppointment} className={styles["container"]}>
       <Modal
         modalRef={payModalRef}
-        title={"Biztos benne?"}
+        title={l(dictionary, "are_you_sure")}
         maxWidth={400}
         type={"bookedEvent"}
       >
         <div className={styles["modal-container"]}>
           <h2 className={styles["account-delete-danger"]}>
-            A művelet nem visszavonható!
+            {l(dictionary, "action_irreversible")}
           </h2>
           <div className={styles["modal-buttons"]}>
             <Button
@@ -221,7 +222,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Mégsem
+              {l(dictionary, "cancel")}
             </Button>
             <Button
               buttonEvent={async () => await payEvent()}
@@ -231,7 +232,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Fizetés megerősítése
+              {l(dictionary, "confirm_payment")}
             </Button>
           </div>
         </div>
@@ -281,10 +282,9 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
             margin: "0.3rem 0 0 0",
           }}
         >
-          Számla{" "}
           {currentEvent?.hadUploadedInvoiceUrlAction?.includes("download")
-            ? "megtekintése"
-            : "beküldése"}
+            ? l(dictionary, "view_invoice")
+            : l(dictionary, "submit_invoice")}
         </Button>
       </div>
       <div className={styles["section"]}>
@@ -357,7 +357,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
             padding: "0.5rem 2rem",
           }}
         >
-          Chat
+          {l(dictionary, "chat")}
         </Button>
         <Button
           type={"submit"}
@@ -368,7 +368,7 @@ const SignedEventEdit: React.FC<SignedEventEditProps> = ({
             padding: "0.5rem 2rem",
           }}
         >
-          Mentés
+          {l(dictionary, "save")}
         </Button>
       </div>
     </form>

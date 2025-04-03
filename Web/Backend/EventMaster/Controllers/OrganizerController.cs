@@ -54,7 +54,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -70,7 +70,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -79,7 +79,7 @@ namespace EventMaster.Controllers
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -96,7 +96,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
 
@@ -165,7 +165,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Organizer profile requested for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "organizer_profile_data",
                 Message = "Organizer profile data",
                 Organizer = organizerProfile
             });
@@ -188,7 +188,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -198,7 +198,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -206,7 +206,7 @@ namespace EventMaster.Controllers
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -215,7 +215,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
 
@@ -233,19 +233,19 @@ namespace EventMaster.Controllers
                     if (string.IsNullOrWhiteSpace(eventType))
                         return BadRequest(new
                         {
-                            Type = "BadRequest",
+                            Type = "invalid_event_type_fields",
                             Message = "Invalid event type data. Please provide all required fields."
                         });
                     if (eventType.Length < 3 || eventType.Length > 50)
                         return BadRequest(new
                         {
-                            Type = "BadRequest",
+                            Type = "invalid_event_type_length",
                             Message = "Invalid event type data. The event type must be between 3 and 50 characters."
                         });
                     if (eventType.All(c => !char.IsLetter(c)))
                         return BadRequest(new
                         {
-                            Type = "BadRequest",
+                            Type = "invalid_event_type_content",
                             Message = "Invalid event type data. The event type must contain at least one letter."
                         });
 
@@ -272,6 +272,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile updated for user: {0}", user.UserName);
             return Ok(new
             {
+                Type = "organizer_profile_updated",
                 Message = "Organizer profile updated successfully",
                 User = new
                 {
@@ -292,21 +293,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -324,14 +325,14 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
 
             if (organizer.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "invalid_contract_status",
                     Message = "The organizer has events with invalid contract status. Check database."
                 });
 
@@ -426,7 +427,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Organizer events requested for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "organizer_events_data",
                 Message = "Organizer events data",
                 Events = events
             });
@@ -439,28 +440,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -475,13 +476,13 @@ namespace EventMaster.Controllers
             if (@event == null || !(@event.OrganizerId == organizerId || organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)) || @event.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             _logger.LogInformation("Organizer event requested for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "organizer_event_data_fetched",
                 Message = "Organizer event data",
                 Event = new
                 {
@@ -515,28 +516,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -551,13 +552,13 @@ namespace EventMaster.Controllers
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned || @event.Client == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (@event.IsPaid || @event.PayDate != null)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "event_already_paid",
                     Message = "The event is already paid."
                 });
             @event.IsPaid = true;
@@ -570,7 +571,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Event paid for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_paid_success_exclamation",
                 Message = "Event paid successfully",
                 Event = new
                 {
@@ -604,28 +605,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -640,14 +641,14 @@ namespace EventMaster.Controllers
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             var eventService = @event.EventServices?.FirstOrDefault(s => s.Id == eventServiceId);
             if (eventService == null || eventService.EventState == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "eventstate_not_found",
                     Message = "The eventstate was not found."
                 });
             eventService.EventState = await _context.EventStates.FirstOrDefaultAsync(s => s.Name == (eventService.EventState.Name == EventStateType.Pending ? EventStateType.Completed : EventStateType.Pending));
@@ -657,7 +658,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Event state changed for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_state_changed",
                 Message = "Event state changed successfully",
                 Event = new
                 {
@@ -690,28 +691,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
 
@@ -728,7 +729,7 @@ namespace EventMaster.Controllers
                 || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel || @event.Client == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
 
@@ -741,7 +742,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Event canceled for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_canceled_success",
                 Message = "Event canceled successfully",
                 Event = new
                 {
@@ -775,28 +776,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -812,7 +813,7 @@ namespace EventMaster.Controllers
                 || !@event.IsContractSigned || @event.RequestedCancelAt == null || !@event.RequestedCancel || @event.Client == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             @event.RequestedCancel = false;
@@ -824,7 +825,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Event cancel declined for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_cancel_declined_success",
                 Message = "Event cancel declined successfully",
                 Event = new
                 {
@@ -864,28 +865,28 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -901,7 +902,7 @@ namespace EventMaster.Controllers
                 || !@event.IsContractSigned)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
 
@@ -911,7 +912,7 @@ namespace EventMaster.Controllers
                 if (location == null)
                     return NotFound(new
                     {
-                        Type = "NotFound",
+                        Type = "location_not_found",
                         Message = "The location was not found."
                     });
                 @event.Location = location;
@@ -922,7 +923,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Event date and location updated for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_date_location_updated",
                 Message = "Event date and location updated successfully",
                 Event = new
                 {
@@ -963,34 +964,34 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers.FindAsync(organizerId);
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             if (locationData.Name == null || locationData.Address == null || locationData.Capacity == null)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_location_data",
                     Message = "Invalid location data. Please provide all required fields."
                 });
             var location = new Location
@@ -1004,7 +1005,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Location added for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "location_added",
                 Message = "Location added successfully",
                 Location = location
             });
@@ -1033,14 +1034,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -1048,7 +1049,7 @@ namespace EventMaster.Controllers
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -1058,7 +1059,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -1072,38 +1073,38 @@ namespace EventMaster.Controllers
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (offerData.OfferEventServices == null || offerData.OfferEventServices.Count == 0)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_offer_data_service",
                     Message = "Invalid offer data. Please provide at least one service data."
                 });
             if (@event.EventServices.Count != offerData.OfferEventServices.Select(s => s.EventServiceId).Distinct().Count())
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_offer_data_unique",
                     Message = "Invalid offer data. The service data must be unique."
                 });
             if (offerData.OfferEventServices.Any(s => s.Price < 0))
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_offer_data_price",
                     Message = "Invalid offer data. The price must be greater than or equal to zero."
                 });
             offerData.OfferGifts = offerData.OfferGifts.Where(g => !string.IsNullOrWhiteSpace(g)).Select(g => char.ToUpper(g[0]) + g[1..].ToLower()).ToList();
             if (offerData.OfferGifts.Count != offerData.OfferGifts.Distinct().Count())
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "duplicate_gift_data",
                     Message = "Duplicate gift data found. Please provide unique gift data."
                 });
             if (offerData.Date < DateTime.Now)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_offer_data_date",
                     Message = "Invalid offer data. The date must be greater than or equal to the current date."
                 });
 
@@ -1131,7 +1132,7 @@ namespace EventMaster.Controllers
                 if (location == null)
                     return NotFound(new
                     {
-                        Type = "NotFound",
+                        Type = "location_not_found",
                         Message = "The location was not found."
                     });
 
@@ -1180,7 +1181,7 @@ namespace EventMaster.Controllers
                 _logger.LogInformation("Offer added for organizer: {0}", organizer.User.UserName);
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "offer_added_success",
                     Message = "Offer added successfully",
                     Offer = offer
                 });
@@ -1189,7 +1190,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "unexpected_error",
                     ex.Message
                 });
             }
@@ -1202,21 +1203,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -1226,7 +1227,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -1249,13 +1250,13 @@ namespace EventMaster.Controllers
                 || @event.IsContractSigned || !(organizer.EventTypes != null && organizer.EventTypes.Select(x => x.Id).Contains(@event.EventType.Id)))
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             _logger.LogInformation("Event offers requested for organizer: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "offers_found",
                 Message = "Offers found",
                 Offers = @event.Offers.Select(o => new
                 {
@@ -1297,21 +1298,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
 
@@ -1322,7 +1323,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var offer = await _context.Offers
@@ -1335,7 +1336,7 @@ namespace EventMaster.Controllers
             if (offer == null || offer.OrganizerId != organizerId || offer.Event.OrganizerId != null || offer.Event.IsDeleted || offer.Event.IsContractSigned)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "offer_not_found",
                     Message = "The offer was not found."
                 });
 
@@ -1350,7 +1351,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Offer deleted for organizer: {0}", organizer.User.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "offer_deleted",
                 Message = "Offer deleted successfully"
             });
         }
@@ -1362,21 +1363,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -1385,32 +1386,32 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
 
             if (file == null || file.Length == 0)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_data",
                     Message = "Invalid file data. Please provide a file."
                 });
             if (file.Length > 5242880)
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_size",
                     Message = "Invalid file data. The file size must be less than 10MB."
                 });
             if (file.ContentType != "application/pdf")
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_type",
                     Message = "Invalid file data. The file must be a PDF."
                 });
             if (file.FileName == null || !file.FileName.EndsWith(".pdf"))
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_extension",
                     Message = "Invalid file data. The file must have a PDF extension."
                 });
             // Check if file exists
@@ -1420,7 +1421,7 @@ namespace EventMaster.Controllers
             if (System.IO.File.Exists(fullPath))
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_exists",
                     Message = "Invalid file data. The file already exists."
                 });
 
@@ -1434,7 +1435,7 @@ namespace EventMaster.Controllers
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
 
@@ -1451,7 +1452,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "BadRequest",
+                    Type = "invalid_file_upload",
                     Message = "Invalid file data. The file could not be uploaded."
                 });
             }
@@ -1459,7 +1460,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "invoice_pdf_uploaded",
                 Message = "Invoice PDF uploaded successfully"
             });
         }
@@ -1471,21 +1472,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var organizerId = user.OrganizerId;
             if (organizerId == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "not_organizer",
                     Message = "The user is not an organizer."
                 });
             var organizer = await _context.Organizers
@@ -1494,7 +1495,7 @@ namespace EventMaster.Controllers
             if (organizer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             var @event = await _context.Events
@@ -1507,7 +1508,7 @@ namespace EventMaster.Controllers
             if (@event == null || @event.OrganizerId != organizerId || @event.IsDeleted || !@event.IsContractSigned)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
@@ -1516,7 +1517,7 @@ namespace EventMaster.Controllers
             if (!System.IO.File.Exists(fullPath))
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "invoice_pdf_not_found",
                     Message = "The invoice PDF was not found. Upload the invoice PDF first."
                 });
             var memory = new MemoryStream();

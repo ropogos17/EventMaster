@@ -13,6 +13,7 @@ import PendingEventServiceList from "../../components/PendingEventServiceList/Pe
 import { enqueueSnackbar } from "notistack";
 import axios from "axios";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 export type OfferType = {
   id: number;
@@ -62,7 +63,7 @@ const fetchOffers = async (
 
 const Offers = () => {
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const { id } = useParams();
   const navigate = useNavigate();
@@ -96,7 +97,7 @@ const Offers = () => {
       if (res.status === 200) {
         dispatch(fetchEvents({ role: "Client" }));
         navigate("/");
-        enqueueSnackbar("Ajánlat sikeresen elfogadva!", {
+        enqueueSnackbar(l(dictionary, "offer_accepted"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -120,7 +121,7 @@ const Offers = () => {
       );
 
       if (res.status === 200) {
-        enqueueSnackbar("Ajánlat törlése sikeres!", {
+        enqueueSnackbar(l(dictionary, "offer_deleted_successfully"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -148,11 +149,15 @@ const Offers = () => {
         >
           <div className={styles["modal-container"]}>
             <div className={styles["item"]}>
-              <span className={styles["subtitle"]}>Rendezvény típusa:</span>{" "}
+              <span className={styles["subtitle"]}>
+                {l(dictionary, "event_type_colon")}
+              </span>{" "}
               {event?.eventType}
             </div>
             <div className={styles["item"]}>
-              <h2 className={styles["title"]}>Szervező:</h2>
+              <h2 className={styles["title"]}>
+                {l(dictionary, "organizer_colon")}
+              </h2>
               <Button
                 buttonEvent={() => navigate("/organizers")}
                 styles={{
@@ -165,28 +170,38 @@ const Offers = () => {
               </Button>
             </div>
             <div className={`${styles["item"]} ${styles["place-title"]}`}>
-              <h2 className={styles["title"]}>Helyszín és időpont</h2>
+              <h2 className={styles["title"]}>
+                {l(dictionary, "venue_and_time")}
+              </h2>
             </div>
             <div className={styles["sub-item"]}>
-              <span className={styles["subtitle"]}>Esemény dátuma:</span>{" "}
+              <span className={styles["subtitle"]}>
+                {l(dictionary, "event_date_colon")}
+              </span>{" "}
               <span>
                 {new Date(chosenOffer?.eventDate || "").toLocaleDateString()}{" "}
                 {chosenOffer?.eventDate &&
-                  `(${Math.ceil((new Date(chosenOffer.eventDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24))} nap)`}
+                  `(${Math.ceil((new Date(chosenOffer.eventDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24))} ${l(dictionary, "day")})`}
               </span>
             </div>
 
             <div className={styles["sub-item"]}>
-              <span className={styles["subtitle"]}>Név:</span>{" "}
+              <span className={styles["subtitle"]}>
+                {l(dictionary, "name_colon")}
+              </span>{" "}
               {chosenOffer.location.name}
             </div>
             <div className={styles["sub-item"]}>
-              <span className={styles["subtitle"]}>Cím:</span>{" "}
+              <span className={styles["subtitle"]}>
+                {l(dictionary, "address")}
+              </span>{" "}
               {chosenOffer.location.address}
             </div>
             <div className={styles["sub-item"]}>
-              <span className={styles["subtitle"]}>Férőhely:</span>{" "}
-              {chosenOffer.location.capacity} fő
+              <span className={styles["subtitle"]}>
+                {l(dictionary, "capacity")}
+              </span>{" "}
+              {chosenOffer.location.capacity} {l(dictionary, "save")}
             </div>
             <div className={styles["services"]}>
               <PendingEventServiceList
@@ -211,7 +226,7 @@ const Offers = () => {
                   padding: "0.5rem 1.2rem",
                 }}
               >
-                Chat
+                {l(dictionary, "chat")}
               </Button>
               {role === "Client" && (
                 <Button
@@ -222,7 +237,7 @@ const Offers = () => {
                     padding: "0.5rem 1.2rem",
                   }}
                 >
-                  Ajánlat elfogadása
+                  {l(dictionary, "accept_offer")}
                 </Button>
               )}
               {role === "Organizer" && (
@@ -234,7 +249,7 @@ const Offers = () => {
                     padding: "0.5rem 1.2rem",
                   }}
                 >
-                  Törlés
+                  {l(dictionary, "delete")}
                 </Button>
               )}
             </div>
@@ -242,14 +257,16 @@ const Offers = () => {
         </Modal>
       )}
 
-      <Title styles={{ fontSize: "1.8rem" }}>Árajánlatok</Title>
+      <Title styles={{ fontSize: "1.8rem" }}>
+        {l(dictionary, "view_quotes")}
+      </Title>
       <p className={styles["event-name"]}>
-        <span className={styles["title"]}>Esemény neve:</span>{" "}
+        <span className={styles["title"]}>{l(dictionary, "event_name")}</span>{" "}
         {event?.name || "-"}
       </p>
       {offers?.length === 0 && !isLoading && (
         <div className={styles["no-offer-container"]}>
-          <p className={styles["no-offer"]}>Nincsenek elérhető ajánlatok!</p>
+          <p className={styles["no-offer"]}>{l(dictionary, "no_quotes")}</p>
         </div>
       )}
 

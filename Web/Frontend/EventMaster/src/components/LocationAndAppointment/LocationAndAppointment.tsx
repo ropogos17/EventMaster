@@ -16,6 +16,7 @@ import { fetchLocations } from "../../../store/events/slice.ts";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type LocationAndAppointmentType = {
   type: "Signed" | "Pending";
@@ -37,6 +38,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
   defaultValues,
 }) => {
   const dispatch = useAppDispatch();
+  const { dictionary } = useAppSelector((state) => state.user);
   const { locations } = useAppSelector((state) => state.events);
   const [showNewLocation, setShowNewLocation] = useState<boolean>(false);
   const newLocationNameRef = useRef<HTMLInputElement | null>(null);
@@ -83,7 +85,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
             ...prevErrors,
             [key]: true,
           }));
-          danger("Minden mező kitöltése kötelező!");
+          danger(l(dictionary, "all_fields_required"));
           return;
         }
       }
@@ -101,7 +103,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           name: true,
           location: true,
         }));
-        danger("Ilyen névvel és címmel már létezik helyszín!");
+        danger(l(dictionary, "venue_exists"));
         return;
       }
 
@@ -110,7 +112,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           ...prevErrors,
           capacity: true,
         }));
-        danger("A minimum férőhely legalább 1 kell legyen!");
+        danger(l(dictionary, "min_capacity"));
         return;
       }
 
@@ -126,14 +128,14 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
           if (newLocationRef.current) newLocationRef.current.value = "";
           if (newLocationNameRef.current) newLocationNameRef.current.value = "";
           if (newCapacityRef.current) newCapacityRef.current.value = "";
-          success("Sikeres mentés!");
+          success(l(dictionary, "save_success"));
           setShowNewLocation(false);
           dispatch(fetchLocations());
         }
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        danger(e?.response?.data?.message);
+        danger(e?.response?.data?.type);
       }
     }
     dispatch(setIsLoading(false));
@@ -141,7 +143,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
 
   return (
     <div className={styles["location-container"]}>
-      <h2 className={styles["title"]}>Helyszín és időpont</h2>
+      <h2 className={styles["title"]}>l(dictionary, "venue_and_time")</h2>
       <div className={styles["location-appointment-container"]}>
         <div className={styles["location"]}>
           <div className={styles["row"]}>
@@ -149,7 +151,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
               <Select
                 required={true}
                 defaultValue={defaultValues?.locationId.toString()}
-                placeholder={"Kérem válasszon helyszínt!"}
+                placeholder={l(dictionary, "choose_venue")}
                 options={
                   locations?.map((location) => ({
                     id: location.id.toString(),
@@ -164,7 +166,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
               <Input
                 type={"text"}
                 ref={newLocationNameRef}
-                placeholder={"Új helyszín neve..."}
+                placeholder={l(dictionary, "new_venue_name")}
                 onChange={() => {}}
                 name={"newEventName"}
                 styles={{
@@ -208,7 +210,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
                 <Input
                   type={"text"}
                   ref={newLocationRef}
-                  placeholder={"Helyszín címe..."}
+                  placeholder={l(dictionary, "venue_address")}
                   onChange={() => {}}
                   name={"newLocation"}
                   styles={{
@@ -222,7 +224,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
               <div className={styles["row"]}>
                 <div className={styles["capacity"]}>
                   <label className={styles["form-label"]} htmlFor={"capacity"}>
-                    Férőhely:
+                    {l(dictionary, "capacity")}
                   </label>
                   <Input
                     type={"number"}
@@ -247,7 +249,7 @@ const LocationAndAppointment: React.FC<LocationAndAppointmentType> = ({
                     color: "var(--white)",
                   }}
                 >
-                  Hozzáadás
+                  {l(dictionary, "add")}
                 </Button>
               </div>
             </>

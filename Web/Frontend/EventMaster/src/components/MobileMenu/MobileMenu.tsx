@@ -10,7 +10,8 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../Button/Button.tsx";
 import { axiosInstance } from "../../utils/axiosInstance.ts";
-import { setIsLoading } from "../../../store/user/slice.ts";
+import { setIsLoading, setLang } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type MobileMenuProps = {
   setShowMobileMenu: React.Dispatch<SetStateAction<boolean>>;
@@ -20,9 +21,18 @@ type MobileMenuProps = {
 const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
   const [showChooseLanguage, setShowChooseLanguage] = useState(false);
   const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
-  const { user } = useAppSelector((state) => state.user);
+  const { user, lang, dictionary } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const languages = {
+    hu: "Magyar",
+    en: "English",
+    de: "Deutsch",
+    it: "Italiano",
+    cz: "Čeština",
+    ru: "Русский",
+    jp: "日本",
+  };
 
   const fetchUnreadMessageCount = async () => {
     const res = await axiosInstance.get("/api/chat/unread-messages-count");
@@ -70,10 +80,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
           {user ? (
             <>
               <Link to={"/"} onClick={() => setShowMobileMenu(false)}>
-                Kezelőfelület
+                {l(dictionary, "dashboard")}
               </Link>
               <Link to={"/myaccount"} onClick={() => setShowMobileMenu(false)}>
-                Fiók
+                {l(dictionary, "account")}
               </Link>
               <Link to={"/chat"} onClick={() => setShowMobileMenu(false)}>
                 Chat
@@ -85,25 +95,25 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
           ) : (
             <>
               <Link to={"/"} onClick={() => setShowMobileMenu(false)}>
-                Kezdőlap
+                {l(dictionary, "home")}
               </Link>
             </>
           )}
           <Link to={"/about-us"} onClick={() => setShowMobileMenu(false)}>
-            Rólunk
+            {l(dictionary, "about_us")}
           </Link>
           <Link to={"/organizers"} onClick={() => setShowMobileMenu(false)}>
-            Szervezők
+            {l(dictionary, "organizers")}
           </Link>
           <Link to={"/contact"} onClick={() => setShowMobileMenu(false)}>
-            Kapcsolat
+            {l(dictionary, "contact")}
           </Link>
           {user ? (
             <Button
               styles={{ width: "80%", fontSize: "1.2rem" }}
               buttonEvent={async () => await logout()}
             >
-              Kijelentkezés
+              {l(dictionary, "logout")}
             </Button>
           ) : (
             <>
@@ -114,7 +124,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
                   navigate("/auth/login");
                 }}
               >
-                Bejelentkezés
+                {l(dictionary, "login")}
               </Button>
               <Button
                 styles={{
@@ -127,7 +137,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
                   navigate("/auth/register");
                 }}
               >
-                Regisztráció
+                {l(dictionary, "register")}
               </Button>
             </>
           )}
@@ -136,17 +146,71 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ setShowMobileMenu, type }) => {
         <div className={styles["language-choose"]}>
           {showChooseLanguage && (
             <div className={styles["other-languages"]}>
-              <div onClick={() => setShowChooseLanguage(false)}>English</div>
-              <div onClick={() => setShowChooseLanguage(false)}>Deutsch</div>
-              <div onClick={() => setShowChooseLanguage(false)}>Русский</div>
-              <div onClick={() => setShowChooseLanguage(false)}>日本</div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("hu"));
+                }}
+              >
+                Magyar
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("en"));
+                }}
+              >
+                English
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("de"));
+                }}
+              >
+                Deutsch
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("it"));
+                }}
+              >
+                Italiano
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("cz"));
+                }}
+              >
+                Čeština
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("ru"));
+                }}
+              >
+                Русский
+              </div>
+              <div
+                onClick={() => {
+                  setShowChooseLanguage(false);
+                  dispatch(setLang("jp"));
+                }}
+              >
+                日本
+              </div>
             </div>
           )}
           <div
             className={styles["chosen"]}
             onClick={() => setShowChooseLanguage(!showChooseLanguage)}
           >
-            <span>Magyar</span>
+            <span>
+              {languages[localStorage.getItem("lang") || lang || "hu"]}
+            </span>
             <FontAwesomeIcon
               icon={showChooseLanguage ? faAngleUp : faAngleDown}
               className={styles["icon"]}

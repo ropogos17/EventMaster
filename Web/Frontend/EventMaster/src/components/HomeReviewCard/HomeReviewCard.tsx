@@ -3,6 +3,8 @@ import { faStar } from "@fortawesome/free-solid-svg-icons";
 import { faStar as faEmptyStar } from "@fortawesome/free-regular-svg-icons";
 import styles from "./HomeReviewCard.module.css";
 import { useEffect, useState } from "react";
+import { useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 interface Review {
   name: string;
@@ -11,31 +13,33 @@ interface Review {
 }
 
 const HomeReviewCard: React.FC = () => {
+  const { dictionary } = useAppSelector((state) => state.user);
+
   const reviews: Review[] = [
     {
       name: "Fehér Anettka",
       rating: 5,
-      text: "Kreatív és izgalmas programok, tökéletes hangulat, profi és figyelmes csapat. Ha emlékezetes bulit szeretnél, válaszd őket!",
+      text: l(dictionary, "testimonial_1") || "",
     },
     {
       name: "János Kovács",
       rating: 5,
-      text: "Fantasztikus élmény volt! A csapat minden részletre odafigyelt és tökéletes eseményt szerveztek számunkra.",
+      text: l(dictionary, "testimonial_2") || "",
     },
     {
       name: "Katalin Nagy",
       rating: 4,
-      text: "Nagyon elégedett voltam a szolgáltatással. Profi csapat, remek ötletek, csak ajánlani tudom mindenkinek!",
+      text: l(dictionary, "testimonial_3") || "",
     },
     {
       name: "Péter Szabó",
       rating: 5,
-      text: "Szuper hangulat, remek szervezés. Köszönjük a felejthetetlen élményt!",
+      text: l(dictionary, "testimonial_4") || "",
     },
     {
       name: "Éva Molnár",
       rating: 5,
-      text: "Minden várakozásunkat felülmúlta! Tökéletes volt minden pillanat az elejétől a végéig.",
+      text: l(dictionary, "testimonial_5") || "",
     },
   ];
 

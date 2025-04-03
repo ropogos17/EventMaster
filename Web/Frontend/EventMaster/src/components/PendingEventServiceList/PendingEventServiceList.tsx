@@ -2,6 +2,8 @@ import React from "react";
 import { PendingEvent } from "../../../store/events/slice.ts";
 import styles from "./PendingEventServiceList.module.css";
 import ServiceCard from "../ServiceCard/ServiceCard.tsx";
+import { useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 type OfferEventService = {
   id: number;
@@ -29,11 +31,14 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
   gifts,
   renderType,
 }) => {
+  const { dictionary } = useAppSelector((state) => state.user);
   const eventServices = event?.eventServices || event?.services;
   return (
     <>
       <h2 className={styles["title"]}>
-        {renderType === "Gift" ? "Ajándékok" : "Szolgáltatások"}
+        {renderType === "Gift"
+          ? l(dictionary, "gifts")
+          : l(dictionary, "services")}
       </h2>
       <div className={styles["services"]}>
         {eventServices &&
@@ -42,11 +47,15 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
               <ServiceCard
                 key={service.name}
                 title={
-                  service.name +
+                  l(dictionary, service.name) +
                   `${service.price ? `(${service.price} Ft)` : ""}`
                 }
                 value={
-                  service.isCoupon ? "kupon" : service.isGift ? "ajándék" : ""
+                  service.isCoupon
+                    ? l(dictionary, "coupon")
+                    : service.isGift
+                      ? l(dictionary, "gift")
+                      : ""
                 }
                 status={"Default"}
                 serviceStyles={{
@@ -59,7 +68,7 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
                 title={service.name}
                 id={service.id}
                 editPrice={true}
-                value={service.isCoupon ? "kupon" : null}
+                value={service.isCoupon ? l(dictionary, "coupon") : null}
                 status={"Default"}
                 serviceStyles={{
                   margin: "0.7rem 0",
@@ -71,10 +80,10 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
           offerEventServices.map((service) => (
             <ServiceCard
               key={service.eventService.name}
-              title={service.eventService.name}
+              title={l(dictionary, service.eventService.name)}
               value={
                 service.eventService.isCoupon
-                  ? "kupon"
+                  ? l(dictionary, "coupon")
                   : service.price
                     ? `${service.price} Ft`
                     : ""
@@ -99,7 +108,7 @@ const PendingEventServiceList: React.FC<PendingEventServiceListProps> = ({
                 />
               ))
             ) : (
-              <>Nincs megjeleníthető ajándék!</>
+              <>{l(dictionary, "no_gifts")}</>
             )}
           </>
         )}

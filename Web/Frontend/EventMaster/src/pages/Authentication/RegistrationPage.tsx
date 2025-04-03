@@ -11,7 +11,8 @@ import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
 import { setIsLoading } from "../../../store/user/slice.ts";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 type ValidationErrorType = {
   name?: string;
@@ -26,6 +27,7 @@ const RegistrationPage = () => {
   const dispatch = useAppDispatch();
   const [errors, setErrors] = useState<ValidationErrorType | null>(null);
   const navigate = useNavigate();
+  const { dictionary, lang } = useAppSelector((state) => state.user);
 
   const register = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,7 +50,7 @@ const RegistrationPage = () => {
           ...Object.fromEntries(
             emptyFields.map((field) => [
               field,
-              "Minden mező megadása kötelező!",
+              l(dictionary, "all_fields_mandatory"),
             ]),
           ),
         }));
@@ -60,7 +62,7 @@ const RegistrationPage = () => {
       if (!emailRegex.test(email)) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          email: "Kérem rendes email címet adjon meg!",
+          email: l(dictionary, "enter_valid_email"),
         }));
       }
 
@@ -70,14 +72,13 @@ const RegistrationPage = () => {
       if (!passwordRegex.test(password)) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          password:
-            "A jelszónak 6 és 20 karakter között kell lennie, és tartalmaznia kell legalább egy kisbetűt, egy nagybetűt, egy számot és egy speciális karaktert.",
+          password: l(dictionary, "password_requirements"),
         }));
       } else if (password !== passwordRepeat) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          password: "A két jelszó nem egyezik!",
-          passwordRepeat: "A két jelszó nem egyezik!",
+          password: l(dictionary, "passwords_mismatch"),
+          passwordRepeat: l(dictionary, "passwords_mismatch"),
         }));
       }
 
@@ -85,7 +86,7 @@ const RegistrationPage = () => {
       if (!isLicenseChecked) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          license: "Kérem fogadja el az ÁSZF-t!",
+          license: l(dictionary, "accept_terms"),
         }));
       }
 
@@ -96,43 +97,41 @@ const RegistrationPage = () => {
           Email: email,
           Role: accountType,
           Password: password,
+          Language: lang,
         });
         if (res.status === 200) {
-          enqueueSnackbar(
-            "Sikeres küldés! Erősítse meg regisztrációját e-mailben!",
-            {
-              variant: "info",
-              autoHideDuration: 5000,
-            },
-          );
+          enqueueSnackbar(l(dictionary, "registration_successfully"), {
+            variant: "info",
+            autoHideDuration: 5000,
+          });
           navigate("/auth/login");
         }
       }
     } catch (e) {
       if (axios.isAxiosError(e) && e?.status === 400) {
         switch (e?.response?.data?.type) {
-          case "EmailError":
+          case "email_in_use":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              email: e?.response?.data?.message,
+              email: l(dictionary, e?.response?.data?.type),
             }));
             break;
-          case "InvalidError":
+          case "role_not_exist":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              accountType: e?.response?.data?.message,
+              accountType: l(dictionary, e?.response?.data?.type),
             }));
             break;
-          case "UserSpaceError":
+          case "username_spaces":
             setErrors((prevErrors) => ({
               ...prevErrors,
-              name: e?.response?.data?.message,
+              name: l(dictionary, e?.response?.data?.type),
             }));
             break;
         }
       } else {
         console.log(e);
-        enqueueSnackbar("Egyéb hiba történt!", {
+        enqueueSnackbar(l(dictionary, "other_error"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -159,14 +158,14 @@ const RegistrationPage = () => {
           fontSize: "1.7rem",
         }}
       >
-        Regisztráció
+        {l(dictionary, "register")}
       </Title>
 
       <div className={styles["login-form"]}>
         <form onSubmit={register} method="POST">
           <div className={styles["form-group"]}>
             <label htmlFor="name" className={styles["form-label"]}>
-              Név
+              {l(dictionary, "name")}
             </label>
             <Input
               type="text"
@@ -184,7 +183,7 @@ const RegistrationPage = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="email" className={styles["form-label"]}>
-              E-mail cím
+              {l(dictionary, "email")}
             </label>
             <Input
               type="email"
@@ -202,7 +201,7 @@ const RegistrationPage = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="accountType" className={styles["form-label"]}>
-              Fiók típusa
+              {l(dictionary, "account_type")}
             </label>
             <Select
               id={"accountType"}
@@ -210,11 +209,11 @@ const RegistrationPage = () => {
               options={[
                 {
                   id: "Client",
-                  value: "Ügyfél",
+                  value: l(dictionary, "customer"),
                 },
                 {
                   id: "Organizer",
-                  value: "Szervező",
+                  value: l(dictionary, "organizer"),
                 },
               ]}
               required={true}
@@ -223,7 +222,7 @@ const RegistrationPage = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="password" className={styles["form-label"]}>
-              Jelszó
+              {l(dictionary, "password")}
             </label>
             <Input
               type="password"
@@ -241,7 +240,7 @@ const RegistrationPage = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="passwordRepeat" className={styles["form-label"]}>
-              Jelszó újra
+              {l(dictionary, "password_again")}
             </label>
             <Input
               type="password"
@@ -276,7 +275,9 @@ const RegistrationPage = () => {
                 onChange={() => {}}
               />
               <label htmlFor="license" className={styles["form-label"]}>
-                <Link to={"/terms-and-conditions"}>Elfogadom az ÁSZF-et</Link>
+                <Link to={"/terms-and-conditions"}>
+                  {l(dictionary, "accept_terms_checkbox")}
+                </Link>
               </label>
             </div>
             {errors?.license && (
@@ -293,7 +294,7 @@ const RegistrationPage = () => {
             }}
             buttonEvent={() => {}}
           >
-            Regisztráció
+            {l(dictionary, "register_title")}
           </Button>
         </form>
       </div>

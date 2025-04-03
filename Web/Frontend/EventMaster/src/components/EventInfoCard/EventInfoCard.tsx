@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { enqueueSnackbar } from "notistack";
 import Modal from "../Modal/Modal.tsx";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type EventInfoCardProps = {
   event: SignedEvent;
@@ -27,7 +28,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const modalRef = useRef<HTMLDialogElement | null>(null);
 
   const isEventInProgress =
@@ -41,13 +42,10 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
         {},
       );
       if (res.status === 200) {
-        enqueueSnackbar(
-          "Lemondási kérelem elküldve! Kérem várja meg a szervező válaszát!",
-          {
-            variant: "info",
-            autoHideDuration: 5000,
-          },
-        );
+        enqueueSnackbar(l(dictionary, "cancellation_sent"), {
+          variant: "info",
+          autoHideDuration: 5000,
+        });
         dispatch(fetchEvents({ role: user?.role || "" }));
         modalRef?.current?.close();
       }
@@ -57,7 +55,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
         } else {
-          enqueueSnackbar(e?.response?.data?.message, {
+          enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
             variant: "error",
             autoHideDuration: 5000,
           });
@@ -84,7 +82,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
       }
       if (res.status === 200) {
         enqueueSnackbar(
-          `${decision === "Accept" ? "Lemondási kérelem sikeresen elfogadva!" : "Lemondási kérelem sikeresen elutasítva"}`,
+          `${decision === "Accept" ? l(dictionary, "cancellation_accepted") : l(dictionary, "cancellation_rejected")}`,
           {
             variant: "success",
             autoHideDuration: 5000,
@@ -99,7 +97,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
         } else {
-          enqueueSnackbar(e?.response?.data?.message, {
+          enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
             variant: "error",
             autoHideDuration: 5000,
           });
@@ -113,7 +111,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
     <>
       <Modal
         modalRef={modalRef}
-        title={"Elfogadja a lemondást?"}
+        title={l(dictionary, "accept_cancellation") || ""}
         type={"bookedEvent"}
         maxWidth={400}
       >
@@ -130,7 +128,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Elutasít
+              {l(dictionary, "reject")}
             </Button>
             <Button
               buttonEvent={async () => {
@@ -142,7 +140,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                 padding: "0.5rem",
               }}
             >
-              Elfogad
+              {l(dictionary, "accept")}
             </Button>
           </div>
         </div>
@@ -155,12 +153,16 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
           <div className={styles["infos"]}>
             {user?.role === "Organizer" && (
               <p>
-                <span className={styles["label"]}>Rendezvény típusa: </span>
+                <span className={styles["label"]}>
+                  {l(dictionary, "event_type_colon")}{" "}
+                </span>
                 {event?.eventType}
               </p>
             )}
             <p>
-              <span className={styles["label"]}>Esemény dátuma: </span>
+              <span className={styles["label"]}>
+                {l(dictionary, "event_date_colon")}{" "}
+              </span>
               {new Date(
                 event?.topData?.date || event?.date || "",
               ).toLocaleDateString()}
@@ -168,12 +170,14 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
             {user?.role === "Client" && (
               <>
                 <p>
-                  <span className={styles["label"]}>Szervező: </span>
+                  <span className={styles["label"]}>
+                    {l(dictionary, "organizer_colon")}{" "}
+                  </span>
                   {event?.topData?.organizer?.userName}
                 </p>
                 {event?.requestedCancel && (
                   <p className={styles["label-danger"]}>
-                    Az esemény lemondásához a szervező jóváhagyása is szükséges!
+                    {l(dictionary, "cancellation_approval")}
                   </p>
                 )}
               </>
@@ -212,7 +216,9 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                       padding: "0.3rem 0.8rem",
                     }}
                   >
-                    {isEventInProgress ? "Lemondás" : "Értékelés"}
+                    {isEventInProgress
+                      ? l(dictionary, "cancellation")
+                      : l(dictionary, "rating_evaluation")}
                   </Button>
                 )}
                 <Button
@@ -227,7 +233,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                     padding: "0.3rem 0.8rem",
                   }}
                 >
-                  Részletek
+                  {l(dictionary, "details")}
                 </Button>
               </>
             ) : (
@@ -244,7 +250,7 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                     padding: "0.3rem 0.8rem",
                   }}
                 >
-                  Részletek
+                  {l(dictionary, "details")}
                 </Button>
                 {isEventInProgress && (
                   <Button
@@ -264,7 +270,9 @@ const EventInfoCard: React.FC<EventInfoCardProps> = ({
                       padding: "0.3rem 0.8rem",
                     }}
                   >
-                    {event.requestedCancel ? "Lemondás kezelése" : "Frissítés"}
+                    {event.requestedCancel
+                      ? l(dictionary, "manage_cancellation")
+                      : l(dictionary, "update")}
                   </Button>
                 )}
               </>

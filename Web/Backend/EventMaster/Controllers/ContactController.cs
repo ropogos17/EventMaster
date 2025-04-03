@@ -31,12 +31,20 @@ namespace EventMaster.Email.Controllers
             try
             {
                 await _emailService.SendContactFormEmailAsync(model);
-                return Ok(new { message = "Email sent successfully" });
+                return Ok(new
+                {
+                    Type = "email_sent",
+                    Message = "Email sent successfully"
+                });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error sending contact form email");
-                return StatusCode(500, new { message = "Failed to send message. Please try again later." });
+                return StatusCode(500, new
+                {
+                    Type = "message_failed",
+                    Message = "Failed to send message. Please try again later."
+                });
             }
         }
     }

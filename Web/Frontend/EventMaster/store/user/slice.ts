@@ -95,11 +95,19 @@ type Chat = {
   partner: User;
 };
 
+export type Dictionary = {
+  id: number;
+  key: string;
+  value: string;
+};
+
 type UserState = {
   user: User | null;
   detailedUserData: DetailedUserDataType | null;
   chats: Chat[] | null;
   isLoading: boolean;
+  lang: string;
+  dictionary: Dictionary[] | null;
 };
 
 const initialState: UserState = {
@@ -107,6 +115,8 @@ const initialState: UserState = {
   detailedUserData: null,
   chats: null,
   isLoading: false,
+  lang: "hu",
+  dictionary: null,
 };
 
 export const fetchChats = createAsyncThunk(
@@ -174,12 +184,25 @@ export const userSlice = createSlice({
     setIsLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;
     },
+    setLang: (state, action: PayloadAction<string>) => {
+      localStorage.setItem("lang", action.payload);
+      state.lang = action.payload;
+    },
+    setDictionary: (state, action: PayloadAction<Dictionary[] | null>) => {
+      state.dictionary = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addCase("LOGOUT", () => initialState);
   },
 });
 
-export const { setUser, setDetailedUserData, setChats, setIsLoading } =
-  userSlice.actions;
+export const {
+  setUser,
+  setDetailedUserData,
+  setChats,
+  setIsLoading,
+  setLang,
+  setDictionary,
+} = userSlice.actions;
 export default userSlice.reducer;

@@ -14,6 +14,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { setIsLoading } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 type SignedEventServiceListProps = {
   currentEvent?: SignedEvent | null;
@@ -27,7 +28,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
   setCurrentEvent,
 }) => {
   const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const eventServices = currentEvent?.eventServices || currentEvent?.services;
   const dispatch = useAppDispatch();
@@ -73,7 +74,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
             ...res?.data?.event,
             location: currentEvent?.location,
           });
-        success("Sikeres módosítás!");
+        success(l(dictionary, "update_success"));
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
@@ -81,7 +82,7 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
         } else {
-          danger(e?.response?.data?.message);
+          danger(l(dictionary, e?.response?.data?.type));
         }
       }
     }
@@ -92,21 +93,21 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
     <>
       <Toaster position={"bottom-center"} />
       <h2 className={styles["title"]}>
-        Szolgáltatások{" "}
+        {l(dictionary, "services_form")}{" "}
         <div className={styles["popover"]}>
           <FontAwesomeIcon icon={faCircleInfo} />
           <div className={styles["popover-content"]}>
             <div>
               <span className={styles["dot"] + " " + styles["red"]}></span>{" "}
-              törölve
+              {l(dictionary, "status_deleted")}
             </div>
             <div>
               <span className={styles["dot"] + " " + styles["yellow"]}></span>{" "}
-              folyamatban
+              {l(dictionary, "status_in_progress")}
             </div>
             <div>
               <span className={styles["dot"] + " " + styles["green"]}></span>{" "}
-              leszervezve
+              {l(dictionary, "status_organized")}
             </div>
             <div className={styles["popover-arrow"]}></div>
           </div>
@@ -119,12 +120,12 @@ const SignedEventServiceList: React.FC<SignedEventServiceListProps> = ({
               key={service.name}
               id={service.id}
               eventId={currentEvent?.id}
-              title={service.name}
+              title={l(dictionary, service.name)}
               value={
                 service.isCoupon
-                  ? "kupon"
+                  ? l(dictionary, "coupon")
                   : service.isGift
-                    ? "ajándék"
+                    ? l(dictionary, "gift")
                     : `${service.price} Ft`
               }
               status={

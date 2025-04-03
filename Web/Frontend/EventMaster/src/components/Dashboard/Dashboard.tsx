@@ -24,11 +24,12 @@ import Button from "../Button/Button.tsx";
 import { useNavigate } from "react-router-dom";
 import SignedEventInfo from "../SignedEventInfo/SignedEventInfo.tsx";
 import SignedEventEdit from "../SignedEventEdit/SignedEventEdit.tsx";
+import { l } from "../../utils/translate.ts";
 
 const Dashboard = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const [showPendingEvents, setShowPendingEvents] = useState<boolean>(false);
   const [showSignedEvents, setShowSignedEvents] = useState<boolean>(false);
@@ -68,7 +69,7 @@ const Dashboard = () => {
   return (
     <div className={styles["container"]}>
       <div className={styles["title"]}>
-        <Title styles={{ fontSize: "1.8rem" }}>Események</Title>
+        <Title styles={{ fontSize: "1.8rem" }}>{l(dictionary, "events")}</Title>
 
         {user?.role === "Client" && (
           <Button
@@ -130,8 +131,8 @@ const Dashboard = () => {
           >
             <h2 className={styles["section-title-text"]}>
               {user?.role === "Client"
-                ? "Függőben lévő események"
-                : "Beérkezett események"}
+                ? l(dictionary, "pending_events")
+                : l(dictionary, "received_events")}
             </h2>
             <div className={styles["line"]}></div>
             <FontAwesomeIcon
@@ -171,7 +172,7 @@ const Dashboard = () => {
                 </>
               ) : (
                 <span className={styles["no-event"]}>
-                  Jelenleg nincs megjeleníthető esemény!
+                  {l(dictionary, "no_events")}
                 </span>
               )}
             </div>
@@ -183,7 +184,9 @@ const Dashboard = () => {
             className={styles["section-title"]}
             onClick={() => setShowSignedEvents(!showSignedEvents)}
           >
-            <h2 className={styles["section-title-text"]}>Események</h2>
+            <h2 className={styles["section-title-text"]}>
+              {l(dictionary, "events")}
+            </h2>
             <div className={styles["line"]}></div>
             <FontAwesomeIcon
               className={styles["section-title-icon"]}
@@ -207,7 +210,7 @@ const Dashboard = () => {
                 </>
               ) : (
                 <span className={styles["no-event"]}>
-                  Jelenleg nincs megjeleníthető esemény!
+                  {l(dictionary, "no_events")}
                 </span>
               )}
             </div>

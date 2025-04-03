@@ -53,7 +53,7 @@ namespace EventMaster.Controllers
                 return NotFound("No organizers found.");
             return Ok(new
             {
-                Type = "Success",
+                Type = "organizers_retrieved",
                 Message = "Organizers successfully retrieved",
                 Organizers = organizers.Select(async o =>
                 {
@@ -102,13 +102,13 @@ namespace EventMaster.Controllers
             if (organizer == null || organizer.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "Error",
+                    Type = "organizer_not_found",
                     Message = "The organizer was not found."
                 });
             if (!organizer.HasAvatar)   
                 return NotFound(new
                 {
-                    Type = "Error",
+                    Type = "organizer_no_avatar",
                     Message = "The organizer has no avatar."
                 });
 
@@ -123,7 +123,7 @@ namespace EventMaster.Controllers
                 await _userManager.UpdateAsync(organizer);
                 return NotFound(new
                 {
-                    Type = "Error",
+                    Type = "organizer_avatar_not_found",
                     Message = "The organizer's avatar was not found."
                 });
             }

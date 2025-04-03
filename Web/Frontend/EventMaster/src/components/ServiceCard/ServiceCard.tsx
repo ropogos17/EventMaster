@@ -10,6 +10,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { faSquare } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 const cardStatus: Record<string, string> = {
   Default: "var(--dark-green)",
@@ -45,6 +47,7 @@ type ServiceCardProps = {
 
 const ServiceCard: React.FC<ServiceCardProps> = (props) => {
   const [inputValue, setInputValue] = useState<string | null>(null);
+  const { dictionary } = useAppSelector((state) => state.user);
   const newServiceRef = useRef<HTMLInputElement | null>(null);
   const priceRef = useRef<HTMLInputElement | null>(null);
   const selectRef = useRef<HTMLSelectElement | null>(null);
@@ -91,7 +94,11 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
       {(!!paidEvent || title) && (
         <h3>
           {paidEvent ? (
-            <>{status === "Success" ? "Fizetve" : "Nem fizetve"}</>
+            <>
+              {status === "Success"
+                ? l(dictionary, "paid")
+                : l(dictionary, "not_paid")}
+            </>
           ) : (
             title
           )}
@@ -102,7 +109,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
           <Select
             name={"serviceCoupon"}
             ref={selectRef}
-            placeholder={"Kupon kiválasztása..."}
+            placeholder={l(dictionary, "select_coupon")}
             options={giftList.map((item) => ({ id: item, value: item }))}
             onChange={(e) => {
               if (e) setInputValue(e.target.value);
@@ -116,7 +123,11 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
           name={"serviceName"}
           type="text"
           ref={newServiceRef}
-          placeholder={status === "New" ? "Új kívánság..." : "Új ajándék..."}
+          placeholder={
+            status === "New"
+              ? l(dictionary, "new_wish")
+              : l(dictionary, "new_gift")
+          }
           onKeyDown={() => {
             if (newServiceRef?.current) {
               newServiceRef.current.value = "";
@@ -139,7 +150,7 @@ const ServiceCard: React.FC<ServiceCardProps> = (props) => {
             <Input
               name={`price-${id}`}
               type="number"
-              placeholder={"Ár..."}
+              placeholder={l(dictionary, "price")}
               ref={priceRef}
               min={0}
               required={editPrice}

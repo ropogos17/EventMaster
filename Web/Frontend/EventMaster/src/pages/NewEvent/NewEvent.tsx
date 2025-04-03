@@ -20,6 +20,7 @@ import {
   setIsLoading,
 } from "../../../store/user/slice.ts";
 import axios from "axios";
+import { l } from "../../utils/translate.ts";
 
 export type NewEventTemplate = {
   type: string;
@@ -46,7 +47,9 @@ export type CouponType = {
 const NewEvent = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, detailedUserData } = useAppSelector((state) => state.user);
+  const { user, detailedUserData, dictionary } = useAppSelector(
+    (state) => state.user,
+  );
   const { eventTypes } = useAppSelector((state) => state.events);
   const [chosenTemplate, setChosenTemplate] = useState<NewEventTemplate | null>(
     null,
@@ -55,58 +58,53 @@ const NewEvent = () => {
   const [errors, setErrors] = useState<ValidationErrorType | null>(null);
   const templates: NewEventTemplate[] = [
     {
-      type: "Esküvő",
-      description:
-        "Az esküvő egy olyan ünnepi esemény, amelyet két ember, akik szerelmesek egymásba, hivatalosan is összekötnek életre...",
+      type: l(dictionary, "wedding"),
+      description: l(dictionary, "wedding_description"),
       services: [
-        "Torta",
-        "Vacsora",
-        "Dekoráció",
-        "Fotós és videós",
-        "Zenepult",
-        "Vőfély",
+        l(dictionary, "cake"),
+        l(dictionary, "dinner"),
+        l(dictionary, "decoration"),
+        l(dictionary, "photo_video"),
+        l(dictionary, "dj"),
+        l(dictionary, "master_of_ceremonies"),
       ],
     },
     {
-      type: "Konferencia",
-      description:
-        "A konferencia egy olyan rendezvény, amelyen szakemberek, kutatók, üzletemberek vagy érdeklődők gyűlnek össze, hogy...",
+      type: l(dictionary, "conference"),
+      description: l(dictionary, "conference_description"),
       services: [
-        "Biztonsági szolgálat",
-        "Kávészünet és Catering",
-        "Online közvetítés",
-        "Közösségi programok",
+        l(dictionary, "security_service"),
+        l(dictionary, "coffee_break"),
+        l(dictionary, "live_streaming"),
+        l(dictionary, "community_programs"),
       ],
     },
     {
-      type: "Legény/leánybúcsú",
-      description:
-        "A legény- és leánybúcsú olyan  rendezvények, amelyeket a házasság előtt tartanak, hogy a leendő feleség és férj barátaikkal és családjukkal...",
+      type: l(dictionary, "bachelor_party"),
+      description: l(dictionary, "bachelor_party_description"),
       services: [
-        "Italok",
-        "Szórakoztatás",
-        "Étkezés",
-        "Fotós",
-        "Meglepetések és játékok",
+        l(dictionary, "drinks"),
+        l(dictionary, "entertainment"),
+        l(dictionary, "meal"),
+        l(dictionary, "photographer"),
+        l(dictionary, "surprises_games"),
       ],
     },
     {
-      type: "Céges party",
-      description:
-        "A céges party egy olyan rendezvény, amelyet egy vállalat szervez a munkavállalók számára, hogy szórakoztató módon ünnepeljék...",
+      type: l(dictionary, "corporate_party"),
+      description: l(dictionary, "corporate_party_description"),
       services: [
-        "Dekoráció",
-        "Catering és italcsomagok",
-        "Élőzene",
-        "Showműsor",
-        "Csapatépítő programok",
-        "Fotós és videós",
+        l(dictionary, "decoration"),
+        l(dictionary, "catering_drinks"),
+        l(dictionary, "live_music"),
+        l(dictionary, "show_program"),
+        l(dictionary, "team_building"),
+        l(dictionary, "photo_video"),
       ],
     },
     {
-      type: "Egyedi rendezvény",
-      description:
-        "A személyre szabott helyszín, programok és díszítés mind hozzájárulnak ahhoz, hogy a rendezvény kiemelkedjen a többi...",
+      type: l(dictionary, "custom_event"),
+      description: l(dictionary, "custom_event_description"),
       services: [],
     },
   ];
@@ -134,20 +132,17 @@ const NewEvent = () => {
           ...Object.fromEntries(
             emptyFields.map((field) => [
               field,
-              "Minden mező megadása kötelező!",
+              l(dictionary, "all_fields_mandatory"),
             ]),
           ),
         }));
         return;
       }
       if (chosenTemplate?.services.length === 0) {
-        enqueueSnackbar(
-          "Szolgáltatás nélkül nem lehet új eseményt létrehozni!",
-          {
-            variant: "error",
-            autoHideDuration: 5000,
-          },
-        );
+        enqueueSnackbar(l(dictionary, "no_service_error"), {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
         return;
       }
 
@@ -157,10 +152,10 @@ const NewEvent = () => {
       if (combinedDate < new Date()) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          date: "Az esemény dátuma nem lehet a múltban!",
-          time: "Az esemény dátuma nem lehet a múltban!",
+          date: l(dictionary, "past_date_error"),
+          time: l(dictionary, "past_date_error"),
         }));
-        enqueueSnackbar("Az esemény dátuma nem lehet a múltban!", {
+        enqueueSnackbar(l(dictionary, "past_date_error"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -171,7 +166,7 @@ const NewEvent = () => {
       if (parseInt(capacity) < 0) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          capacity: "A rendezvényen legalább 1 ember részt kell vegyen!",
+          capacity: l(dictionary, "min_attendees"),
         }));
         return;
       }
@@ -191,7 +186,7 @@ const NewEvent = () => {
 
         if (res.status === 200) {
           navigate("/");
-          enqueueSnackbar("Esemény véglegesítése sikeres!", {
+          enqueueSnackbar(l(dictionary, "event_finalization_success"), {
             variant: "success",
             autoHideDuration: 5000,
           });
@@ -206,25 +201,18 @@ const NewEvent = () => {
     } catch (e) {
       if (axios.isAxiosError(e)) {
         if (e?.status === 401 || e?.status === 404) {
-          enqueueSnackbar("Kérem jelentkezzen be!", {
+          enqueueSnackbar(l(dictionary, "please_login"), {
             variant: "error",
             autoHideDuration: 5000,
           });
           navigate("/auth/login");
         }
-        switch (e?.response?.data?.type) {
-          case "InvalidDate":
-          case "InvalidData":
-          case "InvalidService":
-          case "InvalidCoupon":
-            enqueueSnackbar(e?.response?.data?.message, {
-              variant: "error",
-              autoHideDuration: 5000,
-            });
-            break;
-        }
+        enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
       } else {
-        enqueueSnackbar("Egyéb hiba történt!", {
+        enqueueSnackbar(l(dictionary, "other_error"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -281,7 +269,9 @@ const NewEvent = () => {
       </div>
       <div className={styles["title"]}>
         <Title styles={{ color: "var(--white)", fontSize: "1.8rem" }}>
-          {!chosenTemplate ? "Sablon kiválasztása" : "Részletek"}
+          {!chosenTemplate
+            ? l(dictionary, "select_template")
+            : l(dictionary, "details_form")}
         </Title>
       </div>
       {!chosenTemplate && (
@@ -302,7 +292,7 @@ const NewEvent = () => {
         <form className={styles["new-event-form"]} onSubmit={submitNewEvent}>
           <div className={styles["form-group"]}>
             <label htmlFor="type" className={styles["form-label"]}>
-              Rendezvény típusa
+              {l(dictionary, "event_type_form")}
             </label>
             <Select
               id={"type"}
@@ -314,7 +304,7 @@ const NewEvent = () => {
               options={[
                 {
                   id: "",
-                  value: "Kérem válasszon egyet!",
+                  value: l(dictionary, "please_select_one"),
                 },
                 ...(eventTypes?.map((eventType) => ({
                   id: eventType,
@@ -328,7 +318,7 @@ const NewEvent = () => {
 
           <div className={styles["form-group"]}>
             <label htmlFor="name" className={styles["form-label"]}>
-              Rendezvény neve
+              {l(dictionary, "event_name")}
             </label>
             <Input
               type="text"
@@ -346,7 +336,7 @@ const NewEvent = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="description" className={styles["form-label"]}>
-              Leírás
+              {l(dictionary, "description").replace(":", "")}
             </label>
             <Textarea
               name={"description"}
@@ -364,7 +354,9 @@ const NewEvent = () => {
             )}
           </div>
           <div className={styles["form-group"]}>
-            <span className={styles["form-label-title"]}>Időpont</span>
+            <span className={styles["form-label-title"]}>
+              {l(dictionary, "date")}
+            </span>
             <div className={styles["appointment"]}>
               <label htmlFor={"date"}>
                 <FontAwesomeIcon
@@ -409,7 +401,7 @@ const NewEvent = () => {
           >
             <div className={styles["location-field"]}>
               <label htmlFor="preferredCity" className={styles["form-label"]}>
-                Preferált település:
+                {l(dictionary, "preferred_location_form")}
               </label>
               <div>
                 <Input
@@ -433,7 +425,7 @@ const NewEvent = () => {
             </div>
             <div className={styles["location-field"]}>
               <label htmlFor="capacity" className={styles["form-label"]}>
-                Létszám:
+                {l(dictionary, "attendees")}
               </label>
               <div>
                 <Input
@@ -455,11 +447,15 @@ const NewEvent = () => {
                   </span>
                 )}
               </div>
-              <span className={styles["form-label"]}>fő</span>
+              <span className={styles["form-label"]}>
+                {l(dictionary, "number_of_people")}
+              </span>
             </div>
           </div>
           <div className={styles["form-group"]}>
-            <span className={styles["form-label-title"]}>Szolgáltatások</span>
+            <span className={styles["form-label-title"]}>
+              {l(dictionary, "services_form")}
+            </span>
             {chosenTemplate.services.map((service) => (
               <ServiceCard
                 key={service}
@@ -483,7 +479,9 @@ const NewEvent = () => {
             />
           </div>
           <div className={styles["form-group"]}>
-            <span className={styles["form-label-title"]}>Kupon beváltása</span>
+            <span className={styles["form-label-title"]}>
+              {l(dictionary, "redeem_coupon")}
+            </span>
             {detailedUserData?.coupons?.length ? (
               <>
                 {!!usedCoupons?.length &&
@@ -521,7 +519,7 @@ const NewEvent = () => {
               </>
             ) : (
               <span style={{ color: "var(--white)" }}>
-                Jelenleg nincs beváltható kuponod!
+                {l(dictionary, "no_coupons")}
               </span>
             )}
           </div>
@@ -550,7 +548,7 @@ const NewEvent = () => {
                 padding: "0.5rem 1rem",
               }}
             >
-              Véglegesítés
+              {l(dictionary, "finalization")}
             </Button>
           </div>
         </form>

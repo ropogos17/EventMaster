@@ -7,9 +7,10 @@ import { fetchEventTypes } from "../../store/events/slice.ts";
 import Dashboard from "../components/Dashboard/Dashboard.tsx";
 import HomeReviewCard from "../components/HomeReviewCard/HomeReviewCard.tsx";
 import { useNavigate } from "react-router-dom";
+import { l } from "../utils/translate.ts";
 
 const HomePage = () => {
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -35,36 +36,38 @@ const HomePage = () => {
           alt="normal-logo"
           className={styles["homePage-logo"]}
         />
-        <p className={styles["p"]}>Szervezzen Ön is rendezvényt egyszerűen!</p>
+        <p className={styles["p"]}>{l(dictionary, "organize_event")}</p>
         <a href={"#reviews"}>
-          <button className={styles["button"]}>Bővebben</button>
+          <button className={styles["button"]}>
+            {l(dictionary, "more_info")}
+          </button>
         </a>
       </section>
       <section className={styles["section"]} id="reviews">
         <p
           className={`${styles["p"]} ${styles["p-white"]} ${styles["reviews-p"]}`}
         >
-          Esküvők, konferenciák, standupok...
+          {l(dictionary, "event_types_tagline")}
         </p>
         <div className={styles["almost-everything-text"]}>
           <p
             className={`${styles["p"]} ${styles["p-almost"]} ${styles["almost-everything-text-p"]}`}
           >
-            (majdnem)
+            {l(dictionary, "we_handle_almost")}
           </p>
           <p
             className={`${styles["p"]} ${styles["p-everything"]} ${styles["almost-everything-text-p"]}`}
           >
-            MINDENT
+            {l(dictionary, "we_handle_everything")}
           </p>
           <p className={`${styles["p"]} ${styles["almost-everything-text-p"]}`}>
-            elintézünk!
+            {l(dictionary, "we_handle")}
           </p>
         </div>
         <p
           className={`${styles["p"]} ${styles["p-white"]} ${styles["reviews-p"]}`}
         >
-          És ezt nem csak mi állítjuk:
+          {l(dictionary, "not_just_us")}
         </p>
         <HomeReviewCard />
       </section>
@@ -72,15 +75,15 @@ const HomePage = () => {
         <div className={styles["number-data-container"]}>
           <div className={styles["number-data-card"]}>
             <h4 className={styles["number-data"]}>324.432</h4>
-            <p className={styles["p"]}>regisztrált felhasználó</p>
+            <p className={styles["p"]}>{l(dictionary, "registered_users")}</p>
           </div>
           <div className={styles["number-data-card"]}>
             <h4 className={styles["number-data"]}>1.041.566</h4>
-            <p className={styles["p"]}>sikeres rendezvény</p>
+            <p className={styles["p"]}>{l(dictionary, "successful_events")}</p>
           </div>
         </div>
         <p className={`${styles["p"]} ${styles["p-white"]}`}>
-          Készen áll megszervezni első rendezvényét?
+          {l(dictionary, "ready_to_organize")}
         </p>
         <button
           className={styles["button"]}
@@ -88,7 +91,7 @@ const HomePage = () => {
             navigate("/auth/register");
           }}
         >
-          Vágjunk bele!
+          {l(dictionary, "lets_get_started")}
         </button>
       </section>
     </>

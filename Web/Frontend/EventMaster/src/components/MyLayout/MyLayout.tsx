@@ -19,6 +19,7 @@ import { fetchOrganizers } from "../../../store/organizers/slice.ts";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import styles from "./MyLayout.module.css";
+import { l } from "../../utils/translate.ts";
 
 type MyLayoutProps = {
   children?: React.ReactNode;
@@ -29,7 +30,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
   const location = useLocation();
   const { pathname } = location;
   const dispatch = useAppDispatch();
-  const { user, isLoading } = useAppSelector((state) => state.user);
+  const { user, isLoading, dictionary } = useAppSelector((state) => state.user);
 
   useEffect(() => {
     dispatch(fetchOrganizers());
@@ -110,7 +111,7 @@ const MyLayout: React.FC<MyLayoutProps> = ({ children }) => {
             className={styles["spinner"]}
             style={{ marginRight: 20 }}
           />
-          Kérem várjon
+          {l(dictionary, "please_wait")}
         </div>
       )}
       {isHeader && <Header />}

@@ -44,7 +44,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -63,7 +63,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -118,7 +118,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile requested for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "client_profile_found",
                 Message = "Client profile found",
                 Client = clientProfile
             });
@@ -139,20 +139,28 @@ namespace EventMaster.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId == null)
-                return Unauthorized("The account is logged out.");
+                return Unauthorized(new
+                {
+                    Type = "account_logged_out",
+                    Message = "The account is logged out."
+                });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
-                return NotFound("The user was not found.");
+                return NotFound(new
+                {
+                    Type = "user_not_found",
+                    Message = "The user was not found."
+                });
             if (updateClientDto.Email != null && await _userManager.FindByEmailAsync(updateClientDto.Email) != null && user.Id != userId)
-                return BadRequest(new { Type = "EmailError", Message = "Email is already taken." });
+                return BadRequest(new { Type = "email_taken", Message = "Email is already taken." });
             if (updateClientDto.UserName != null && await _userManager.FindByNameAsync(updateClientDto.UserName) != null && user.Id != userId)
-                return BadRequest(new { Type = "UsernameError", Message = "Username is already taken." });
+                return BadRequest(new { Type = "username_taken", Message = "Username is already taken." });
             if (updateClientDto.BirthDate != null && updateClientDto.BirthDate.Value > DateTime.Now && DateTime.Now.Subtract(updateClientDto.BirthDate.Value).TotalDays < 6574)
-                return BadRequest(new { Type = "InvalidBirthDateError", Message = "Invalid birth date. The user must be at least 18 years old." });
+                return BadRequest(new { Type = "invalid_birth_date", Message = "Invalid birth date. The user must be at least 18 years old." });
             if (updateClientDto.PhoneNumber != null && !Regex.IsMatch(updateClientDto.PhoneNumber, @"^\+[1-9]\d{6,14}$"))
-                return BadRequest(new { Type = "InvalidPhoneNumberError", Message = "Invalid phone number format." });
+                return BadRequest(new { Type = "invalid_phone_format", Message = "Invalid phone number format." });
             if (updateClientDto.PhoneNumber != null && await _userManager.Users.AnyAsync(u => u.PhoneNumber == updateClientDto.PhoneNumber) && user.Id != userId)
-                return BadRequest(new { Type = "PhoneNumberTakenError", Message = "Phone number is already taken." });
+                return BadRequest(new { Type = "phone_taken", Message = "Phone number is already taken." });
 
 
             user.UserName = updateClientDto.UserName ?? user.UserName;
@@ -165,7 +173,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client profile updated for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "client_profile_updated",
                 Message = "Client profile updated successfully",
                 User = new
                 {
@@ -185,7 +193,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -208,21 +216,21 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (user.Events == null || user.Events.Count == 0)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_user_events",
                     Message = "The user has no events."
                 });
 
             if (user.Events.Any(e => !e.IsContractSigned && e.OrganizerId != null || e.IsContractSigned && e.OrganizerId == null))
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "invalid_event_data",
                     Message = "Invalid event data. Check database."
                 });
 
@@ -304,7 +312,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -318,7 +326,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -326,13 +334,13 @@ namespace EventMaster.Controllers
             if (@event == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             _logger.LogInformation("Client event requested for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_found",
                 Message = "Event found",
                 Event = @event
             });
@@ -345,7 +353,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -355,7 +363,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -368,7 +376,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client coupons requested for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "coupons_found",
                 Message = "Coupons found",
                 Coupons = coupons
             });
@@ -397,7 +405,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -410,58 +418,58 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             if (newEventData == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidData",
+                    Type = "invalid_data",
                     Message = "Invalid data. Please provide all required fields."
                 });
 
             if (newEventData.Date <= DateTime.Now)
                 return BadRequest(new
                 {
-                    Type = "InvalidDate",
+                    Type = "future_date",
                     Message = "Date must be in the future."
                 });
 
             if (newEventData.PreferedCapacity <= 0)
                 return BadRequest(new
                 {
-                    Type = "InvalidCapacity",
+                    Type = "capacity_greater_than_zero",
                     Message = "Capacity must be greater than 0."
                 });
             if (newEventData.Services.Count == 0)
                 return BadRequest(new
                 {
-                    Type = "InvalidServices",
+                    Type = "service_required",
                     Message = "At least one service is required."
                 });
             if (newEventData.CouponIds.Any(c => user.Coupons.All(coupon => coupon.Id != c)))
                 return BadRequest(new
                 {
-                    Type = "InvalidCoupon",
+                    Type = "invalid_coupon_id",
                     Message = "Invalid coupon id."
                 });
             if (newEventData.CouponIds.Count != newEventData.CouponIds.Distinct().Count())
                 return BadRequest(new
                 {
-                    Type = "InvalidCoupon",
+                    Type = "duplicate_coupon_id",
                     Message = "Duplicate coupon id."
                 });
             newEventData.Services = newEventData.Services.Select(s => s.Trim()).Select(s => char.ToUpper(s[0]) + s[1..].ToLower()).ToList();
             if (newEventData.Services.Select(x => x.ToLower()).Count() != newEventData.Services.Select(x => x.ToLower()).Distinct().Count())
                 return BadRequest(new
                 {
-                    Type = "InvalidService",
+                    Type = "duplicate_service",
                     Message = "Duplicate service."
                 });
             if (newEventData.Services.Any(s => s.Length > 50))
                 return BadRequest(new
                 {
-                    Type = "InvalidService",
+                    Type = "service_name_length",
                     Message = "Service name must be less than 50 characters."
                 });
 
@@ -472,14 +480,14 @@ namespace EventMaster.Controllers
             if (string.IsNullOrEmpty(newEventData.Name) || string.IsNullOrEmpty(newEventData.PreferedCity) || newEventData.PreferedCapacity <= 0 || string.IsNullOrEmpty(newEventData.EventType) || newEventData.Services.Count == 0 || newEventData.Date == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidData",
+                    Type = "invalid_data",
                     Message = "Invalid data. Please provide all required fields."
                 });
             var eventNames = user.Events.Select(e => e.Name).ToList();
             if (eventNames.Contains(newEventData.Name))
                 return BadRequest(new
                 {
-                    Type = "InvalidName",
+                    Type = "event_name_taken",
                     Message = "Event name is already taken."
                 });
 
@@ -522,7 +530,7 @@ namespace EventMaster.Controllers
             if (placeService == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidService",
+                    Type = "place_service_error",
                     Message = "Error adding place service."
                 });
             newEvent.EventServices.Add(new EventService
@@ -548,7 +556,7 @@ namespace EventMaster.Controllers
                 if (newService == null)
                     return BadRequest(new
                     {
-                        Type = "InvalidService",
+                        Type = "service_error",
                         Message = "Error adding service."
                     });
 
@@ -564,7 +572,7 @@ namespace EventMaster.Controllers
                 if (coupon == null)
                     return BadRequest(new
                     {
-                        Type = "InvalidCoupon",
+                        Type = "invalid_coupon_id",
                         Message = "Invalid coupon id."
                     });
 
@@ -583,7 +591,7 @@ namespace EventMaster.Controllers
                 if (couponService == null)
                     return BadRequest(new
                     {
-                        Type = "InvalidService",
+                        Type = "coupon_service_error",
                         Message = "Error adding coupon service."
                     });
 
@@ -603,7 +611,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "client_event_added",
                 Message = "Client event added successfully",
                 Event = new
                 {
@@ -638,7 +646,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -654,7 +662,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -683,19 +691,19 @@ namespace EventMaster.Controllers
             if (@event == null || @event.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (@event.IsContractSigned || @event.OrganizerId != null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "contract_signed",
                     Message = "The contract is already signed."
                 });
             _logger.LogInformation("Client event offers requested for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "offers_found",
                 Message = "Offers found",
                 Offers = @event.Offers.Select(o =>
                 {
@@ -741,7 +749,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -752,7 +760,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -769,13 +777,13 @@ namespace EventMaster.Controllers
             if (@event == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (@event.IsContractSigned || @event.OrganizerId != null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "contract_signed",
                     Message = "The contract is already signed."
                 });
 
@@ -783,7 +791,7 @@ namespace EventMaster.Controllers
             if (offer == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "offer_not_found",
                     Message = "The offer was not found."
                 });
 
@@ -800,7 +808,7 @@ namespace EventMaster.Controllers
                 if (eventService == null)
                     return UnprocessableEntity(new
                     {
-                        Type = "UnprocessableEntity",
+                        Type = "offer_service_not_found",
                         Message = "The offer service is not found."
                     });
                 eventServices[eventServices.IndexOf(eventService)].Price = offerService.Price;
@@ -823,7 +831,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event offer accepted for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "offer_accepted_success",
                 Message = "Offer accepted successfully"
             });
         }
@@ -835,7 +843,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -845,7 +853,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -859,7 +867,7 @@ namespace EventMaster.Controllers
             if (@event == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
 
@@ -867,7 +875,7 @@ namespace EventMaster.Controllers
             if (@event.IsContractSigned || @event.OrganizerId != null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "contract_signed",
                     Message = "The contract is already signed."
                 });
 
@@ -878,7 +886,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event deleted for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_deleted",
                 Message = "Event deleted successfully"
             });
         }
@@ -901,7 +909,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -911,7 +919,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -922,7 +930,7 @@ namespace EventMaster.Controllers
             if (@event == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
 
@@ -930,35 +938,35 @@ namespace EventMaster.Controllers
             if (!@event.IsContractSigned || @event.OrganizerId == null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "contract_not_signed",
                     Message = "The contract is not signed yet. Use the delete api."
                 });
 
             if (_context.Reviews.Any(r => r.ClientId == user.Id && (r.EventId == eventId || r.OrganizerId == @event.OrganizerId)))
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "review_already_added",
                     Message = "The review is already added."
                 });
 
             if (reviewData.Rating < 1 || reviewData.Rating > 5)
                 return BadRequest(new
                 {
-                    Type = "InvalidRating",
+                    Type = "rating_range",
                     Message = "Rating must be between 1 and 5."
                 });
             reviewData.Comment = reviewData.Comment?.Trim() ?? "";
             if (string.IsNullOrEmpty(reviewData.Comment))
                 return BadRequest(new
                 {
-                    Type = "InvalidComment",
+                    Type = "comment_required",
                     Message = "Comment is required."
                 });
 
             if (reviewData.Comment.Length > 500)
                 return BadRequest(new
                 {
-                    Type = "InvalidComment",
+                    Type = "comment_length",
                     Message = "Comment must be less than 500 characters."
                 });
 
@@ -978,7 +986,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event review added for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "review_added",
                 Message = "Review added successfully"
             });
         }
@@ -990,7 +998,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -999,7 +1007,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -1010,25 +1018,25 @@ namespace EventMaster.Controllers
             if (@event == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (!@event.IsContractSigned || @event.OrganizerId == null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "contract_not_signed",
                     Message = "The contract is not signed yet. Use the delete api."
                 });
             if (@event.RequestedCancel)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "cancel_request_sent",
                     Message = "The cancel request is already sent."
                 });
             if (@event.RequestedCancelAt != null && DateTime.Now.Subtract(@event.RequestedCancelAt.Value).TotalHours < 1)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "cancel_request_not_expired",
                     Message = "The cancel request is already sent and not expired yet."
                 });
 
@@ -1042,7 +1050,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("Client event cancel request sent for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "cancel_request_sent_success",
                 Message = "Cancel request sent successfully"
             });
         }
@@ -1054,7 +1062,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _context.Users
@@ -1064,19 +1072,19 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             if (user.Billing == null)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "billing_info_required",
                     Message = "Billing information is required."
                 });
             if (string.IsNullOrEmpty(user.Billing.Country?.Trim()) || string.IsNullOrEmpty(user.Billing.City?.Trim()) || string.IsNullOrEmpty(user.Billing.Address?.Trim()) || string.IsNullOrEmpty(user.Billing.Zip?.Trim()) || string.IsNullOrEmpty(user.Billing.Name?.Trim()))
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "billing_info_required",
                     Message = "Billing information is required."
                 });
 
@@ -1094,19 +1102,19 @@ namespace EventMaster.Controllers
             if (@event == null || @event.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "event_not_found",
                     Message = "The event was not found."
                 });
             if (@event.ClientId != userId)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "pdf_not_authorized",
                     Message = "You are not authorized to generate a PDF for this event."
                 });
             if (!@event.IsPaid)
                 return UnprocessableEntity(new
                 {
-                    Type = "UnprocessableEntity",
+                    Type = "event_not_paid",
                     Message = "The event is not paid yet."
                 });
             var pdfPath = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "PDFs");
@@ -1118,7 +1126,7 @@ namespace EventMaster.Controllers
             if (pdf == null)
                 return StatusCode(500, new
                 {
-                    Type = "InternalServerError",
+                    Type = "pdf_error",
                     Message = "Error while generating PDF."
                 });
             if (!Directory.Exists(pdfPath))

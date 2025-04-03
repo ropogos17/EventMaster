@@ -14,10 +14,11 @@ import ReviewCard from "../../components/ReviewCard/ReviewCard.tsx";
 import ContactInfos from "../../components/ContactInfos/ContactInfos.tsx";
 import Button from "../../components/Button/Button.tsx";
 import { useNavigate } from "react-router-dom";
+import { l } from "../../utils/translate.ts";
 
 const Organizers = () => {
   const { organizers } = useAppSelector((state) => state.organizers);
-  const { user, chats } = useAppSelector((state) => state.user);
+  const { user, chats, dictionary } = useAppSelector((state) => state.user);
   const [selectedFilterCategory, setSelectedFilterCategory] = useState<
     string | null
   >(null);
@@ -40,17 +41,17 @@ const Organizers = () => {
 
   const getReviewText = (rating: number) => {
     if (rating >= 1.0 && rating < 2.0) {
-      return "Gyenge";
+      return l(dictionary, "poor");
     } else if (rating >= 2.0 && rating < 2.5) {
-      return "Átlag alatti";
+      return l(dictionary, "below_average");
     } else if (rating >= 2.5 && rating < 3.5) {
-      return "Megfelelő";
+      return l(dictionary, "average");
     } else if (rating >= 3.5 && rating < 4.5) {
-      return "Nagyon jó";
+      return l(dictionary, "very_good");
     } else if (rating >= 4.5 && rating <= 5.0) {
-      return "Kiváló";
+      return l(dictionary, "excellent");
     } else {
-      return "Nincs értékelés";
+      return l(dictionary, "no_rating");
     }
   };
 
@@ -88,7 +89,9 @@ const Organizers = () => {
           <div className={styles["description"]}>
             {chosenOrganizer?.description && (
               <>
-                <h2 className={styles["subtitle"]}>Leírás</h2>
+                <h2 className={styles["subtitle"]}>
+                  {l(dictionary, "description").replace("%", "")}
+                </h2>
                 <p className={styles["info-text"]}>
                   {chosenOrganizer?.description || ""}
                 </p>
@@ -97,13 +100,13 @@ const Organizers = () => {
             <div className={styles["additional-data"]}>
               <h3>
                 <span className={styles["additional-info-title"]}>
-                  Eddig rendezett események:
+                  {l(dictionary, "events_organized")}
                 </span>{" "}
-                {chosenOrganizer?.allEvents || 0} db
+                {chosenOrganizer?.allEvents || 0} {l(dictionary, "count")}
               </h3>
               <h3>
                 <span className={styles["additional-info-title"]}>
-                  Rendezvényfajták:
+                  {l(dictionary, "event_types_organized")}
                 </span>{" "}
                 {chosenOrganizer?.eventTypes?.join(", ") || "-"}
               </h3>
@@ -111,13 +114,13 @@ const Organizers = () => {
           </div>
 
           <div className={styles["contact"]}>
-            <h2 className={styles["subtitle"]}>Kapcsolat</h2>
+            <h2 className={styles["subtitle"]}>{l(dictionary, "contact")}</h2>
             <ContactInfos chosenOrganizer={chosenOrganizer} />
           </div>
         </div>
 
         <div className={styles["avg-review"]}>
-          <h2>Értékelés</h2>
+          <h2>{l(dictionary, "rating")}</h2>
           <div className={styles["review-data"]}>
             <span className={styles["review-number"]}>
               {chosenOrganizer?.reviews.rating === -1
@@ -132,7 +135,7 @@ const Organizers = () => {
         </div>
 
         <div className={styles["reviews"]}>
-          <h2>Vélemények</h2>
+          <h2>{l(dictionary, "reviews")}</h2>
           {chosenOrganizer?.reviews?.ratings?.length ? (
             chosenOrganizer?.reviews?.ratings?.map((review) => (
               <ReviewCard
@@ -144,7 +147,7 @@ const Organizers = () => {
             ))
           ) : (
             <span className={styles["no-review"]}>
-              Még nincs egy értékelés sem!
+              {l(dictionary, "no_reviews")}
             </span>
           )}
         </div>
@@ -173,7 +176,7 @@ const Organizers = () => {
                 padding: "0.5rem 2rem",
               }}
             >
-              Chat
+              {l(dictionary, "chat")}
             </Button>
             <Button
               buttonEvent={() => {
@@ -185,15 +188,19 @@ const Organizers = () => {
                 padding: "0.5rem 2rem",
               }}
             >
-              Bezárás
+              {l(dictionary, "close")}
             </Button>
           </div>
         )}
       </Modal>
 
-      <Title styles={{ fontSize: "1.8rem" }}>Szervezők</Title>
+      <Title styles={{ fontSize: "1.8rem" }}>
+        {l(dictionary, "organizers")}
+      </Title>
       <div className={styles["search-container"]}>
-        <span className={styles["search-label"]}>Szűrés</span>
+        <span className={styles["search-label"]}>
+          {l(dictionary, "filter")}
+        </span>
         <div className={styles["main-search-field"]}>
           <Select
             name={"type"}
@@ -201,7 +208,7 @@ const Organizers = () => {
             options={[
               {
                 id: "",
-                value: "Minden kategória",
+                value: l(dictionary, "all_categories"),
               },
               ...eventTypes.map((eventType) => ({
                 id: eventType,
@@ -222,7 +229,9 @@ const Organizers = () => {
         {showDetailedSearch && (
           <div className={styles["other-search-fields"]}>
             <div className={styles["search-field"]}>
-              <span className={styles["search-label"]}>Név</span>
+              <span className={styles["search-label"]}>
+                {l(dictionary, "name")}
+              </span>
               <Input
                 type={"text"}
                 name={"name"}
@@ -234,7 +243,7 @@ const Organizers = () => {
             </div>
             <div className={styles["search-field"]}>
               <span className={styles["search-label"]}>
-                Minimum értékelés ({sliderValue})
+                {l(dictionary, "min_rating")} ({sliderValue})
               </span>
               <Input
                 type={"range"}
@@ -277,7 +286,7 @@ const Organizers = () => {
       ) : (
         <div className={styles["organizers"]}>
           <span className={styles["not-found"]}>
-            Nincs a feltételek szerint megjeleníthető szervező!
+            {l(dictionary, "no_organizers")}
           </span>
         </div>
       )}

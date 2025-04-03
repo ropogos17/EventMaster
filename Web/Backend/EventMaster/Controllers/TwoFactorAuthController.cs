@@ -53,7 +53,7 @@ public class TwoFactorAuthController : ControllerBase
         if (user == null)
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
 
@@ -86,7 +86,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "Error",
+                Type = "unexpected_error",
                 ex.Message
             });
         }
@@ -103,7 +103,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
         }
@@ -119,7 +119,7 @@ public class TwoFactorAuthController : ControllerBase
             if (!isTokenValid)
                 return BadRequest(new
                 {
-                    Type = "InvalidCode",
+                    Type = "invalid_verification_code_2fa",
                     Message = "Invalid verification code"
                 });
         }
@@ -127,7 +127,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "IsTokenValidError",
+                Type = "unexpected_error",
                 ex.Message
             });
         }
@@ -141,7 +141,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "SetTwoFactorEnabledError",
+                Type = "unexpected_error",
                 ex.Message
             });
         }
@@ -154,7 +154,7 @@ public class TwoFactorAuthController : ControllerBase
             {
                 return BadRequest(new
                 {
-                    Type = "RecoveryCodesError",
+                    Type = "recovery_codes_generation_failed",
                     Message = "Failed to generate recovery codes"
                 });
             }
@@ -172,7 +172,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "GenerateRecoveryCodesError",
+                Type = "unexpected_error",
                 ex.Message
             });
         }
@@ -187,7 +187,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
         }
@@ -196,7 +196,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "TwoFactorNotEnabled",
+                Type = "2fa_not_enabled",
                 Message = "Two-factor authentication is not enabled for this user"
             });
         }
@@ -225,7 +225,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
         }
@@ -234,7 +234,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "TwoFactorNotEnabled",
+                Type = "2fa_not_enabled",
                 Message = "Two-factor authentication is not enabled for this user"
             });
         }
@@ -243,7 +243,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "InvalidPassword",
+                Type = "password_required",
                 Message = "Password is required"
             });
         }
@@ -258,7 +258,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "InvalidPassword",
+                Type = "invalid_password",
                 Message = "Invalid password"
             });
         }
@@ -268,7 +268,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return BadRequest(new
             {
-                Type = "DisableTwoFactorError",
+                Type = "unexpected_error",
                 Message = twoFaResult.Errors
         });
         }
@@ -279,6 +279,7 @@ public class TwoFactorAuthController : ControllerBase
 
         return Ok(new
         {
+            Type = "2fa_disabled",
             Success = true,
             Message = "Two-factor authentication has been disabled"
         });
@@ -295,7 +296,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
         }
@@ -314,7 +315,7 @@ public class TwoFactorAuthController : ControllerBase
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "login_success_exclamation",
                 Message = "Logged in successfully",
                 AccessToken = token,
             });
@@ -330,7 +331,7 @@ public class TwoFactorAuthController : ControllerBase
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "login_success_exclamation",
                 Message = "Logged in successfully",
                 AccessToken = token,
                 RecoveryCodeUsed = true
@@ -339,7 +340,7 @@ public class TwoFactorAuthController : ControllerBase
 
         return Unauthorized(new
         {
-            Type = "InvalidCode",
+            Type = "invalid_verification_code",
             Message = "Invalid verification code"
         });
     }
@@ -353,7 +354,7 @@ public class TwoFactorAuthController : ControllerBase
         {
             return NotFound(new
             {
-                Type = "UserNotFound",
+                Type = "user_not_found_short",
                 Message = "User not found"
             });
         }

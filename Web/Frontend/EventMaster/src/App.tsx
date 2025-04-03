@@ -15,9 +15,25 @@ import Review from "./pages/Review/Review.tsx";
 import ChatDashboard from "./pages/Chat/ChatDashboard.tsx";
 import Chat from "./pages/Chat/Chat.tsx";
 import TermsAndConditions from "./pages/TermsAndConditions/TermsAndConditions.tsx";
+import { useAppDispatch, useAppSelector } from "../store/hooks.ts";
+import { useEffect } from "react";
+import { axiosInstance } from "./utils/axiosInstance.ts";
+import { setDictionary } from "../store/user/slice.ts";
 
 const App = () => {
   const queryClient = new QueryClient();
+  const { lang } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+
+  const fetchDict = async () => {
+    const newLang = localStorage.getItem("lang") ?? "hu";
+    const res = await axiosInstance.get(`/api/dictionary/${newLang}`);
+    dispatch(setDictionary(res.data.data));
+  };
+
+  useEffect(() => {
+    fetchDict();
+  }, [lang]);
 
   return (
     <QueryClientProvider client={queryClient}>

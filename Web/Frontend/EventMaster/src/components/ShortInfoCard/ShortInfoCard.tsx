@@ -8,7 +8,8 @@ import Button from "../Button/Button.tsx";
 import { PendingEvent } from "../../../store/events/slice.ts";
 import { OfferType } from "../../pages/Offers/Offers.tsx";
 import { setIsLoading } from "../../../store/user/slice.ts";
-import { useAppDispatch } from "../../../store/hooks.ts";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 type ShortInfoCardProps = {
   title: string;
@@ -37,6 +38,7 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const [avatar, setAvatar] = useState<string | null>(null);
+  const { dictionary } = useAppSelector((state) => state.user);
 
   useEffect(() => {
     if (type === "dark" && organizer?.avatarUrl) {
@@ -105,7 +107,7 @@ const ShortInfoCard: React.FC<ShortInfoCardProps> = ({
           padding: "0.4rem 0.5rem",
         }}
       >
-        Részletek
+        {l(dictionary, "details")}
       </Button>
     </div>
   );

@@ -17,11 +17,12 @@ import {
   fetchUserProfile,
   setIsLoading,
 } from "../../../store/user/slice.ts";
+import { l } from "../../utils/translate.ts";
 
 const Review = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user } = useAppSelector((state) => state.user);
+  const { user, dictionary } = useAppSelector((state) => state.user);
   const { events } = useAppSelector((state) => state.events);
   const [rating, setRating] = useState(5);
   const [textAreaLength, setTextAreLength] = useState<number>(0);
@@ -45,17 +46,14 @@ const Review = () => {
         string
       >;
       if (textAreaLength > 500) {
-        enqueueSnackbar(
-          "Az értékelés hossza nem haladhatja meg az 500 karaktert!",
-          {
-            variant: "error",
-            autoHideDuration: 5000,
-          },
-        );
+        enqueueSnackbar(l(dictionary, "review_length"), {
+          variant: "error",
+          autoHideDuration: 5000,
+        });
         return;
       }
       if (textAreaLength === 0) {
-        enqueueSnackbar("Üres véleményt nem adhat le!", {
+        enqueueSnackbar(l(dictionary, "empty_review"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -72,7 +70,7 @@ const Review = () => {
         },
       );
       if (res.status === 200) {
-        enqueueSnackbar("Köszönjük véleményét!", {
+        enqueueSnackbar(l(dictionary, "thanks_for_review"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -95,20 +93,26 @@ const Review = () => {
 
   return (
     <div className={styles["container"]}>
-      <Title styles={{ margin: "2rem 0 0 0" }}>Értékelés</Title>
+      <Title styles={{ margin: "2rem 0 0 0" }}>{l(dictionary, "rating")}</Title>
       <div className={styles["section"]}>
         <div className={styles["item"]}>
-          <span className={styles["label"]}>Esemény neve:</span> {event?.name}
+          <span className={styles["label"]}>{l(dictionary, "event_name")}</span>{" "}
+          {event?.name}
         </div>
         <div className={styles["item"]}>
-          <span className={styles["label"]}>Esemény dátuma:</span>{" "}
+          <span className={styles["label"]}>
+            {l(dictionary, "event_date_colon")}
+          </span>{" "}
           {new Date(event?.topData?.date || "").toLocaleDateString()} (
-          {Math.floor(
-            (new Date().getTime() -
-              new Date(event?.topData?.date || 0).getTime()) /
-              (1000 * 60 * 60 * 24),
-          )}{" "}
-          napja)
+          {l(dictionary, "days_ago").replace(
+            "%",
+            Math.floor(
+              (new Date().getTime() -
+                new Date(event?.topData?.date || 0).getTime()) /
+                (1000 * 60 * 60 * 24),
+            ).toString(),
+          )}
+          )
         </div>
       </div>
       <div className={`${styles["section"]} ${styles["stars"]}`}>
@@ -126,7 +130,7 @@ const Review = () => {
         onSubmit={submitReview}
       >
         <label htmlFor={"review"} className={styles["review-label"]}>
-          Vélemény:
+          {l(dictionary, "review_text")}
         </label>
         <Textarea
           id={"review"}
@@ -155,7 +159,7 @@ const Review = () => {
               padding: "0.5rem 0.8rem",
             }}
           >
-            Küldés
+            {l(dictionary, "send")}
           </Button>
         </div>
       </form>

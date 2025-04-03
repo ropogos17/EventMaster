@@ -31,6 +31,7 @@ import {
   faGoogle,
   faMicrosoft,
 } from "@fortawesome/free-brands-svg-icons";
+import { l } from "../../utils/translate.ts";
 
 type BasicDataValidationType = {
   name?: string;
@@ -68,7 +69,9 @@ type LinkedAccount = {
 const MyAccount = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const { user, detailedUserData } = useAppSelector((state) => state.user);
+  const { user, detailedUserData, dictionary } = useAppSelector(
+    (state) => state.user,
+  );
   const { eventTypes } = useAppSelector((state) => state.events);
   const role = user?.role || "";
   const avatarRef = useRef<HTMLInputElement>(null);
@@ -132,7 +135,7 @@ const MyAccount = () => {
       setLinkedAccounts(res?.data?.linkedAccounts);
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        enqueueSnackbar(e?.response?.data?.message, {
+        enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -164,20 +167,20 @@ const MyAccount = () => {
           },
         });
         dispatch(fetchUserProfile());
-        enqueueSnackbar("Sikeres mentés!", {
+        enqueueSnackbar(l(dictionary, "save_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
       } catch (e) {
         if (axios.isAxiosError(e)) {
           switch (e.response?.data?.type) {
-            case "NotFound":
-            case "Unauthorized":
+            case "user_not_found":
+            case "account_logged_out":
               navigate("/auth/login");
               dispatch({ type: "LOGOUT" });
               break;
             default:
-              enqueueSnackbar(e.response?.data?.message, {
+              enqueueSnackbar(l(dictionary, e.response?.data?.type), {
                 variant: "error",
                 autoHideDuration: 5000,
               });
@@ -209,7 +212,10 @@ const MyAccount = () => {
       setBasicDataErrors((prevErrors) => ({
         ...prevErrors,
         ...Object.fromEntries(
-          emptyFields.map((field) => [field, "Minden mező megadása kötelező!"]),
+          emptyFields.map((field) => [
+            field,
+            l(dictionary, "all_fields_mandatory"),
+          ]),
         ),
       }));
       return;
@@ -220,7 +226,7 @@ const MyAccount = () => {
     if (!emailRegex.test(email)) {
       setBasicDataErrors((prevErrors) => ({
         ...prevErrors,
-        email: "Kérem rendes email címet adjon meg!",
+        email: l(dictionary, "enter_valid_email"),
       }));
     }
 
@@ -229,7 +235,7 @@ const MyAccount = () => {
     if (!phoneRegex.test(phone)) {
       setBasicDataErrors((prevErrors) => ({
         ...prevErrors,
-        phone: "Kérem a telefonszámot +36301234567 formátumban adja meg!",
+        phone: l(dictionary, "phone_format"),
       }));
     }
 
@@ -242,14 +248,14 @@ const MyAccount = () => {
       ) {
         setBasicDataErrors((prevErrors) => ({
           ...prevErrors,
-          birthDate: "A minimum életkor 18 év!",
+          birthDate: l(dictionary, "min_age"),
         }));
       }
 
       if (gender !== "male" && gender !== "female") {
         setBasicDataErrors((prevErrors) => ({
           ...prevErrors,
-          gender: "Kérem adja meg a nemét!",
+          gender: l(dictionary, "enter_gender"),
         }));
       }
     }
@@ -258,7 +264,7 @@ const MyAccount = () => {
       if (!!organizerEventTypes && organizerEventTypes?.length < 1) {
         setBasicDataErrors((prevErrors) => ({
           ...prevErrors,
-          eventTypes: "Kérem legalább 1 típust adjon meg!",
+          eventTypes: l(dictionary, "min_type"),
         }));
       }
     }
@@ -290,7 +296,7 @@ const MyAccount = () => {
 
           if (res.status === 200) {
             dispatch(fetchUserProfile());
-            enqueueSnackbar("Sikeres mentés!", {
+            enqueueSnackbar(l(dictionary, "save_success"), {
               variant: "success",
               autoHideDuration: 5000,
             });
@@ -320,7 +326,7 @@ const MyAccount = () => {
               dispatch(fetchUserProfile());
               dispatch(fetchDetailedUserData({ role }));
               dispatch(fetchEventTypes());
-              enqueueSnackbar("Sikeres mentés!", {
+              enqueueSnackbar(l(dictionary, "save_success"), {
                 variant: "success",
                 autoHideDuration: 5000,
               });
@@ -334,25 +340,10 @@ const MyAccount = () => {
             navigate("/auth/login");
             dispatch({ type: "LOGOUT" });
           }
-          switch (e?.response?.data?.type) {
-            case "EmailError":
-              setBasicDataErrors((prevErrors) => ({
-                ...prevErrors,
-                email: e?.response?.data?.message,
-              }));
-              break;
-            case "UsernameError":
-              setBasicDataErrors((prevErrors) => ({
-                ...prevErrors,
-                name: e?.response?.data?.message,
-              }));
-              break;
-            case "BadRequest":
-              setBasicDataErrors((prevErrors) => ({
-                ...prevErrors,
-                eventTypes: e?.response?.data?.message,
-              }));
-          }
+          enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
+            variant: "error",
+            autoHideDuration: 5000,
+          });
         }
       }
     }
@@ -378,7 +369,7 @@ const MyAccount = () => {
           ...Object.fromEntries(
             emptyFields.map((field) => [
               field,
-              "Minden mező megadása kötelező!",
+              l(dictionary, "all_fields_mandatory"),
             ]),
           ),
         }));
@@ -395,7 +386,7 @@ const MyAccount = () => {
 
       if (res.status === 200) {
         dispatch(fetchUserProfile());
-        enqueueSnackbar("Sikeres mentés!", {
+        enqueueSnackbar(l(dictionary, "save_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -409,7 +400,7 @@ const MyAccount = () => {
         }
 
         if (e?.status === 400) {
-          enqueueSnackbar("Kérem töltse ki az összes mezőt!", {
+          enqueueSnackbar(l(dictionary, "fill_all_fields"), {
             variant: "error",
             autoHideDuration: 5000,
           });
@@ -438,7 +429,7 @@ const MyAccount = () => {
           ...Object.fromEntries(
             emptyFields.map((field) => [
               field,
-              "Minden mező megadása kötelező!",
+              l(dictionary, "all_fields_mandatory"),
             ]),
           ),
         }));
@@ -451,14 +442,13 @@ const MyAccount = () => {
       if (!passwordRegex.test(newPassword)) {
         setChangePasswordErrors((prevErrors) => ({
           ...prevErrors,
-          newPassword:
-            "A jelszónak 6 és 20 karakter között kell lennie, és tartalmaznia kell legalább egy kisbetűt, egy nagybetűt, egy számot és egy speciális karaktert.",
+          newPassword: l(dictionary, "password_requirements"),
         }));
       } else if (newPasswordRepeat !== newPassword) {
         setChangePasswordErrors((prevErrors) => ({
           ...prevErrors,
-          newPassword: "Az új jelszók nem egyeznek!",
-          newPasswordRepeat: "Az új jelszók nem egyeznek!",
+          newPassword: l(dictionary, "new_passwords_mismatch"),
+          newPasswordRepeat: l(dictionary, "new_passwords_mismatch"),
         }));
       }
 
@@ -470,7 +460,7 @@ const MyAccount = () => {
         });
 
         if (res.status === 200) {
-          enqueueSnackbar("Sikeres jelszóváltoztatás!", {
+          enqueueSnackbar(l(dictionary, "password_change_success"), {
             variant: "success",
             autoHideDuration: 5000,
           });
@@ -482,29 +472,29 @@ const MyAccount = () => {
     } catch (e) {
       if (axios.isAxiosError(e)) {
         if (e?.status === 401 || e?.status === 404) {
-          enqueueSnackbar("Kérem jelentkezzen be!", {
+          enqueueSnackbar(l(dictionary, "please_login"), {
             variant: "error",
             autoHideDuration: 5000,
           });
         }
 
         switch (e?.response?.data?.type) {
-          case "InvalidOldPassword":
+          case "invalid_old_password":
             setChangePasswordErrors((prevErrors) => ({
               ...prevErrors,
-              oldPassword: e?.response?.data?.message,
+              oldPassword: l(dictionary, e?.response?.data?.type),
             }));
             break;
-          case "SamePasswords":
-          case "PasswordNullException":
+          case "passwords_cannot_match":
+          case "password_length":
             setChangePasswordErrors((prevErrors) => ({
               ...prevErrors,
-              newPassword: e?.response?.data?.message,
-              oldPassword: e?.response?.data?.message,
+              newPassword: l(dictionary, e?.response?.data?.type),
+              oldPassword: l(dictionary, e?.response?.data?.type),
             }));
             break;
-          case "PasswordUpdateFailed":
-            enqueueSnackbar("Hiba a jelszó megváltoztatása során!", {
+          case "password_update_failed":
+            enqueueSnackbar(l(dictionary, "password_change_error"), {
               variant: "error",
               autoHideDuration: 5000,
             });
@@ -521,7 +511,7 @@ const MyAccount = () => {
       const res = await axiosInstance.delete("/api/user/profile");
 
       if (res.status === 200) {
-        enqueueSnackbar("Sikeres fióktörlés!", {
+        enqueueSnackbar(l(dictionary, "account_delete_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -532,18 +522,18 @@ const MyAccount = () => {
     } catch (e) {
       if (axios.isAxiosError(e)) {
         if (e?.status === 401 || e?.status === 404) {
-          enqueueSnackbar("Kérem jelentkezzen be!", {
+          enqueueSnackbar(l(dictionary, "please_login"), {
             variant: "error",
             autoHideDuration: 5000,
           });
         } else if (e?.status === 400) {
-          enqueueSnackbar(e?.response?.data?.message, {
+          enqueueSnackbar(l(dictionary, e?.response?.data?.type), {
             variant: "error",
             autoHideDuration: 5000,
           });
         }
       } else {
-        enqueueSnackbar("Hiba történt a törlés során!", {
+        enqueueSnackbar(l(dictionary, "delete_error"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -566,7 +556,7 @@ const MyAccount = () => {
           navigate("/auth/login");
           dispatch({ type: "LOGOUT" });
         } else {
-          danger(e?.response?.data?.message);
+          danger(l(dictionary, e?.response?.data?.type));
         }
       }
     }
@@ -582,7 +572,7 @@ const MyAccount = () => {
         string
       >;
       if (code.trim().length === 0) {
-        enqueueSnackbar("A verifikációs kód megadása kötelező!", {
+        enqueueSnackbar(l(dictionary, "verification_code_required"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -593,7 +583,7 @@ const MyAccount = () => {
         code,
       });
       if (res.status === 200) {
-        enqueueSnackbar("Kétfaktoros hitelesítés beállítása sikeres!", {
+        enqueueSnackbar(l(dictionary, "2fa_setup_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -605,7 +595,7 @@ const MyAccount = () => {
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        danger(e?.response?.data?.message);
+        danger(l(dictionary, e?.response?.data?.type));
       }
     }
     dispatch(setIsLoading(false));
@@ -619,7 +609,7 @@ const MyAccount = () => {
         formData.entries(),
       ) as Record<string, string>;
       if (twoFaPassword.trim().length === 0) {
-        enqueueSnackbar("A verifikációs kód megadása kötelező!", {
+        enqueueSnackbar(l(dictionary, "verification_code_required"), {
           variant: "error",
           autoHideDuration: 5000,
         });
@@ -631,7 +621,7 @@ const MyAccount = () => {
       });
       if (res.status === 200) {
         dispatch(fetchUserProfile());
-        enqueueSnackbar("Kétfaktoros azonosítás sikeresen kikapcsolva!", {
+        enqueueSnackbar(l(dictionary, "2fa_disabled_success"), {
           variant: "success",
           autoHideDuration: 5000,
         });
@@ -639,7 +629,7 @@ const MyAccount = () => {
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        danger(e?.response?.data?.message);
+        danger(l(dictionary, e?.response?.data?.type));
       }
     }
     dispatch(setIsLoading(false));
@@ -656,18 +646,20 @@ const MyAccount = () => {
       const messageListener = async (event: MessageEvent) => {
         if (event.origin !== "https://localhost:7204") return;
 
-        const { type, message } = event.data as {
+        const { type } = event.data as {
           type?: string;
-          message?: string;
         };
 
-        if (type !== "Success") {
-          enqueueSnackbar(message || "Hiba történt!", {
-            variant: "error",
-            autoHideDuration: 5000,
-          });
+        if (type !== "external_linked_success") {
+          enqueueSnackbar(
+            l(dictionary, `${provider}_linked`) || l(dictionary, "error"),
+            {
+              variant: "error",
+              autoHideDuration: 5000,
+            },
+          );
         } else {
-          enqueueSnackbar("Sikeres összekapcsolás!", {
+          enqueueSnackbar(l(dictionary, "connection_success"), {
             variant: "success",
             autoHideDuration: 5000,
           });
@@ -687,18 +679,20 @@ const MyAccount = () => {
         );
 
         if (res.status === 200) {
-          const { type, message } = res.data as {
+          const { type } = res.data as {
             type: string;
-            message: string;
           };
 
-          if (type !== "Success") {
-            enqueueSnackbar(message || "Hiba történt!", {
-              variant: "error",
-              autoHideDuration: 5000,
-            });
+          if (type !== "external_remove_success") {
+            enqueueSnackbar(
+              l(dictionary, `${provider}_remove_error`) || "Hiba történt!",
+              {
+                variant: "error",
+                autoHideDuration: 5000,
+              },
+            );
           } else {
-            enqueueSnackbar("Sikeres törlés!", {
+            enqueueSnackbar(l(dictionary, "successful_deletion"), {
               variant: "success",
               autoHideDuration: 5000,
             });
@@ -707,10 +701,13 @@ const MyAccount = () => {
         }
       } catch (e) {
         if (axios.isAxiosError(e)) {
-          enqueueSnackbar(e?.response?.data?.message || "Hiba történt!", {
-            variant: "error",
-            autoHideDuration: 5000,
-          });
+          enqueueSnackbar(
+            l(dictionary, e?.response?.data?.type) || l(dictionary, "error"),
+            {
+              variant: "error",
+              autoHideDuration: 5000,
+            },
+          );
         }
       }
     }
@@ -724,12 +721,12 @@ const MyAccount = () => {
         type={"bookedEvent"}
         title={modalTitle || ""}
       >
-        {modalTitle === "Jelszó megváltoztatása" ? (
+        {modalTitle === l(dictionary, "change_password") ? (
           <>
             <form className={styles["form"]} onSubmit={changePassword}>
               <div className={styles["form-group"]}>
                 <label htmlFor="oldPassword" className={styles["form-label"]}>
-                  Régi jelszó
+                  {l(dictionary, "old_password")}
                 </label>
                 <Input
                   type="password"
@@ -751,7 +748,7 @@ const MyAccount = () => {
               </div>
               <div className={styles["form-group"]}>
                 <label htmlFor="newPassword" className={styles["form-label"]}>
-                  Új jelszó
+                  {l(dictionary, "new_password")}
                 </label>
                 <Input
                   type="password"
@@ -776,7 +773,7 @@ const MyAccount = () => {
                   htmlFor="newPasswordRepeat"
                   className={styles["form-label"]}
                 >
-                  Új jelszó ismétlése
+                  {l(dictionary, "new_password_repeat")}
                 </label>
                 <Input
                   type="password"
@@ -808,7 +805,7 @@ const MyAccount = () => {
                     padding: "0.5rem",
                   }}
                 >
-                  Mégsem
+                  {l(dictionary, "cancel")}
                 </Button>
                 <Button
                   buttonEvent={() => {}}
@@ -819,7 +816,7 @@ const MyAccount = () => {
                     padding: "0.5rem",
                   }}
                 >
-                  Mentés
+                  {l(dictionary, "save")}
                 </Button>
               </div>
             </form>
@@ -831,7 +828,7 @@ const MyAccount = () => {
               className={styles["modal-container"]}
             >
               <h2 className={styles["account-delete-danger"]}>
-                A művelet nem visszavonható!
+                {l(dictionary, "accept_irreversible")}
               </h2>
               <div className={styles["modal-buttons"]}>
                 <Button
@@ -845,7 +842,7 @@ const MyAccount = () => {
                     padding: "0.5rem",
                   }}
                 >
-                  Mégsem
+                  {l(dictionary, "cancel")}
                 </Button>
                 <Button
                   buttonEvent={() => {}}
@@ -856,7 +853,7 @@ const MyAccount = () => {
                     padding: "0.5rem",
                   }}
                 >
-                  Törlés
+                  {l(dictionary, "delete")}
                 </Button>
               </div>
             </form>
@@ -869,8 +866,8 @@ const MyAccount = () => {
         type={"bookedEvent"}
         title={
           user?.twoFA?.authenticator
-            ? "Kétlépcsős azonosítás kikapcsolása"
-            : "Kétlépcsős azonosítás bekapcsolása"
+            ? l(dictionary, "disable_2fa")
+            : l(dictionary, "enable_2fa")
         }
         onClose={() => {
           setVerifyTwoFaSetup(false);
@@ -882,9 +879,7 @@ const MyAccount = () => {
             !verifyTwoFaSetup ? (
               <>
                 <span className={styles["info"]}>
-                  Az autentikátor alkalmazással szkennelje be a QR kódot, vagy
-                  írja be az alábbi szöveges kódot a kezdéshez. Amennyiben
-                  végzett, nyomjon a tovább gombra!
+                  {l(dictionary, "2fa_setup_instruction")}
                 </span>
                 <span className={styles["code"]}>{qrCodeKey}</span>
                 <img
@@ -900,7 +895,7 @@ const MyAccount = () => {
                     padding: "0.5rem 1rem",
                   }}
                 >
-                  Tovább
+                  {l(dictionary, "next")}
                 </Button>
               </>
             ) : (
@@ -908,8 +903,7 @@ const MyAccount = () => {
                 <form className={styles["form"]} onSubmit={finishTwoFaSetup}>
                   <div className={styles["form-group"]}>
                     <label htmlFor={"code"} className={styles["form-label"]}>
-                      Most írja be az applikáció által kijelzett 6 számjegyű
-                      kódot.
+                      {l(dictionary, "enter_app_code")}
                     </label>
                     <Input
                       type="number"
@@ -929,7 +923,7 @@ const MyAccount = () => {
                         padding: "0.5rem 1rem",
                       }}
                     >
-                      Véglegesítés
+                      {l(dictionary, "finalize")}
                     </Button>
                   </div>
                 </form>
@@ -943,7 +937,7 @@ const MyAccount = () => {
                     htmlFor={"twoFaPassword"}
                     className={styles["form-label"]}
                   >
-                    A kétfaktoros azonosítás kikapcsolásához adja meg jelszavát!
+                    {l(dictionary, "2fa_disable_password")}
                   </label>
                   <Input
                     type="password"
@@ -963,7 +957,7 @@ const MyAccount = () => {
                       padding: "0.5rem 1rem",
                     }}
                   >
-                    Megerősítés
+                    {l(dictionary, "confirm")}
                   </Button>
                 </div>
               </form>
@@ -972,13 +966,15 @@ const MyAccount = () => {
         </div>
       </Modal>
 
-      <Title styles={{ fontSize: "1.8rem" }}>Fiókom</Title>
+      <Title styles={{ fontSize: "1.8rem" }}>
+        {l(dictionary, "my_account")}
+      </Title>
       <Title styles={{ fontSize: "1rem", fontWeight: "400", margin: "0" }}>
         Üdv, {user?.userName} (
         {role === "Client"
-          ? "Ügyfél"
+          ? l(dictionary, "customer")
           : role === "Organizer"
-            ? "Szervező"
+            ? l(dictionary, "organizer")
             : role}
         )
       </Title>
@@ -1007,7 +1003,7 @@ const MyAccount = () => {
           }}
         >
           <FontAwesomeIcon icon={faPencil} className={styles["pencil-icon"]} />{" "}
-          Profilkép módosítása
+          {l(dictionary, "change_profile_picture")}
         </Button>
         <div className="d-none">
           <Input
@@ -1026,7 +1022,7 @@ const MyAccount = () => {
         <form className={styles["form"]} onSubmit={saveBasicData}>
           <div className={styles["form-group"]}>
             <label htmlFor="name" className={styles["form-label"]}>
-              Név
+              {l(dictionary, "name")}
             </label>
             <Input
               type="text"
@@ -1050,7 +1046,7 @@ const MyAccount = () => {
 
           <div className={styles["form-group"]}>
             <label htmlFor="email" className={styles["form-label"]}>
-              E-mail cím
+              {l(dictionary, "email")}
             </label>
             <Input
               type="email"
@@ -1073,7 +1069,7 @@ const MyAccount = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="phone" className={styles["form-label"]}>
-              Telefonszám
+              {l(dictionary, "phone")}
             </label>
             <Input
               type="tel"
@@ -1099,7 +1095,7 @@ const MyAccount = () => {
             <>
               <div className={styles["form-group"]}>
                 <label htmlFor="birthDate" className={styles["form-label"]}>
-                  Születési dátum
+                  {l(dictionary, "birth_date")}
                 </label>
                 <Input
                   type="date"
@@ -1124,7 +1120,7 @@ const MyAccount = () => {
               </div>
               <div className={styles["form-group"]}>
                 <label htmlFor="gender" className={styles["form-label"]}>
-                  Nem
+                  {l(dictionary, "gender")}
                 </label>
                 <Select
                   id={"gender"}
@@ -1140,11 +1136,11 @@ const MyAccount = () => {
                   options={[
                     {
                       id: "male",
-                      value: "Férfi",
+                      value: l(dictionary, "male"),
                     },
                     {
                       id: "female",
-                      value: "Nő",
+                      value: l(dictionary, "female"),
                     },
                   ]}
                 />
@@ -1159,7 +1155,7 @@ const MyAccount = () => {
             <>
               <div className={styles["form-group"]}>
                 <label htmlFor="description" className={styles["form-label"]}>
-                  Leírás
+                  {l(dictionary, "description").replace(":", "")}
                 </label>
                 <Textarea
                   name={"description"}
@@ -1182,7 +1178,7 @@ const MyAccount = () => {
               </div>
               <div className={styles["form-group"]}>
                 <label htmlFor="address" className={styles["form-label"]}>
-                  Székhely
+                  {l(dictionary, "headquarters")}
                 </label>
                 <Input
                   type="text"
@@ -1205,7 +1201,7 @@ const MyAccount = () => {
               </div>
               <div className={styles["form-group"]}>
                 <label htmlFor="eventTypes" className={styles["form-label"]}>
-                  Rendezvény típusok
+                  {l(dictionary, "event_types")}
                 </label>
                 <div className={styles["event-type"]}>
                   <div className={styles["event-type-input"]}>
@@ -1214,7 +1210,7 @@ const MyAccount = () => {
                         onChange={(e) => {
                           if (e) setNewEventType(e.target.value);
                         }}
-                        placeholder={"Kérem válasszon..."}
+                        placeholder={l(dictionary, "please_select")}
                         styles={{
                           width: "100%",
                           border: basicDataErrors?.eventTypes
@@ -1237,7 +1233,7 @@ const MyAccount = () => {
                         type={"text"}
                         name={"eventTypeInput"}
                         ref={eventTypeInputRef}
-                        placeholder={"Kérem írjon be egy rendezvénytípust..."}
+                        placeholder={l(dictionary, "enter_event_type")}
                         styles={{
                           width: "100%",
                           border: basicDataErrors?.eventTypes
@@ -1268,8 +1264,7 @@ const MyAccount = () => {
                       if (!!newEventType && newEventType?.length < 3) {
                         setBasicDataErrors((prevErrors) => ({
                           ...prevErrors,
-                          eventTypes:
-                            "A rendezvény típusa legalább 3 karakternek kell lennie!",
+                          eventTypes: l(dictionary, "event_type_min_length"),
                         }));
                         return;
                       } else if (
@@ -1278,8 +1273,7 @@ const MyAccount = () => {
                       ) {
                         setBasicDataErrors((prevErrors) => ({
                           ...prevErrors,
-                          eventTypes:
-                            "A rendezvény típusa nem tartalmazhat csak számokat!",
+                          eventTypes: l(dictionary, "event_type_not_numbers"),
                         }));
                         return;
                       }
@@ -1378,19 +1372,21 @@ const MyAccount = () => {
               fontSize: "16px",
             }}
           >
-            Frissítés
+            {l(dictionary, "update")}
           </Button>
         </form>
 
         <div className={styles["secure"]}>
           <div className={styles["section-title"]}>
-            <h2 className={styles["section-title-text"]}>Biztonság</h2>
+            <h2 className={styles["section-title-text"]}>
+              {l(dictionary, "security")}
+            </h2>
             <div className={styles["line"]}></div>
           </div>
           <div className={styles["secure-group"]}>
             <Button
               buttonEvent={() => {
-                setModalTitle("Jelszó megváltoztatása");
+                setModalTitle(l(dictionary, "change_password"));
                 modalRef?.current?.showModal();
               }}
               styles={{
@@ -1399,11 +1395,11 @@ const MyAccount = () => {
                 padding: "0.5rem 1rem",
               }}
             >
-              Jelszó megváltoztatása
+              {l(dictionary, "change_password")}
             </Button>
             {user?.lastPasswordChange && (
               <span>
-                Utolsó változtatás:{" "}
+                {l(dictionary, "last_update")}{" "}
                 {new Date(user?.lastPasswordChange).toLocaleDateString()}
               </span>
             )}
@@ -1425,15 +1421,15 @@ const MyAccount = () => {
               }}
             >
               {user?.twoFA?.authenticator
-                ? "Kétlépcsős azonosítás kikapcsolása"
-                : "Kétlépcsős azonosítás bekapcsolása"}
+                ? l(dictionary, "disable_2fa")
+                : l(dictionary, "enable_2fa")}
             </Button>
-            <span>Autentikátor</span>
+            <span>{l(dictionary, "authenticator")}</span>
           </div>
           <div className={styles["secure-group"]}>
             <Button
               buttonEvent={() => {
-                setModalTitle("Tényleg törli fiókját?");
+                setModalTitle(l(dictionary, "delete_account_confirm"));
                 modalRef?.current?.showModal();
               }}
               styles={{
@@ -1442,11 +1438,11 @@ const MyAccount = () => {
                 padding: "0.5rem 1rem",
               }}
             >
-              Fiók törlése
+              {l(dictionary, "account_deletion")}
             </Button>
-            <span>Nem visszavonható!</span>
+            <span>{l(dictionary, "irreversible")}</span>
           </div>
-          <h3>Külső fiókhoz hozzárendelés</h3>
+          <h3>{l(dictionary, "external_accounts")}</h3>
           <div className={styles["secure-group"]}>
             <Button
               buttonEvent={async () => linkAccount("Google")}
@@ -1463,10 +1459,9 @@ const MyAccount = () => {
             >
               <FontAwesomeIcon icon={faGoogle} style={{ marginRight: 10 }} />{" "}
               <p style={{ fontWeight: "bold" }}>
-                Google fiók{" "}
                 {!linkedAccounts.find((acc) => acc.provider === "Google")
-                  ? "hozzáadása"
-                  : "eltávolítása"}
+                  ? l(dictionary, "add_google")
+                  : l(dictionary, "remove_google")}
               </p>
             </Button>
           </div>
@@ -1490,10 +1485,9 @@ const MyAccount = () => {
             >
               <FontAwesomeIcon icon={faFacebook} style={{ marginRight: 10 }} />{" "}
               <p style={{ fontWeight: "bold" }}>
-                Facebook fiók{" "}
                 {!linkedAccounts.find((acc) => acc.provider === "Facebook")
-                  ? "hozzáadása"
-                  : "eltávolítása"}
+                  ? l(dictionary, "add_facebook")
+                  : l(dictionary, "remove_facebook")}
               </p>
             </Button>
           </div>
@@ -1517,10 +1511,9 @@ const MyAccount = () => {
             >
               <FontAwesomeIcon icon={faMicrosoft} style={{ marginRight: 10 }} />{" "}
               <p style={{ fontWeight: "bold" }}>
-                Microsoft fiók{" "}
                 {!linkedAccounts.find((acc) => acc.provider === "Microsoft")
-                  ? "hozzáadása"
-                  : "eltávolítása"}
+                  ? l(dictionary, "add_microsoft")
+                  : l(dictionary, "remove_microsoft")}
               </p>
             </Button>
           </div>
@@ -1528,12 +1521,14 @@ const MyAccount = () => {
 
         <form className={styles["form"]} onSubmit={saveBillingData}>
           <div className={styles["section-title"]}>
-            <h2 className={styles["section-title-text"]}>Számlázási cím</h2>
+            <h2 className={styles["section-title-text"]}>
+              {l(dictionary, "billing_address")}
+            </h2>
             <div className={styles["line"]}></div>
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="fullName" className={styles["form-label"]}>
-              Teljes név
+              {l(dictionary, "full_name")}
             </label>
             <Input
               type="text"
@@ -1556,7 +1551,7 @@ const MyAccount = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="country" className={styles["form-label"]}>
-              Ország
+              {l(dictionary, "country")}
             </label>
             <Select
               id={"country"}
@@ -1570,8 +1565,8 @@ const MyAccount = () => {
               }}
               required={true}
               options={[
-                { id: "Magyarország", value: "Magyarország" },
-                { id: "Németország", value: "Németország" },
+                { id: "Magyarország", value: l(dictionary, "hungary") },
+                { id: "Németország", value: l(dictionary, "germany") },
               ]}
             />
             {billingDataErrors?.country && (
@@ -1583,7 +1578,7 @@ const MyAccount = () => {
           <div className={styles["form-group-inline"]}>
             <div className={styles["group-inline"]}>
               <label htmlFor="zip" className={styles["form-label"]}>
-                Irányítószám
+                {l(dictionary, "zip")}
               </label>
               <Input
                 type="text"
@@ -1606,7 +1601,7 @@ const MyAccount = () => {
             </div>
             <div className={styles["group-inline"]}>
               <label htmlFor="city" className={styles["form-label"]}>
-                Település
+                {l(dictionary, "city")}
               </label>
               <Input
                 type="text"
@@ -1630,7 +1625,7 @@ const MyAccount = () => {
           </div>
           <div className={styles["form-group"]}>
             <label htmlFor="address" className={styles["form-label"]}>
-              Utca, házszám
+              {l(dictionary, "street_number")}
             </label>
             <Input
               type="text"
@@ -1661,19 +1656,21 @@ const MyAccount = () => {
               fontSize: "16px",
             }}
           >
-            Mentés
+            {l(dictionary, "save")}
           </Button>
         </form>
 
         {user?.role === "Client" && (
           <div className={styles["discounts"]}>
             <div className={styles["section-title"]}>
-              <h2 className={styles["section-title-text"]}>Kedvezmények</h2>
+              <h2 className={styles["section-title-text"]}>
+                {l(dictionary, "discounts")}
+              </h2>
               <div className={styles["line"]}></div>
             </div>
             {!detailedUserData?.coupons?.length ? (
               <span className={styles["no-coupon"]}>
-                Jelenleg még nincs kedvezményed!
+                {l(dictionary, "no_discounts")}
               </span>
             ) : (
               <div className={styles["coupon-list"]}>
@@ -1682,7 +1679,11 @@ const MyAccount = () => {
                     <ServiceCard
                       status={"New"}
                       title={coupon.name}
-                      value={coupon.value ? `${coupon.value} Ft` : "kupon"}
+                      value={
+                        coupon.value
+                          ? `${coupon.value} Ft`
+                          : l(dictionary, "coupon")
+                      }
                       serviceStyles={{ margin: "0px" }}
                     />
                   </div>
@@ -1694,12 +1695,16 @@ const MyAccount = () => {
 
         <div className={styles["other-informations"]}>
           <div className={styles["section-title"]}>
-            <h2 className={styles["section-title-text"]}>Egyéb információk</h2>
+            <h2 className={styles["section-title-text"]}>
+              {l(dictionary, "other_info_section")}
+            </h2>
             <div className={styles["line"]}></div>
           </div>
           <div className={styles["items"]}>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Regisztrált: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "registered_since")}{" "}
+              </span>
               <span className={styles["value"]}>
                 {otherInfos?.registrated
                   ? new Date(otherInfos.registrated)?.toLocaleDateString()
@@ -1707,19 +1712,27 @@ const MyAccount = () => {
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Összes költés: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "total_spending")}{" "}
+              </span>
               <span className={styles["value"]}>
                 {otherInfos?.allSpends ? otherInfos?.allSpends + " Ft" : "-"}
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Összes rendezvény: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "total_events")}{" "}
+              </span>
               <span className={styles["value"]}>
-                {otherInfos?.allEvents ? otherInfos?.allEvents + " db" : "-"}
+                {otherInfos?.allEvents
+                  ? otherInfos?.allEvents + " " + l(dictionary, "count")
+                  : "-"}
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Szervezett rendezvények: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "organized_events")}{" "}
+              </span>
               <span className={styles["value"]}>
                 {otherInfos?.eventTypes
                   ? otherInfos?.eventTypes.map((type) => type?.name).join(", ")
@@ -1727,25 +1740,31 @@ const MyAccount = () => {
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Értékelések száma: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "number_of_ratings")}{" "}
+              </span>
               <span className={styles["value"]}>
                 {otherInfos?.reviewsCount
-                  ? otherInfos?.reviewsCount + " db"
+                  ? otherInfos?.reviewsCount + " " + l(dictionary, "count")
                   : "-"}
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Váltott üzenetek száma: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "message_count")}{" "}
+              </span>
               <span className={styles["value"]}>
-                {otherInfos?.chatsCount ? otherInfos?.chatsCount + " db" : "-"}
+                {otherInfos?.chatsCount
+                  ? otherInfos?.chatsCount + " " + l(dictionary, "count")
+                  : "-"}
               </span>
             </div>
             <div className={styles["item"]}>
               <span className={styles["name"]}>
                 {user?.role === "Client" ? (
-                  <>Legkedveltebb szolgáltatás: </>
+                  <>{l(dictionary, "favorite_service")} </>
                 ) : (
-                  <>Legnépszerűbb szolgáltatás: </>
+                  <>{l(dictionary, "most_popular_service")} </>
                 )}
               </span>
               <span className={styles["value"]}>
@@ -1755,7 +1774,9 @@ const MyAccount = () => {
               </span>
             </div>
             <div className={styles["item"]}>
-              <span className={styles["name"]}>Legdrágább rendezvény: </span>
+              <span className={styles["name"]}>
+                {l(dictionary, "most_expensive_event")}{" "}
+              </span>
               <span className={styles["value"]}>
                 {otherInfos?.mostExpensiveEvent?.eventServices
                   ? `${otherInfos.mostExpensiveEvent.name} (${otherInfos.mostExpensiveEvent.eventServices.reduce(

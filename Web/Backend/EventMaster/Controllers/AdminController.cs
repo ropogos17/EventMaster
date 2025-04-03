@@ -55,14 +55,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -73,7 +73,7 @@ namespace EventMaster.Controllers
                 .ToListAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "users_fetched",
                 Message = "Users fetched successfully",
                 Users = users.Select(u => new
                 {
@@ -98,14 +98,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -117,12 +117,12 @@ namespace EventMaster.Controllers
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_fetched",
                 Message = "User fetched successfully",
                 User = new
                 {
@@ -147,13 +147,13 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             if (!user.HasAvatar)
                 return NotFound(new
                 {
-                    Type = "NoAvatar",
+                    Type = "no_avatar",
                     Message = "The user has no avatar."
                 });
             var uploadsFolder = Path.Combine(_webHostEnvironment.ContentRootPath, "Files", "Avatars");
@@ -165,7 +165,7 @@ namespace EventMaster.Controllers
                 await _userManager.UpdateAsync(user);
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_avatar",
                     Message = "The user has no avatar."
                 });
             }
@@ -180,14 +180,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var returnUser = await _context.Users
@@ -196,7 +196,7 @@ namespace EventMaster.Controllers
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
             List<Event> events = [];
@@ -228,7 +228,7 @@ namespace EventMaster.Controllers
             }
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_events_fetched",
                 Message = "User events fetched successfully",
                 events
             });
@@ -241,14 +241,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -260,7 +260,7 @@ namespace EventMaster.Controllers
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
 
@@ -291,7 +291,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_deleted",
                 Message = "User deleted successfully"
             });
         }
@@ -303,14 +303,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var returnUser = await _context.Users
@@ -321,13 +321,13 @@ namespace EventMaster.Controllers
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
             if (!returnUser.IsDeleted)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_deleted",
                     Message = "User is not deleted"
                 });
 
@@ -340,7 +340,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_restored",
                 Message = "User restored successfully"
             });
         }
@@ -352,21 +352,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             var roles = await _context.Roles.ToListAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "roles_fetched",
                 Message = "Roles fetched successfully",
                 Roles = roles.Select(r => new
                 {
@@ -383,27 +383,27 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var returnUser = await _userManager.FindByIdAsync(id);
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
             if (roleDto == null || roleDto == "")
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "role_not_found",
                     Message = "Role not found"
                 });
 
@@ -411,7 +411,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "not_authorized",
                     Message = "You are not authorized to perform this action."
                 });
             }
@@ -419,13 +419,13 @@ namespace EventMaster.Controllers
             if (role == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "role_not_found",
                     Message = "Role not found"
                 });
             if (await _userManager.IsInRoleAsync(returnUser, roleDto))
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "user_has_role",
                     Message = "User already has this role"
                 });
             var currentRoles = await _userManager.GetRolesAsync(returnUser);
@@ -433,14 +433,14 @@ namespace EventMaster.Controllers
             if (!result.Succeeded)
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "role_not_found",
                     Message = "Role not found"
                 });
             result = await _userManager.AddToRoleAsync(returnUser, roleDto);
             if (!result.Succeeded)
                 return BadRequest(new
                 {
-                    Type = "InvalidRole",
+                    Type = "role_not_found",
                     Message = "Role not found"
                 });
 
@@ -448,7 +448,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "role_change_success",
                 Message = "Role changed successfully"
             });
         }
@@ -467,14 +467,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -484,7 +484,7 @@ namespace EventMaster.Controllers
             if (returnUser == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "user_not_found_short",
                     Message = "User not found"
                 });
             foreach (Coupon coupon in returnUser.Coupons)
@@ -518,7 +518,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "coupons_updated",
                 Message = "Coupons updated successfully"
             });
         }
@@ -530,14 +530,14 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             while (name.Contains("  "))
@@ -549,7 +549,7 @@ namespace EventMaster.Controllers
                 .Any(et => et.Name.ToLower() == name.ToLower()))
                 return BadRequest(new
                 {
-                    Type = "InvalidName",
+                    Type = "event_type_exists",
                     Message = "Event type already exists"
                 });
 
@@ -561,7 +561,7 @@ namespace EventMaster.Controllers
             await _context.SaveChangesAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_type_added",
                 Message = "Event type added successfully"
             });
         }
@@ -573,21 +573,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var eventType = await _context.Set<EventType>().FirstOrDefaultAsync(et => et.Id == id);
             if (eventType == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "event_type_not_found",
                     Message = "Event type not found"
                 });
             while (name.Contains("  "))
@@ -599,7 +599,7 @@ namespace EventMaster.Controllers
                 .Any(et => et.Name.ToLower() == name.ToLower()))
                 return BadRequest(new
                 {
-                    Type = "InvalidName",
+                    Type = "event_type_exists",
                     Message = "Event type already exists"
                 });
             eventType.Name = name;
@@ -607,7 +607,7 @@ namespace EventMaster.Controllers
             await _context.SaveChangesAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_type_modified",
                 Message = "Event type modified successfully"
             });
         }
@@ -619,21 +619,21 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
             var eventType = await _context.Set<EventType>().FirstOrDefaultAsync(et => et.Id == id);
             if (eventType == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidId",
+                    Type = "event_type_not_found",
                     Message = "Event type not found"
                 });
             var events = await _context.Set<Event>().Where(e => e.EventTypeId == id).ToListAsync();
@@ -643,13 +643,13 @@ namespace EventMaster.Controllers
                 if (eventTypes.Count == 1)
                     return BadRequest(new
                     {
-                        Type = "InvalidReplacement",
+                        Type = "only_one_event_type",
                         Message = "Only one event type exists, which is used by events"
                     });
                 if (replacement == null || replacement == "")
                     return BadRequest(new
                     {
-                        Type = "InvalidReplacement",
+                        Type = "event_type_has_events",
                         Message = "Event type has events"
                     });
                 while (replacement.Contains("  "))
@@ -659,14 +659,14 @@ namespace EventMaster.Controllers
                 if (replacement.ToLower() == eventType.Name.ToLower())
                     return BadRequest(new
                     {
-                        Type = "InvalidReplacement",
+                        Type = "replacement_type_same",
                         Message = "Replacement type is the same as the removed type"
                     });
                 var replacementType = eventTypes.FirstOrDefault(et => et.Name.ToLower() == replacement.ToLower());
                 if (replacementType == null)
                     return BadRequest(new
                     {
-                        Type = "InvalidReplacement",
+                        Type = "replacement_type_not_found",
                         Message = "Replacement type not found"
                     });
                 foreach (var @event in events)
@@ -679,7 +679,7 @@ namespace EventMaster.Controllers
             await _context.SaveChangesAsync();
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_type_removed",
                 Message = "Event type removed successfully"
             });
         }

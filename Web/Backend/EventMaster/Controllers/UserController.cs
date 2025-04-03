@@ -54,7 +54,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -67,21 +67,21 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (user.TwoFA == null)
                 return BadRequest(new
                 {
-                    Type = "No2FA",
+                    Type = "no_2fa_data",
                     Message = "User has no 2FA data."
                 });
 
             _logger.LogInformation("User profile requested for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_profile_data",
                 Message = "User profile data",
                 user,
                 TwoFA = user.TwoFA == null ? null : new
@@ -107,7 +107,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -115,14 +115,14 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (avatar == null || avatar.Length == 0)
                 return BadRequest(new
                 {
-                    Type = "InvalidFile",
+                    Type = "no_file_uploaded",
                     Message = "No file was uploaded."
                 });
 
@@ -130,14 +130,14 @@ namespace EventMaster.Controllers
             if (fileExtension != ".jpg" && fileExtension != ".jpeg" && fileExtension != ".png")
                 return BadRequest(new
                 {
-                    Type = "InvalidFileExtension",
+                    Type = "invalid_file_type_image",
                     Message = "Invalid file type. Only JPG, JPEG and PNG files are allowed."
                 });
 
             if (avatar.Length > AVATAR_FILE_SIZE_LIMIT)
                 return BadRequest(new
                 {
-                    Type = "InvalidFileSize",
+                    Type = "file_too_large",
                     Message = "File size is too large! Maximum file size is 2MB."
                 });
 
@@ -153,7 +153,7 @@ namespace EventMaster.Controllers
                 if (image.Width > 512 || image.Height > 512)
                     return BadRequest(new
                     {
-                        Type = "InvalidImage",
+                        Type = "image_too_large",
                         Message = "Image dimensions are too large! Maximum dimensions are 512x512 pixels."
                     });
             }
@@ -162,7 +162,7 @@ namespace EventMaster.Controllers
                 _logger.LogError("Error while processing image: {0}", ex.Message);
                 return StatusCode(500, new
                 {
-                    Type = "InternalServerError",
+                    Type = "image_processing_error",
                     Message = "Error while processing image."
                 });
             }
@@ -197,7 +197,7 @@ namespace EventMaster.Controllers
                 _logger.LogError("Error while updating user avatar: {0}", ex.Message);
                 return StatusCode(500, new
                 {
-                    Type = "InternalServerError",
+                    Type = "avatar_update_error",
                     Message = "Error while updating user avatar."
                 });
             }
@@ -216,7 +216,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -224,14 +224,14 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (!user.HasAvatar)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_avatar",
                     Message = "The user has no avatar."
                 });
 
@@ -243,7 +243,7 @@ namespace EventMaster.Controllers
                 await _userManager.UpdateAsync(user);
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_avatar",
                     Message = "The user has no avatar."
                 });
             }
@@ -268,7 +268,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -276,14 +276,14 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (updateBillingDto == null)
                 return BadRequest(new
                 {
-                    Type = "InvalidBilling",
+                    Type = "valid_values_required",
                     Message = "All fields must contain a valid value."
                 });
 
@@ -299,7 +299,7 @@ namespace EventMaster.Controllers
                 (string.IsNullOrEmpty(updateBillingDto?.Zip) && user?.Billing.Zip == null))
                 return BadRequest(new
                 {
-                    Type = "InvalidBilling",
+                    Type = "valid_values_required",
                     Message = "All fields must contain a valid value."
                 });
 
@@ -353,7 +353,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -361,28 +361,28 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
             if (updatePasswordDto.OldPassword == updatePasswordDto.NewPassword)
                 return BadRequest(new
                 {
-                    Type = "SamePasswords",
+                    Type = "passwords_cannot_match",
                     Message = "Old password and new password cannot be the same."
                 });
 
             if (!await _userManager.CheckPasswordAsync(user, updatePasswordDto.OldPassword))
                 return BadRequest(new
                 {
-                    Type = "InvalidOldPassword",
+                    Type = "invalid_old_password",
                     Message = "Invalid old password"
                 });
 
             if (updatePasswordDto.NewPassword.Length < 6 || updatePasswordDto.NewPassword.Length > 20)
                 return BadRequest(new
                 {
-                    Type = "InvalidPasswords",
+                    Type = "password_length",
                     Message = "Password must be between 6 and 20 characters long."
                 });
 
@@ -394,7 +394,7 @@ namespace EventMaster.Controllers
                 _logger.LogInformation("User password updated for user: {0}", user.UserName);
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "password_update_success",
                     Message = "Password updated successfully"
                 });
             }
@@ -402,7 +402,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "PasswordUpdateFailed",
+                    Type = "password_update_failed",
                     Message = "Password update failed"
                 });
             }
@@ -415,7 +415,7 @@ namespace EventMaster.Controllers
             if (userId == null)
                 return Unauthorized(new
                 {
-                    Type = "Unauthorized",
+                    Type = "account_logged_out",
                     Message = "The account is logged out."
                 });
 
@@ -423,7 +423,7 @@ namespace EventMaster.Controllers
             if (user == null || user.IsDeleted)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "user_not_found",
                     Message = "The user was not found."
                 });
 
@@ -433,7 +433,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "ActiveEvents",
+                        Type = "active_events",
                         Message = "You have active events. Please cancel them before deleting your profile."
                     });
                 }
@@ -451,7 +451,7 @@ namespace EventMaster.Controllers
                 {
                     return BadRequest(new
                     {
-                        Type = "ActiveEvents",
+                        Type = "active_events",
                         Message = "You have active events. Please cancel them before deleting your profile."
                     });
                 }
@@ -470,7 +470,7 @@ namespace EventMaster.Controllers
             _logger.LogInformation("User profile deleted for user: {0}", user.UserName);
             return Ok(new
             {
-                Type = "Success",
+                Type = "user_profile_deleted",
                 Message = "User profile deleted successfully"
             });
         }
@@ -482,12 +482,12 @@ namespace EventMaster.Controllers
             if (eventTypes == null || eventTypes.Count == 0)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_event_types",
                     Message = "No event types found."
                 });
             return Ok(new
             {
-                Type = "Success",
+                Type = "event_types_retrieved",
                 Message = "Event types successfully retrieved",
                 EventTypes = eventTypes.Select(et => new
                 {
@@ -505,12 +505,12 @@ namespace EventMaster.Controllers
             if (locations == null || locations.Count == 0)
                 return NotFound(new
                 {
-                    Type = "NotFound",
+                    Type = "no_locations",
                     Message = "No locations found."
                 });
             return Ok(new
             {
-                Type = "Success",
+                Type = "locations_retrieved",
                 Message = "Locations successfully retrieved",
                 Locations = locations
             });

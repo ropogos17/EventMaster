@@ -49,7 +49,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "UserError",
+                    Type = "user_not_found_short",
                     Message = "User not found."
                 });
             }
@@ -58,7 +58,7 @@ namespace EventMaster.Controllers
 
             return Ok(new
             {
-                Type = "Success",
+                Type = "linked_accounts_retrieved",
                 Message = "Linked accounts retrieved successfully.",
                 LinkedAccounts = linkedAccounts.Select(la => new
                 {
@@ -78,7 +78,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "UserError",
+                    Type = "user_not_found_short",
                     Message = "User not found."
                 });
             }
@@ -89,7 +89,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "RemoveError",
+                    Type = $"{provider.Trim().ToLower()}_remove_error",
                     Message = $"Error removing linked {provider} account."
                 });
             }
@@ -99,14 +99,14 @@ namespace EventMaster.Controllers
             {
                 return Ok(new
                 {
-                    Type = "Success",
+                    Type = "external_remove_success",
                     Message = $"Linked {provider} account removed successfully."
                 });
             }
 
             return BadRequest(new
             {
-                Type = "RemoveError",
+                Type = $"{provider.Trim().ToLower()}_remove_error",
                 Message = $"Error removing linked {provider} account."
             });
 
@@ -122,7 +122,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "TokenError",
+                    Type = "no_token",
                     Message = "No token provided"
                 });
             }
@@ -132,7 +132,7 @@ namespace EventMaster.Controllers
             if (userSession == null)
                 return Unauthorized(new
                 {
-                    Type = "TokenError",
+                    Type = "invalid_token",
                     Message = "Invalid token"
                 });
 
@@ -141,7 +141,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "UserIdError",
+                    Type = "user_id_not_found",
                     Message = "User ID not found."
                 });
             }
@@ -152,7 +152,7 @@ namespace EventMaster.Controllers
             {
                 return Unauthorized(new
                 {
-                    Type = "UserError",
+                    Type = "user_not_found_short",
                     Message = "User not found."
                 });
             }
@@ -161,7 +161,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "ProviderError",
+                    Type = "invalid_provider",
                     Message = "Invalid provider."
                 });
             }
@@ -171,7 +171,7 @@ namespace EventMaster.Controllers
             {
                 return BadRequest(new
                 {
-                    Type = "AlreadyLinked",
+                    Type = $"{provider.Trim().ToLower()}_already_linked",
                     Message = $"{provider} account already linked."
                 });
             }
@@ -191,7 +191,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'UserIdError',
+                                type: 'user_id_not_found',
                                 message: 'User ID not found.'
                         }}, '*');
                         window.close();
@@ -207,7 +207,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'UserError',
+                                type: 'user_not_found_short',
                                 message: 'User not found.'
                         }}, '*');
                         window.close();
@@ -222,7 +222,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'ExternalLoginError',
+                                type: '{provider.Trim().ToLower()}_retrieve_error',
                                 message: 'Error retrieving {provider} account information.'
                         }}, '*');
                         window.close();
@@ -237,7 +237,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'AlreadyLinked',
+                                type: '{provider.Trim().ToLower()}_linked_another',
                                 message: 'This {provider} account is already linked to another user.'
                         }}, '*');
                         window.close();
@@ -254,7 +254,7 @@ namespace EventMaster.Controllers
                 var html = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'LinkError',
+                                type: '{provider.Trim().ToLower()}_link_error',
                                 message: 'Error linking {provider} account.'
                         }}, '*');
                         window.close();
@@ -265,7 +265,7 @@ namespace EventMaster.Controllers
             var res = $@"
                     <script>
                         window.opener.postMessage({{
-                                type: 'Success',
+                                type: 'external_linked_success',
                                 message: '{provider} account linked successfully.'
                         }}, '*');
                         window.close();

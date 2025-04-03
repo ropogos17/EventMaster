@@ -3,6 +3,8 @@ import styles from "./AboutUsPage.module.css";
 import Title from "../../components/Title/Title.tsx";
 import { useNavigate } from "react-router-dom";
 import { ParallaxProvider, useParallaxController } from "react-scroll-parallax";
+import { useAppSelector } from "../../../store/hooks.ts";
+import { l } from "../../utils/translate.ts";
 
 export interface Milestone {
   year: string;
@@ -95,6 +97,7 @@ const Timeline: React.FC<TimelineProps> = ({
 };
 
 const AboutUs: React.FC = () => {
+  const { dictionary } = useAppSelector((state) => state.user);
   const timelineRef = useRef(null);
   const navigate = useNavigate();
   const aboutUsContainerRef = useRef<HTMLDivElement>(null);
@@ -103,39 +106,33 @@ const AboutUs: React.FC = () => {
   const milestones: Milestone[] = [
     {
       year: "2020",
-      title: "Alapítás",
-      description:
-        "Az EventMaster azzal a vízióval jött létre, hogy forradalmasítsa a rendezvényszervezést.",
+      title: l(dictionary, "foundation"),
+      description: l(dictionary, "foundation_text"),
     },
     {
       year: "2021",
-      title: "Első nagy ügyfél",
-      description:
-        "Megszereztük első jelentős ügyfelünket, és sikeresen lebonyolítottunk egy több mint 1000 fős konferenciát.",
+      title: l(dictionary, "first_client"),
+      description: l(dictionary, "first_client_text"),
     },
     {
       year: "2022",
-      title: "Termékbevezetés",
-      description:
-        "Elindítottuk zászlóshajó termékünket, az EventMaster Pro-t, egy átfogó rendezvényszervező platformot.",
+      title: l(dictionary, "product_launch"),
+      description: l(dictionary, "product_launch_text"),
     },
     {
       year: "2023",
-      title: "Nemzetközi terjeszkedés",
-      description:
-        "Működésünket 5 új országra bővítettük Európában és Ázsiában.",
+      title: l(dictionary, "international_expansion"),
+      description: l(dictionary, "international_expansion_text"),
     },
     {
       year: "2024",
-      title: "Innovációs díj",
-      description:
-        "Elnyertük az iparági innovációs díjat mesterséges intelligenciával támogatott rendezvényajánló rendszerünkért.",
+      title: l(dictionary, "innovation_award"),
+      description: l(dictionary, "innovation_award_text"),
     },
     {
       year: "2025",
-      title: "Jövőkép",
-      description:
-        "Azért dolgozunk, hogy megteremtsük a világ legintuitívabb és leghatékonyabb rendezvényszervező ökoszisztémáját.",
+      title: l(dictionary, "vision"),
+      description: l(dictionary, "vision_text"),
     },
   ];
 
@@ -152,21 +149,14 @@ const AboutUs: React.FC = () => {
                   fontSize: "1.7rem",
                 }}
               >
-                Cégünk története
+                {l(dictionary, "company_history")}
               </Title>
-              <p>
-                Az EventMaster azért jött létre, hogy a rendezvényszervezést új
-                szintre emelje és felejthetetlen élményeket teremtsen. Hiszünk
-                abban, hogy minden esemény különleges, legyen szó céges
-                találkozóról, születésnapról vagy akár egy nagyobb fesztiválról.
-              </p>
+              <p>{l(dictionary, "company_description_full")}</p>
               <p className={styles["company-description-main"]}>
-                Szolgáltatásainkkal gyorsan és egyszerűen megtalálhatja az
-                igényeihez leginkább illő helyszíneket, fellépőket vagy
-                rendezvényszervező csapatot.
+                {l(dictionary, "services_description")}
               </p>
               <div className={styles["scroll-prompt"]}>
-                <p>Görgess a részletekért</p>
+                <p>{l(dictionary, "scroll_for_details")}</p>
                 <div className={styles["arrow-down"]}></div>
               </div>
             </div>
@@ -174,10 +164,11 @@ const AboutUs: React.FC = () => {
 
           {/* Timeline Introduction */}
           <section className={styles["timeline-intro"]}>
-            <h2 className={styles["timeline-intro-h2"]}>Történetünk</h2>
+            <h2 className={styles["timeline-intro-h2"]}>
+              {l(dictionary, "our_story")}
+            </h2>
             <p className={styles["timeline-intro-p"]}>
-              Nyerj betekintést, hogy hogyan indult cégünk, az EventMaster, és
-              hogy lettünk ilyen sikeresek.
+              {l(dictionary, "story_insight")}
             </p>
           </section>
 
@@ -193,12 +184,10 @@ const AboutUs: React.FC = () => {
           {/* Final Section */}
           <section className={styles["final-section"]}>
             <h2 className={styles["final-message-h2"]}>
-              Légy részese közös utazásunknak!
+              {l(dictionary, "join_journey")}
             </h2>
             <p className={styles["final-message-p"]}>
-              Az EventMaster-nél folyamatosan fejlődünk és átlépjük a lehetséges
-              határokat. Izgatottak vagyunk a jövő iránt, és örömmel látnánk, ha
-              te is része lennél a történetünknek.
+              {l(dictionary, "growth_vision")}
             </p>
             <button
               className={styles["contact-button"]}
@@ -206,7 +195,7 @@ const AboutUs: React.FC = () => {
                 navigate("/contact");
               }}
             >
-              Kapcsolat
+              {l(dictionary, "contact")}
             </button>
           </section>
         </div>

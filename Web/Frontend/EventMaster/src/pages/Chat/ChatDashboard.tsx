@@ -3,9 +3,10 @@ import ChatPreviewCard from "../../components/ChatPreviewCard/ChatPreviewCard.ts
 import { useAppSelector } from "../../../store/hooks.ts";
 import Title from "../../components/Title/Title.tsx";
 import { Link } from "react-router-dom";
+import { l } from "../../utils/translate.ts";
 
 const ChatDashboard = () => {
-  const { user, chats } = useAppSelector((state) => state.user);
+  const { user, chats, dictionary } = useAppSelector((state) => state.user);
 
   const formatTime = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -34,7 +35,9 @@ const ChatDashboard = () => {
 
   return (
     <div className={styles["container"]}>
-      <Title styles={{ margin: "2rem 0 1.5rem" }}>Üzenetek</Title>
+      <Title styles={{ margin: "2rem 0 1.5rem" }}>
+        {l(dictionary, "messages")}
+      </Title>
       {!!chats?.length ? (
         [...chats]
           .sort((a, b) => {
@@ -52,7 +55,9 @@ const ChatDashboard = () => {
                   new Date(chat.lastMessage.createdAt).toString(),
                 )}
                 title={
-                  chat.isSupport ? "Ügyfélszolgálat" : chat.partner.userName
+                  chat.isSupport
+                    ? l(dictionary, "customer_service")
+                    : chat.partner.userName
                 }
                 hasSeen={!!chat.lastMessage.seenAt}
               >
@@ -63,7 +68,7 @@ const ChatDashboard = () => {
           ))
       ) : (
         <span className={styles["not-found"]}>
-          Még nincs egy beszélgetésed sem!
+          {l(dictionary, "no_conversations")}
         </span>
       )}
     </div>

@@ -16,6 +16,7 @@ import { axiosInstance } from "../../utils/axiosInstance.ts";
 import { setIsLoading, User } from "../../../store/user/slice.ts";
 import axios from "axios";
 import { enqueueSnackbar } from "notistack";
+import { l } from "../../utils/translate.ts";
 
 type Message = {
   id: number;
@@ -31,7 +32,7 @@ const Chat = () => {
   const location = useLocation();
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, chats } = useAppSelector((state) => state.user);
+  const { user, chats, dictionary } = useAppSelector((state) => state.user);
   const [messages, setMessages] = useState<Message[] | null>(null);
   const chat = id ? chats?.find((c) => c.id === parseInt(id)) : null;
   const messageRef = useRef<HTMLInputElement | null>(null);
@@ -92,10 +93,13 @@ const Chat = () => {
       }
     } catch (e) {
       if (axios.isAxiosError(e)) {
-        enqueueSnackbar(e?.response?.data?.message || "Hiba történt!", {
-          variant: "error",
-          autoHideDuration: 5000,
-        });
+        enqueueSnackbar(
+          l(dictionary, e?.response?.data?.type) || l(dictionary, "errror"),
+          {
+            variant: "error",
+            autoHideDuration: 5000,
+          },
+        );
       }
     }
   };
@@ -140,7 +144,7 @@ const Chat = () => {
           <FontAwesomeIcon icon={faUser} style={{ marginRight: "1rem" }} />
           {!chat?.isSupport
             ? chat?.partner.userName || newPartnerUsername
-            : "Ügyfélszolgálat"}
+            : l(dictionary, "customer_service")}
         </Title>
         <div className={styles["right"]}></div>
       </div>
@@ -172,7 +176,7 @@ const Chat = () => {
             backgroundColor: "var(--light-purple)",
             width: "90%",
           }}
-          placeholder={"Ide írd üzeneted..."}
+          placeholder={l(dictionary, "message_placeholder")}
         />
         <Button
           type={"submit"}
