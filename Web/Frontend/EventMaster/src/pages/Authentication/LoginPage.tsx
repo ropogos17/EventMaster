@@ -40,7 +40,7 @@ const LoginPage = () => {
         Password: password,
       });
       if (res.status === 200) {
-        if (res.data?.type === "TwoFactorAuth") {
+        if (res.data?.type === "2fa_required") {
           setTwoFaUserId(res.data?.userId);
         } else {
           dispatch(fetchUserProfile());
