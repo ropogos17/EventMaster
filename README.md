@@ -1,142 +1,143 @@
-# Vizsgaremek - EventMaster - Rendezvényszervező Projekt
-### **Csapattagok**: [Géczi Kornél(T)](https://github.com/Konlll), [Pálóczi Imre(T)](https://github.com/palocziimi) 13.C
+# Final Exam Project - EventMaster - Event Organizer Project
+
+### **Team Members**: [Géczi Kornél(T)](https://github.com/Konlll), [Pálóczi Imre(T)](https://github.com/palocziimi) 13.C
 ### *Mentor:* [Rácz Csaba János](https://github.com/csracz)
 
-Ez a projekt egy rendezvényszervező alkalmazás, amely több különböző technológiai rétegből áll. A projekt célja, hogy segítsen a felhasználóknak rendezvényeket szervezni, kezelni a számlákat, kezelni a felhasználói fiókokat, valamint egy mobilapplikációt biztosítson a kommunikációhoz. A projektet két csapattag valósítja meg különböző technológiai platformokon, beleértve a React frontendet, az ASP.NET backendet, a WPF felhasználókezelést, és a Flutter mobilalkalmazást.
+This project is an event management application consisting of several different technological layers. The goal of the project is to help users organize events, manage invoices, manage user accounts, and provide a mobile application for communication. The project is implemented by two team members using different technology platforms, including the React frontend, the ASP.NET backend, WPF user management, and the Flutter mobile application.
 
-### **Csoportmunka menedzsment:** [Jira](https://mechwart-team.atlassian.net/jira/software/projects/EM/boards/4)
-### **Adatbázis terv:** [dbdiagram.io](https://dbdiagram.io/d/Event-Organizer-67628e9384c74107270f8163)
-\*kép\*
-### **Felhasználói felület terv:** [Figma](https://www.figma.com/design/nN2ggudMfqWdP9EiRYJvqk/Event-Organizer)
+### **Teamwork Management:** [Jira](https://mechwart-team.atlassian.net/jira/software/projects/EM/boards/4)
+### **Database Design:** [dbdiagram.io](https://dbdiagram.io/d/Event-Organizer-67628e9384c74107270f8163)
+*image*
+### **User Interface Design:** [Figma](https://www.figma.com/design/nN2ggudMfqWdP9EiRYJvqk/Event-Organizer)
 
-### **Színek:** [Coolors](https://coolors.co/1a5276-2980b9-e74c3c-f1c40f-2ecc71) [Coolors kék színek](https://coolors.co/2b638b-cce5ff-d9ecff-e6f2ff-ffffff-d4e4f6-98ccf9-f7f9ff-ebeef3) [Új színek](https://coolors.co/133c55-386fa4-59a5d8-84d2f6-91e5f6)
+### **Colors:** [Coolors](https://coolors.co/1a5276-2980b9-e74c3c-f1c40f-2ecc71) [Coolors Blue Colors](https://coolors.co/2b638b-cce5ff-d9ecff-e6f2ff-ffffff-d4e4f6-98ccf9-f7f9ff-ebeef3) [New Colors](https://coolors.co/133c55-386fa4-59a5d8-84d2f6-91e5f6)
 
-## Tartalomjegyzék
-1. [Projekt Felépítése](#projekt-felépítése)
-2. [Feladatok](#csapattagok)
+## Table of Contents
+1. [Project Structure](#project-structure)
+2. [Tasks](#team-members)
    - [Géczi Kornél: Frontend (React)](#géczi-kornél-frontend-react)
    - [Pálóczi Imre: Backend (ASP.NET), WPF, Flutter](#pálóczi-imre-backend-aspnet-wpf-flutter)
-3. [Funkcionalitás](#funkcionalitás)
-   - [Webes Frontend](#webes-frontend)
-   - [Backend](#backend)
-   - [WPF (Felhasználókezelés)](#wpf-felhasználókezelés)
-   - [Flutter (Mobilapplikáció)](#flutter-mobilapplikáció)
-4. [Telepítés](#telepítés)
-   - [Frontend (React)](#frontend-react)
-   - [Backend (ASP.NET Core)](#backend-aspnet-core)
-   - [WPF](#wpf)
-   - [Flutter Mobilalkalmazás](#flutter-mobilalkalmazás)
-5. [Fejlesztési környezet](#fejlesztési-környezet)
+3. [Functionality](#functionality)
+   - [Web Frontend](#1-web-frontend)
+   - [Backend](#2-backend)
+   - [WPF (User Management)](#3-wpf-user-management)
+   - [Flutter (Mobile Application)](#4-flutter-mobile-application)
+4. [Installation](#installation)
+   - [Frontend (React)](#1-frontend-react)
+   - [Backend (ASP.NET Core)](#2-backend-aspnet-core)
+   - [WPF](#3-wpf)
+   - [Flutter Mobile Application](#4-flutter-mobile-application)
+5. [Development Environment](#development-environment)
 6. [License](#license)
 
-## Projekt Felépítése
+## Project Structure
 
-A projekt több összetevőből áll, amelyeket különböző technológiákkal készítünk el. Az alábbiakban találhatók a technológiai választások és azok szerepe:
+The project consists of several components that are developed using different technologies. The technological choices and their respective roles are described below:
 
 - **Frontend (React)**
-  - A frontend alkalmazás a React könyvtárat használja, amely a felhasználói felületért felelős.
-  - Itt történik a rendezvények megjelenítése, számlák kezelése és a felhasználói interakciók kezelése.
-  
+  - The frontend application uses the React library, which is responsible for the user interface.
+  - This is where events are displayed, invoices are managed, and user interactions are handled.
+
 - **Backend (ASP.NET Core)**
-  - Az ASP.NET Core szolgáltatja a backend funkcionalitást, amely REST API-kat biztosít a frontend és a mobilapp számára.
-  - Itt történik az adatok kezelése, adatbázis kapcsolatok, és az autentikációs rendszerek működtetése.
+  - ASP.NET Core provides the backend functionality, offering REST APIs for the frontend and the mobile application.
+  - This is where data management, database connections, and authentication systems are handled.
 
-- **Felhasználókezelés (WPF)**
-  - A WPF alapú alkalmazás felelős a felhasználók kezeléséért, például regisztráció, bejelentkezés, jogosultságok kezelése.
-  - A WPF a Windows alkalmazás platformot használja.
+- **User Management (WPF)**
+  - The WPF-based application is responsible for user management, including registration, login, and permission management.
+  - WPF uses the Windows application platform.
 
-- **Mobilalkalmazás (Flutter)**
-  - A Flutter segítségével egy mobilalkalmazást fejlesztünk, amely lehetővé teszi a felhasználók közötti chatelést és egyéb mobil funkciók használatát.
-  
-## Csapattagok
+- **Mobile Application (Flutter)**
+  - Using Flutter, we are developing a mobile application that enables users to chat with each other and use other mobile features.
+
+## Team Members
 
 ### Géczi Kornél: Frontend (React)
-- **Feladatok:**
-  - A frontend alkalmazás megtervezése és fejlesztése React-ban.
-  - Felhasználói felületek, események kezelése, számlák és rendezvények megjelenítése.
-  - Kommunikáció a backend API-kkal.
-  
+- **Tasks:**
+  - Designing and developing the frontend application using React.
+  - Developing user interfaces, managing events, and displaying invoices and events.
+  - Communicating with the backend APIs.
+
 ### Pálóczi Imre: Backend (ASP.NET), WPF, Flutter
-- **Feladatok:**
-  - Az API-k fejlesztése ASP.NET Core-ban, biztosítva a backend logikát és az adatkezelést.
-  - Felhasználói autentikáció és jogosultságkezelés, beleértve a JWT tokenek és session alapú autentikációt.
-  - A WPF alkalmazás fejlesztése a felhasználók kezelésére, mint például regisztráció és bejelentkezés.
-  - A Flutter mobilalkalmazás fejlesztése, amely a felhasználók számára chatelési lehetőséget biztosít.
+- **Tasks:**
+  - Developing APIs using ASP.NET Core, providing backend logic and data management.
+  - Implementing user authentication and permission management, including JWT tokens and session-based authentication.
+  - Developing the WPF application for user management, including registration and login.
+  - Developing the Flutter mobile application, which provides users with the ability to chat.
 
-## Funkcionalitás
+## Functionality
 
-### 1. Webes Frontend
-- **Rendezvényszervezés:** A felhasználók létrehozhatnak, módosíthatnak és törölhetnek rendezvényeket.
-- **Számlakezelés:** A rendezvényekhez tartozó számlák kezelése, megtekintése, és fizetési lehetőségek biztosítása.
-- **Autentikáció:** Bejelentkezés és regisztráció az alkalmazásba. Jogosultságok kezelése.
+### 1. Web Frontend
+- **Event Management:** Users can create, modify, and delete events.
+- **Invoice Management:** Managing and viewing invoices associated with events, as well as providing payment options.
+- **Authentication:** Logging into and registering within the application. Managing user permissions.
 
 ### 2. Backend
-- **API:** A backend biztosítja az adatokat, valamint kommunikál a frontenddel és a mobilalkalmazással.
-- **Felhasználói adatkezelés:** A felhasználók adatai, jogosultságai, valamint a rendezvényekhez tartozó információk tárolása.
-- **Autentikáció:** Felhasználói bejelentkezés és regisztráció, valamint JWT tokenek használata.
+- **API:** The backend provides data and communicates with the frontend and the mobile application.
+- **User Data Management:** Storing user data, user permissions, and information related to events.
+- **Authentication:** User login and registration, as well as the use of JWT tokens.
 
-### 3. WPF (Felhasználókezelés)
-- **Felhasználói felület:** Az adminisztrátorok és a felhasználók kezelése, jogosultságok kezelése, jelszó módosítás.
-- **Autentikációs rendszer:** Regisztráció és bejelentkezés kezelése a WPF alkalmazásban.
+### 3. WPF (User Management)
+- **User Interface:** Managing administrators and users, managing permissions, and changing passwords.
+- **Authentication System:** Handling registration and login within the WPF application.
 
-### 4. Flutter (Mobilapplikáció)
-- **Chat funkció:** A felhasználók közötti kommunikáció, üzenetküldés és chatablakok.
-- **Push értesítések:** Mobil értesítések a rendezvényekről és új üzenetekről.
+### 4. Flutter (Mobile Application)
+- **Chat Feature:** Communication between users, messaging, and chat windows.
+- **Push Notifications:** Mobile notifications about events and new messages.
 
-## Telepítés
+## Installation
 
 ### 1. Frontend (React)
-1. Klónozd a repót:
-    ```bash
-    git clone https://github.com/Konlll/EventOrganizer
-    ```
-2. Telepítsd a függőségeket:
-    ```bash
-    cd frontend
-    npm install
-    ```
-3. Indítsd el a fejlesztői szervert:
-    ```bash
-    npm start
-    ```
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Konlll/EventOrganizer
+   ```
+2. Install the dependencies:
+   ```bash
+   cd frontend
+   npm install
+   ```
+3. Start the development server:
+   ```bash
+   npm start
+   ```
 
 ### 2. Backend (ASP.NET Core)
-1. Klónozd a repót:
-    ```bash
-    git clone https://github.com/Konlll/EventOrganizer
-    ```
-2. Nyisd meg a projektet Visual Studio-ban.
-3. Állítsd be az adatbázis kapcsolatot és futtasd az alkalmazást.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Konlll/EventOrganizer
+   ```
+2. Open the project in Visual Studio.
+3. Configure the database connection and run the application.
 
 ### 3. WPF
-1. Klónozd a repót:
-    ```bash
-    git clone https://github.com/Konlll/EventOrganizer
-    ```
-2. Nyisd meg a WPF projektet Visual Studio-ban.
-3. Állítsd be a projektet és futtasd.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Konlll/EventOrganizer
+   ```
+2. Open the WPF project in Visual Studio.
+3. Configure the project and run it.
 
-### 4. Flutter Mobilalkalmazás
-1. Klónozd a repót:
-    ```bash
-    git clone https://github.com/Konlll/EventOrganizer
-    ```
-2. Telepítsd a szükséges Flutter csomagokat:
-    ```bash
-    flutter pub get
-    ```
-3. Futtasd az alkalmazást:
-    ```bash
-    flutter run
-    ```
+### 4. Flutter Mobile Application
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Konlll/EventOrganizer
+   ```
+2. Install the required Flutter packages:
+   ```bash
+   flutter pub get
+   ```
+3. Run the application:
+   ```bash
+   flutter run
+   ```
 
-## Fejlesztési környezet
+## Development Environment
 
 - **Frontend:** Node.js, React
 - **Backend:** ASP.NET Core, SQL Server
-- **Felhasználókezelés:** WPF, .NET Framework
-- **Mobilalkalmazás:** Flutter, Dart
+- **User Management:** WPF, .NET Framework
+- **Mobile Application:** Flutter, Dart
 
 ## License
 
-Ez a projekt NEM az MIT Licenc alatt van, bármilyen kérdés esetén NE keressen fel minket!
+This project is NOT licensed under the MIT License. If you have any questions, do NOT contact us!
